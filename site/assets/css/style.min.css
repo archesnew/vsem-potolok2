@@ -6804,15 +6804,15 @@ html, body {
   box-sizing: border-box !important;
 }
 
-/* 2. Sticky header: zero body padding-top so header is 100% flush at viewport top */
+/* Fixed header: offset body so content starts directly below without jump */
 body {
-  padding-top: 0 !important;
+  padding-top: 72px !important;
   margin-top: 0 !important;
 }
 
 @media (max-width: 768px) {
   body {
-    padding-top: 0 !important;
+    padding-top: 56px !important;
     margin-top: 0 !important;
   }
 
@@ -8316,12 +8316,12 @@ body:has(.calc-page-section) .mobile-bar,
   }
 
   body {
-    padding-top: 0 !important;
+    padding-top: 56px !important;
     margin-top: 0 !important;
   }
 
   .header {
-    height: 50px !important;
+    height: 56px !important;
   }
 
   #calc,
@@ -8738,16 +8738,19 @@ body:has(.calc-page-section) .mobile-bar,
 /* MOBILE HEADER & CALCULATOR STRICT RHYTHM */
 @media (max-width: 600px) {
   .header {
-    height: 48px !important;
-    min-height: 48px !important;
+    height: 56px !important;
+    min-height: 56px !important;
     background: #08291A !important;
     border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
-    position: sticky !important;
+    position: fixed !important;
     top: 0 !important;
-    z-index: 1000 !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    z-index: 9999 !important;
   }
   .header__in {
-    height: 48px !important;
+    height: 56px !important;
     padding: 0 16px !important;
     display: flex !important;
     align-items: center !important;
