@@ -1931,3 +1931,151 @@ h1, h2, h3, h4, .eyebrow {
   transition: opacity 0.35s ease !important;
 }
 
+/* ==========================================================================
+   INTERNAL PAGES: UNIFIED HEADER, BREADCRUMBS & COMPACT SUBNAV (8pt System)
+   ========================================================================== */
+
+/* 1. Page Head: Compact, Premium, High Contrast */
+.page-head {
+  padding: 32px 0 20px !important;
+  background: var(--c-white) !important;
+  border-bottom: 1px solid var(--c-border) !important;
+  margin: 0 !important;
+  position: relative !important;
+}
+
+.page-head .eyebrow {
+  margin: 0 0 8px 0 !important;
+  display: inline-flex !important;
+}
+
+.page-head h1 {
+  font-family: var(--font-heading) !important;
+  font-size: clamp(26px, 3.2vw, 38px) !important;
+  font-weight: 800 !important;
+  color: var(--c-deep-green) !important;
+  line-height: 1.16 !important;
+  letter-spacing: -0.025em !important;
+  margin: 0 0 10px 0 !important;
+  max-width: 820px !important;
+}
+
+.page-head .lead,
+.page-head p {
+  font-size: 15.5px !important;
+  line-height: 1.48 !important;
+  color: var(--c-muted) !important;
+  margin: 0 !important;
+  max-width: 680px !important;
+}
+
+/* City Page Head (Dark Green Gradient for Regional Pages) */
+.city-page-head {
+  background: linear-gradient(135deg, #062619 0%, #0B3021 60%, #103D2B 100%) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  color: var(--c-white) !important;
+  padding: 36px 0 24px !important;
+}
+
+.city-page-head h1 {
+  color: var(--c-white) !important;
+}
+
+.city-page-head .lead,
+.city-page-head p {
+  color: #D2DCD6 !important;
+}
+
+.city-page-head .eyebrow {
+  background: rgba(255, 255, 255, 0.1) !important;
+  border-color: rgba(255, 255, 255, 0.2) !important;
+  color: var(--c-brand-yellow) !important;
+}
+
+/* 2. Breadcrumbs: Snug, Clean, Single-line */
+.breadcrumbs {
+  padding: 10px 0 !important;
+  margin: 0 !important;
+  border-bottom: 1px solid var(--c-border) !important;
+  font-size: 13px !important;
+  line-height: 1.4 !important;
+  background: transparent !important;
+}
+
+.breadcrumbs ol,
+.breadcrumbs ul {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 6px !important;
+  list-style: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+.breadcrumbs li {
+  display: inline-flex !important;
+  align-items: center !important;
+  color: var(--c-muted) !important;
+}
+
+.breadcrumbs a {
+  color: var(--c-primary-green) !important;
+  font-weight: 500 !important;
+  text-decoration: none !important;
+  transition: var(--transition-smooth);
+}
+
+.breadcrumbs a:hover {
+  color: var(--c-brand-yellow) !important;
+}
+
+.breadcrumbs span[aria-current],
+.breadcrumbs li:last-child span {
+  color: var(--c-muted) !important;
+  font-weight: 400 !important;
+}
+
+/* 3. Smooth Transition from Breadcrumbs to First Content Section */
+.page-head + .breadcrumbs + .section,
+.breadcrumbs + .section,
+.page-head + .section,
+.section--prices-main {
+  padding-top: 28px !important;
+}
+
+/* Subnavigation Chips (e.g. in /prices/ and /catalog/) */
+.subnav-chips,
+.section > .container > div[style*="display:flex"][style*="wrap"] {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+  margin: 0 0 24px 0 !important;
+}
+
+.subnav-chips a,
+.section > .container > div[style*="display:flex"][style*="wrap"] a {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding: 7px 16px !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  color: var(--c-text) !important;
+  background: var(--c-white) !important;
+  border: 1px solid var(--c-border) !important;
+  border-radius: var(--r-full) !important;
+  text-decoration: none !important;
+  box-shadow: 0 1px 3px rgba(6, 38, 25, 0.04) !important;
+  transition: var(--transition-smooth) !important;
+}
+
+.subnav-chips a:hover,
+.section > .container > div[style*="display:flex"][style*="wrap"] a:hover {
+  background: rgba(11, 48, 33, 0.06) !important;
+  border-color: var(--c-primary-green) !important;
+  color: var(--c-primary-green) !important;
+  transform: translateY(-1px) !important;
+}
+
+
