@@ -2286,14 +2286,27 @@ h1, h2, h3, h4, .eyebrow {
   color: var(--c-brand-yellow) !important;
 }
 
-/* 2. Breadcrumbs: Snug, Clean, Single-line */
+/* 2. Breadcrumbs: Snug, Clean, Single-line, Strictly Centered in Container */
 .breadcrumbs {
-  padding: 10px 0 !important;
-  margin: 0 !important;
-  border-bottom: 1px solid var(--c-border) !important;
   font-size: 13px !important;
   line-height: 1.4 !important;
   background: transparent !important;
+  border-bottom: 1px solid var(--c-border) !important;
+  box-sizing: border-box !important;
+}
+
+.breadcrumbs.container,
+.breadcrumbs.container-fluid,
+nav.breadcrumbs {
+  width: 100% !important;
+  max-width: var(--container, 1240px) !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  padding-top: 10px !important;
+  padding-bottom: 10px !important;
+  padding-left: clamp(16px, 3.2vw, 40px) !important;
+  padding-right: clamp(16px, 3.2vw, 40px) !important;
+  box-sizing: border-box !important;
 }
 
 .breadcrumbs ol,
