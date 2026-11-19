@@ -8829,18 +8829,48 @@ body:has(.calc-page-section) .mobile-bar,
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
-    width: 36px !important;
-    height: 36px !important;
+    width: 40px !important;
+    height: 40px !important;
+    min-width: 40px !important;
+    min-height: 40px !important;
     padding: 0 !important;
     margin: 0 !important;
     border-radius: 50% !important;
     background: rgba(255, 255, 255, 0.08) !important;
-    border: 1px solid rgba(255, 255, 255, 0.15) !important;
+    border: 1px solid rgba(255, 255, 255, 0.16) !important;
+    cursor: pointer !important;
+    position: relative !important;
   }
-  .header .burger span,
-  .header .burger span::before,
-  .header .burger span::after {
+  .header .burger span {
+    position: absolute !important;
+    top: 50% !important;
+    left: 50% !important;
+    width: 17px !important;
+    height: 2px !important;
+    margin-top: -1px !important;
+    margin-left: -8.5px !important;
     background: #FFFFFF !important;
+    border-radius: 2px !important;
+  }
+  .header .burger span::before {
+    content: "" !important;
+    position: absolute !important;
+    left: 0 !important;
+    top: -5.5px !important;
+    width: 17px !important;
+    height: 2px !important;
+    background: #FFFFFF !important;
+    border-radius: 2px !important;
+  }
+  .header .burger span::after {
+    content: "" !important;
+    position: absolute !important;
+    left: 0 !important;
+    top: 5.5px !important;
+    width: 17px !important;
+    height: 2px !important;
+    background: #FFFFFF !important;
+    border-radius: 2px !important;
   }
 
   /* Zero scroll fit for calc section */
