@@ -9079,7 +9079,23 @@ body:has(.calc-page-section) .mobile-bar,
 }
 
 @media (max-width: 600px) {
+  .header .logo {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+  }
   .header .logo__img {
-    display: none !important;
+    display: block !important;
+    width: 38px !important;
+    height: 38px !important;
+    min-width: 38px !important;
+    min-height: 38px !important;
+    max-width: 38px !important;
+    max-height: 38px !important;
+    position: static !important;
+    margin: 0 !important;
+    border-radius: 50% !important;
+    object-fit: cover !important;
+    filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.3)) !important;
   }
 }
