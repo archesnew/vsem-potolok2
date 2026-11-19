@@ -1,4 +1,4 @@
-/* Client-side settings read by the current scripts. */
+﻿/* Client-side settings read by the current scripts. */
 window.VP_CONFIG = {
   /* Shown when a form cannot reach the server. */
   phoneDisplay: '+7 (927) 473-71-77',

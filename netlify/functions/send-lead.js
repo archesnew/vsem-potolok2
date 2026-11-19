@@ -23,6 +23,8 @@ exports.handler = async function(event, context) {
   const lines = ['🔔 Новая заявка с сайта'];
   if (d.name) lines.push('👤 Имя: ' + d.name);
   if (d.phone) lines.push('📞 Тел: ' + d.phone);
+  if (d.gift) lines.push('🎁 Подарок: ' + d.gift);
+  if (d.slot) lines.push('📅 Время замера: ' + d.slot);
   if (d.calc) lines.push('💰 Расчёт: ' + d.calc);
   if (d.time) lines.push('⏰ Время: ' + d.time);
   if (d.form) lines.push('📋 Форма: ' + d.form);
