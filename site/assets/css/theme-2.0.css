@@ -1065,14 +1065,29 @@ body {
 .apple-extra-pill {
   padding: 6px 10px !important;
   box-sizing: border-box !important;
-  overflow: hidden !important;
 }
 
 .apple-extra-pill__name {
   font-size: 11.5px !important;
   white-space: nowrap !important;
-  overflow: hidden !important;
-  text-overflow: ellipsis !important;
+}
+
+@media (max-width: 640px) {
+  .apple-calc__extras-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 8px !important;
+  }
+  .apple-extra-pill {
+    padding: 8px 10px !important;
+    height: auto !important;
+    min-height: 48px !important;
+    border-radius: 12px !important;
+  }
+  .apple-extra-pill__name {
+    font-size: 12px !important;
+    white-space: nowrap !important;
+    letter-spacing: -0.01em !important;
+  }
 }
 
 /* Messenger buttons in Right Column */
