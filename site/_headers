@@ -1,0 +1,21 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
+  Content-Security-Policy: script-src 'self' 'unsafe-inline' https://api.telegram.org https://fonts.googleapis.com; frame-src 'none'; child-src 'none';
+
+/assets/img/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/css/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+/assets/js/config.js
+  Cache-Control: no-cache
+
+/assets/js/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400

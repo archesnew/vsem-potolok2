@@ -1,0 +1,5 @@
+﻿/backend/forms.php /.netlify/functions/send-lead 200
+/kazan/* /:splat 301!
+/kazan / 301!
+/catalog/gantsevye/* /catalog/glyantsevye/:splat 301!
+/catalog/gantsevye /catalog/glyantsevye/ 301!
