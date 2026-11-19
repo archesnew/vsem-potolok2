@@ -1157,7 +1157,7 @@ h1, h2, h3, h4, .eyebrow {
   display: none !important;
 }
 
-/* Heading Titles: High contrast Deep Green */
+/* Heading Titles: High contrast Deep Green on light surfaces */
 .section-head h2,
 .works-showcase__head h2,
 .works-showcase h2,
@@ -1166,7 +1166,7 @@ h1, h2, h3, h4, .eyebrow {
 .section--ba .section-head h2,
 .reviews__head h2,
 #works h2,
-.section h2 {
+.section:not(.section--dark) h2:not([style*="color: #fff"]):not([style*="color: rgb(255"]):not([style*="color: white"]) {
   font-family: var(--font-heading) !important;
   color: var(--c-deep-green) !important;
   font-size: clamp(24px, 2.7vw, 36px) !important;
@@ -1174,6 +1174,48 @@ h1, h2, h3, h4, .eyebrow {
   line-height: 1.18 !important;
   letter-spacing: -0.025em !important;
   margin: 0 !important;
+}
+
+/* Dark containers & cards: White headings strictly guaranteed */
+.section--dark h1,
+.section--dark h2,
+.section--dark h3,
+.hero h1,
+.hero h2,
+.hero h3,
+.hero--banner h1,
+.hero--banner h2,
+.cta-final h1,
+.cta-final h2,
+.cta-final h3,
+.footer h1,
+.footer h2,
+.footer h3,
+.footer h4,
+.trust-cta h1,
+.trust-cta h2,
+.trust-cta h3,
+.status-hero h1,
+.status-hero h2,
+[style*="#072617"] h1,
+[style*="#072617"] h2,
+[style*="#072617"] h3,
+[style*="#062619"] h1,
+[style*="#062619"] h2,
+[style*="#062619"] h3,
+[style*="#062315"] h1,
+[style*="#062315"] h2,
+[style*="#062315"] h3,
+[style*="#0B3021"] h1,
+[style*="#0B3021"] h2,
+[style*="#0B3021"] h3,
+[style*="#08291A"] h1,
+[style*="#08291A"] h2,
+[style*="#08291A"] h3,
+[style*="linear-gradient"] h1,
+[style*="linear-gradient"] h2,
+[style*="linear-gradient"] h3 {
+  color: #FFFFFF !important;
 }
 
 /* Subtitle paragraphs in heads */
