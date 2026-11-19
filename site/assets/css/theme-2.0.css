@@ -1310,7 +1310,7 @@ h1, h2, h3, h4, .eyebrow {
 .section--ba .section-head h2,
 .reviews__head h2,
 #works h2,
-.section:not(.section--dark) h2:not(.cta-final *):not(.cta-final__title):not(.trust-cta *):not([style*="color: #fff"]):not([style*="color: rgb(255"]):not([style*="color: white"]) {
+.section:not(.section--dark) h2:not(.cta-final):not(.cta-final *):not(.cta-final__title):not(.trust-cta *):not([style*="color: #fff"]):not([style*="color: rgb(255"]):not([style*="color: white"]) {
   font-family: var(--font-heading) !important;
   color: var(--c-deep-green) !important;
   font-size: clamp(24px, 2.7vw, 36px) !important;
@@ -1336,6 +1336,9 @@ h1, h2, h3, h4, .eyebrow {
 .section .cta-final h1,
 .section .cta-final h2,
 .section .cta-final h3,
+.section:not(.section--dark) .cta-final h1,
+.section:not(.section--dark) .cta-final h2,
+.section:not(.section--dark) .cta-final h3,
 .section .cta-final .cta-final__title,
 .section .cta-final__title,
 .footer h1,
@@ -2208,6 +2211,27 @@ h1, h2, h3, h4, .eyebrow {
   background: linear-gradient(135deg, #FFF066 0%, #FFD600 100%) !important;
   transform: translateY(-2px) !important;
   box-shadow: 0 12px 32px rgba(255, 214, 0, 0.45) !important;
+}
+
+.cta-final .checkbox {
+  color: #B5C4BC !important;
+  font-size: 12px !important;
+  line-height: 1.4 !important;
+  display: flex !important;
+  align-items: flex-start !important;
+  gap: 8px !important;
+  margin-bottom: 14px !important;
+  cursor: pointer !important;
+}
+
+.cta-final .checkbox a {
+  color: #FFD600 !important;
+  text-decoration: underline !important;
+  text-underline-offset: 2px !important;
+}
+
+.cta-final .checkbox a:hover {
+  color: #FFFFFF !important;
 }
 
 .form-trust-note {
