@@ -6804,14 +6804,16 @@ html, body {
   box-sizing: border-box !important;
 }
 
-/* 2. Offset body so content starts directly below the fixed header */
+/* 2. Sticky header: zero body padding-top so header is 100% flush at viewport top */
 body {
-  padding-top: 72px !important;
+  padding-top: 0 !important;
+  margin-top: 0 !important;
 }
 
 @media (max-width: 768px) {
   body {
-    padding-top: 56px !important;
+    padding-top: 0 !important;
+    margin-top: 0 !important;
   }
 
   .header {
@@ -8314,7 +8316,8 @@ body:has(.calc-page-section) .mobile-bar,
   }
 
   body {
-    padding-top: 50px !important;
+    padding-top: 0 !important;
+    margin-top: 0 !important;
   }
 
   .header {
@@ -9079,23 +9082,36 @@ body:has(.calc-page-section) .mobile-bar,
 }
 
 @media (max-width: 600px) {
+  .header {
+    overflow: visible !important;
+  }
+  .header__in {
+    overflow: visible !important;
+    position: relative !important;
+  }
   .header .logo {
     display: inline-flex !important;
     align-items: center !important;
     gap: 8px !important;
+    position: relative !important;
+    overflow: visible !important;
+    z-index: 105 !important;
   }
   .header .logo__img {
     display: block !important;
-    width: 38px !important;
-    height: 38px !important;
-    min-width: 38px !important;
-    min-height: 38px !important;
-    max-width: 38px !important;
-    max-height: 38px !important;
-    position: static !important;
-    margin: 0 !important;
-    border-radius: 50% !important;
-    object-fit: cover !important;
-    filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.3)) !important;
+    width: 68px !important;
+    height: 68px !important;
+    min-width: 68px !important;
+    min-height: 68px !important;
+    max-width: 68px !important;
+    max-height: 68px !important;
+    position: relative !important;
+    top: 10px !important;
+    margin-top: -4px !important;
+    margin-bottom: -14px !important;
+    border-radius: 0 !important;
+    object-fit: contain !important;
+    filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45)) !important;
+    transition: transform .2s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
   }
 }

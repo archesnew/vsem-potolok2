@@ -373,8 +373,25 @@ h1, h2, h3, h4, .eyebrow {
   flex-shrink: 0;
 }
 
-/* Header Mobile & Visual Fixes */
+/* Zero-out any body padding-top so sticky header is 100% flush with viewport top */
+html,
+body {
+  margin: 0 !important;
+  padding-top: 0 !important;
+}
+
+/* Header Mobile & Visual Fixes: Sticky, Flush, Overflow Visible */
 .header {
+  position: -webkit-sticky !important;
+  position: sticky !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  width: 100% !important;
+  z-index: 1000 !important;
+  overflow: visible !important;
+  margin: 0 !important;
+  border-top: none !important;
   height: 72px !important;
   display: flex !important;
   align-items: center !important;
@@ -385,39 +402,74 @@ h1, h2, h3, h4, .eyebrow {
   align-items: center !important;
   justify-content: space-between !important;
   width: 100% !important;
+  overflow: visible !important;
+  position: relative !important;
 }
 
-.logo {
-  display: flex !important;
+.logo,
+.header .logo {
+  display: inline-flex !important;
   align-items: center !important;
   gap: 12px !important;
   text-decoration: none !important;
   flex-shrink: 0 !important;
+  position: relative !important;
+  overflow: visible !important;
+  z-index: 105 !important;
 }
 
+/* Desktop Mascot: Large & Protruding Downwards below Header */
 .logo__img,
 .header .logo__img {
-  width: 44px !important;
-  height: 44px !important;
-  min-width: 44px !important;
-  border-radius: 50% !important;
-  object-fit: cover !important;
+  width: 94px !important;
+  height: 94px !important;
+  min-width: 94px !important;
+  min-height: 94px !important;
+  max-width: 94px !important;
+  max-height: 94px !important;
+  position: relative !important;
+  top: 14px !important;
+  margin-top: -6px !important;
+  margin-bottom: -12px !important;
+  object-fit: contain !important;
+  border-radius: 0 !important;
   display: block !important;
+  filter: drop-shadow(0 5px 12px rgba(0, 0, 0, 0.42)) !important;
+  transition: transform .2s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
 }
 
+.header .logo:hover .logo__img {
+  transform: scale(1.05) rotate(-2deg) !important;
+}
+
+/* Mobile & Tablet Header & Protruding Mascot */
 @media (max-width: 768px) {
-  .logo {
-    display: flex !important;
-    flex-direction: row !important;
-    align-items: center !important;
+  .header {
+    height: 56px !important;
+    min-height: 56px !important;
+  }
+  .header__in {
+    height: 56px !important;
+  }
+  .logo,
+  .header .logo {
     gap: 8px !important;
   }
   .logo__img,
   .header .logo__img {
-    width: 36px !important;
-    height: 36px !important;
-    min-width: 36px !important;
-    display: block !important;
+    width: 68px !important;
+    height: 68px !important;
+    min-width: 68px !important;
+    min-height: 68px !important;
+    max-width: 68px !important;
+    max-height: 68px !important;
+    position: relative !important;
+    top: 10px !important;
+    margin-top: -4px !important;
+    margin-bottom: -14px !important;
+    border-radius: 0 !important;
+    object-fit: contain !important;
+    filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45)) !important;
   }
 }
 
@@ -430,17 +482,17 @@ h1, h2, h3, h4, .eyebrow {
 .logo__brand-top {
   font-family: var(--font-heading) !important;
   font-weight: 800 !important;
-  font-size: 17px !important;
-  letter-spacing: 0.04em !important;
-  color: var(--c-primary-green) !important;
+  font-size: 16px !important;
+  letter-spacing: 0.02em !important;
+  color: #FFFFFF !important;
 }
 
 .logo__brand-bottom {
   font-family: var(--font-heading) !important;
   font-weight: 700 !important;
-  font-size: 13px !important;
-  letter-spacing: 0.08em !important;
-  color: var(--c-muted) !important;
+  font-size: 14px !important;
+  letter-spacing: 0.02em !important;
+  color: var(--c-brand-yellow) !important;
 }
 
 /* Phone Pill in Header */
