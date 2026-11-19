@@ -1073,6 +1073,7 @@ h1, h2, h3, h4, .eyebrow {
 /* 1. Global Section Rhythm */
 .section,
 .section--works,
+.section--ba,
 .section--calc,
 .works-showcase,
 .reviews {
@@ -1084,6 +1085,7 @@ h1, h2, h3, h4, .eyebrow {
 @media (max-width: 768px) {
   .section,
   .section--works,
+  .section--ba,
   .section--calc,
   .works-showcase,
   .reviews {
@@ -1093,6 +1095,7 @@ h1, h2, h3, h4, .eyebrow {
 
 /* Background alternation */
 .section--works,
+.section--ba,
 .section--calc,
 .works-showcase,
 .reviews {
@@ -1158,6 +1161,9 @@ h1, h2, h3, h4, .eyebrow {
 .section-head h2,
 .works-showcase__head h2,
 .works-showcase h2,
+.works-showcase .section-head h2,
+.section--ba h2,
+.section--ba .section-head h2,
 .reviews__head h2,
 #works h2,
 .section h2 {
@@ -1173,6 +1179,10 @@ h1, h2, h3, h4, .eyebrow {
 /* Subtitle paragraphs in heads */
 .section-head p,
 .works-showcase__head p,
+.works-showcase p,
+.works-showcase .section-head p,
+.section--ba p,
+.section--ba .section-head p,
 .reviews__head p {
   color: var(--c-muted) !important;
   font-size: 15.5px !important;

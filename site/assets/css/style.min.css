@@ -6610,42 +6610,30 @@ html, body {
   }
 }
 
-/* WORKS SHOWCASE CONTRAST FIX */
+/* WORKS SHOWCASE CONTRAST FIX: Deep Green & Muted on light background */
 .works-showcase h2,
 .works-showcase__head h2,
 .works-showcase .section-head h2 {
-  color: #FFFFFF !important;
-  font-family: 'Unbounded', sans-serif !important;
+  color: #062619 !important;
+  font-family: 'Manrope', -apple-system, sans-serif !important;
 }
 
 .works-showcase p,
 .works-showcase__head p,
 .works-showcase .section-head p {
-  color: rgba(255, 255, 255, 0.85) !important;
+  color: #718078 !important;
 }
 
 .works-showcase__head .link-arrow,
 .works-showcase .link-arrow {
-  color: #FFFFFF !important;
-  background: rgba(255, 255, 255, 0.1) !important;
-  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+  color: #0B3021 !important;
+  background: rgba(11, 48, 33, 0.05) !important;
+  border: 1px solid rgba(11, 48, 33, 0.14) !important;
 }
 
 .works-showcase__head .link-arrow svg,
 .works-showcase .link-arrow svg {
-  stroke: #FFFFFF !important;
-}
-
-.works-showcase__head .link-arrow:hover,
-.works-showcase .link-arrow:hover {
-  background: #FFD400 !important;
-  color: #072B1A !important;
-  border-color: #FFD400 !important;
-}
-
-.works-showcase__head .link-arrow:hover svg,
-.works-showcase .link-arrow:hover svg {
-  stroke: #072B1A !important;
+  stroke: #0B3021 !important;
 }
 
 
