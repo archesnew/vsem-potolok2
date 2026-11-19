@@ -8714,10 +8714,10 @@ body:has(.calc-page-section) .mobile-bar,
   }
 
   .apple-room-card {
-    height: 34px !important;
-    min-height: 34px !important;
-    border-radius: 8px !important;
-    padding: 0 10px !important;
+    height: auto !important;
+    min-height: 48px !important;
+    border-radius: 10px !important;
+    padding: 8px 12px !important;
   }
 
   /* Types */
@@ -8752,12 +8752,18 @@ body:has(.calc-page-section) .mobile-bar,
   }
   .header .logo {
     display: flex !important;
-    flex-direction: column !important;
+    flex-direction: row !important;
+    align-items: center !important;
     margin: 0 !important;
-    gap: 0 !important;
+    gap: 8px !important;
   }
   .header .logo__img {
-    display: none !important; /* Hide mascot on mobile */
+    display: block !important;
+    width: 36px !important;
+    height: 36px !important;
+    min-width: 36px !important;
+    border-radius: 50% !important;
+    object-fit: cover !important;
   }
   .header .logo__text-wrap {
     display: flex !important;
@@ -8859,10 +8865,10 @@ body:has(.calc-page-section) .mobile-bar,
     margin-bottom: 3px !important;
   }
   .apple-room-card {
-    height: 34px !important;
-    min-height: 34px !important;
-    padding: 0 10px !important;
-    border-radius: 8px !important;
+    height: auto !important;
+    min-height: 48px !important;
+    padding: 8px 12px !important;
+    border-radius: 10px !important;
   }
   .apple-room-card--active {
     border: 1.5px solid #FFD400 !important;

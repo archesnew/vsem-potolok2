@@ -395,11 +395,30 @@ h1, h2, h3, h4, .eyebrow {
   flex-shrink: 0 !important;
 }
 
-.logo__img {
+.logo__img,
+.header .logo__img {
   width: 44px !important;
   height: 44px !important;
+  min-width: 44px !important;
   border-radius: 50% !important;
   object-fit: cover !important;
+  display: block !important;
+}
+
+@media (max-width: 768px) {
+  .logo {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 8px !important;
+  }
+  .logo__img,
+  .header .logo__img {
+    width: 36px !important;
+    height: 36px !important;
+    min-width: 36px !important;
+    display: block !important;
+  }
 }
 
 .logo__text-wrap {
@@ -674,50 +693,77 @@ h1, h2, h3, h4, .eyebrow {
   font-size: 11px !important;
 }
 
-/* Room Cards: Rigid containment, never overflow */
+/* Room Cards: Rigid containment, clearly visible card surface */
 .apple-room-card {
-  background: rgba(255, 255, 255, 0.04) !important;
-  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
   border-radius: 12px !important;
-  padding: 8px 10px !important;
+  padding: 10px 14px !important;
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
-  gap: 6px !important;
-  overflow: hidden !important;
+  gap: 10px !important;
+  height: auto !important;
+  min-height: 52px !important;
   box-sizing: border-box !important;
   transition: var(--transition-smooth) !important;
 }
 
 .apple-room-card:hover {
-  background: rgba(255, 255, 255, 0.07) !important;
-  border-color: rgba(255, 214, 0, 0.3) !important;
+  background: rgba(255, 255, 255, 0.12) !important;
+  border-color: rgba(255, 214, 0, 0.4) !important;
 }
 
 .apple-room-card.is-selected {
   border-color: var(--c-brand-yellow) !important;
-  background: rgba(255, 214, 0, 0.08) !important;
+  background: rgba(255, 214, 0, 0.12) !important;
+  box-shadow: 0 0 12px rgba(255, 214, 0, 0.15) !important;
 }
 
 .apple-room-card__info {
   display: flex !important;
-  flex-direction: column !important;
+  flex-direction: row !important;
+  align-items: baseline !important;
+  gap: 8px !important;
   min-width: 0 !important;
-  overflow: hidden !important;
+  flex: 1 1 auto !important;
 }
 
 .apple-room-card__name {
-  font-size: 12.5px !important;
+  font-size: 14px !important;
   font-weight: 700 !important;
   color: var(--c-white) !important;
   white-space: nowrap !important;
-  overflow: hidden !important;
-  text-overflow: ellipsis !important;
+  line-height: 1.2 !important;
 }
 
 .apple-room-card__area {
-  font-size: 11px !important;
+  font-size: 12px !important;
   color: #B5C4BC !important;
+  font-weight: 500 !important;
+  white-space: nowrap !important;
+}
+
+@media (max-width: 1023px) {
+  .apple-calc__rooms-grid {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+  }
+  .apple-room-card {
+    height: auto !important;
+    min-height: 50px !important;
+    padding: 8px 14px !important;
+    background: rgba(255, 255, 255, 0.08) !important;
+    border: 1px solid rgba(255, 255, 255, 0.18) !important;
+    border-radius: 10px !important;
+  }
+  .apple-room-card__info {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: baseline !important;
+    gap: 8px !important;
+  }
 }
 
 /* Type Segmented Cards: High contrast checked state */
@@ -2108,11 +2154,22 @@ h1, h2, h3, h4, .eyebrow {
 }
 
 .gift-chip.active {
-  background: rgba(255, 214, 0, 0.15) !important;
-  border-color: var(--c-brand-yellow) !important;
-  color: var(--c-brand-yellow) !important;
+  background: #FFD400 !important;
+  border-color: #FFD400 !important;
+  color: #062619 !important;
+  font-weight: 800 !important;
+  box-shadow: 0 4px 16px rgba(255, 214, 0, 0.45) !important;
+  transform: scale(1.02) !important;
+}
+
+.gift-selected-note {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  color: #FFD400 !important;
+  font-size: 13px !important;
   font-weight: 700 !important;
-  box-shadow: 0 0 12px rgba(255, 214, 0, 0.25) !important;
+  margin: 4px 0 14px 0 !important;
 }
 
 /* Inputs in Dark CTA */
@@ -2189,25 +2246,35 @@ h1, h2, h3, h4, .eyebrow {
 }
 
 /* High-Converting Glowing CTA Button */
-.btn--cta-glow {
+.btn--cta-glow,
+.cta-final .btn,
+.cta-final button[type="submit"] {
   background: linear-gradient(135deg, #FFD600 0%, #FFB800 100%) !important;
   color: var(--c-deep-green) !important;
-  font-size: 15.5px !important;
+  font-size: 16px !important;
   font-weight: 800 !important;
   letter-spacing: -0.01em !important;
-  padding: 15px 24px !important;
+  padding: 14px 18px !important;
   border-radius: 12px !important;
   border: none !important;
   cursor: pointer !important;
   width: 100% !important;
+  height: auto !important;
+  min-height: 52px !important;
+  line-height: 1.35 !important;
   box-shadow: 0 8px 24px rgba(255, 214, 0, 0.35) !important;
   transition: var(--transition-smooth) !important;
   text-align: center !important;
-  display: block !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  white-space: normal !important;
+  box-sizing: border-box !important;
   margin-top: 14px !important;
 }
 
-.btn--cta-glow:hover {
+.btn--cta-glow:hover,
+.cta-final .btn:hover {
   background: linear-gradient(135deg, #FFF066 0%, #FFD600 100%) !important;
   transform: translateY(-2px) !important;
   box-shadow: 0 12px 32px rgba(255, 214, 0, 0.45) !important;
