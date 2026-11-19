@@ -614,38 +614,165 @@ h1, h2, h3, h4, .eyebrow {
   background: rgba(255, 255, 255, 0.08) !important;
   border: 1px solid rgba(255, 255, 255, 0.12) !important;
   border-radius: var(--r-full) !important;
-  padding: 4px !important;
-  gap: 8px !important;
+  padding: 2px !important;
+  gap: 4px !important;
+  box-sizing: border-box !important;
+  flex-shrink: 0 !important;
 }
 
 .apple-stepper__btn {
-  width: 32px !important;
-  height: 32px !important;
+  width: 22px !important;
+  height: 22px !important;
+  min-width: 22px !important;
   border-radius: 50% !important;
-  background: rgba(255, 255, 255, 0.1) !important;
+  background: rgba(255, 255, 255, 0.12) !important;
   border: none !important;
   color: var(--c-white) !important;
   font-weight: 700 !important;
-  font-size: 16px !important;
+  font-size: 13px !important;
+  line-height: 1 !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
   cursor: pointer !important;
   transition: all 0.2s ease !important;
+  padding: 0 !important;
+  box-sizing: border-box !important;
 }
 
 .apple-stepper__btn:hover {
   background: var(--c-brand-yellow) !important;
   color: var(--c-deep-green) !important;
-  transform: scale(1.08) !important;
+  transform: scale(1.05) !important;
 }
 
 .apple-stepper__val {
-  min-width: 20px !important;
+  min-width: 14px !important;
   text-align: center !important;
   font-weight: 700 !important;
-  font-size: 15px !important;
+  font-size: 13px !important;
   color: var(--c-white) !important;
+  line-height: 1 !important;
+}
+
+/* Mini Stepper in Extra Pills */
+.apple-stepper--mini .apple-stepper__btn {
+  width: 18px !important;
+  height: 18px !important;
+  min-width: 18px !important;
+  font-size: 11px !important;
+}
+
+.apple-stepper--mini .apple-stepper__val {
+  min-width: 12px !important;
+  font-size: 11px !important;
+}
+
+/* Room Cards: Rigid containment, never overflow */
+.apple-room-card {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-radius: 12px !important;
+  padding: 8px 10px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 6px !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+  transition: var(--transition-smooth) !important;
+}
+
+.apple-room-card:hover {
+  background: rgba(255, 255, 255, 0.07) !important;
+  border-color: rgba(255, 214, 0, 0.3) !important;
+}
+
+.apple-room-card.is-selected {
+  border-color: var(--c-brand-yellow) !important;
+  background: rgba(255, 214, 0, 0.08) !important;
+}
+
+.apple-room-card__info {
+  display: flex !important;
+  flex-direction: column !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
+}
+
+.apple-room-card__name {
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  color: var(--c-white) !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+.apple-room-card__area {
+  font-size: 11px !important;
+  color: #B5C4BC !important;
+}
+
+/* Type Segmented Cards: High contrast checked state */
+.apple-type-card input:checked + .apple-type-card__body {
+  background: var(--c-surface-green) !important;
+  border: 1px solid var(--c-brand-yellow) !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3) !important;
+}
+
+.apple-type-card input:checked + .apple-type-card__body .apple-type-card__name {
+  color: #FFFFFF !important;
+  font-weight: 700 !important;
+}
+
+.apple-type-card input:checked + .apple-type-card__body .apple-type-card__price {
+  color: var(--c-brand-yellow) !important;
+  font-weight: 700 !important;
+}
+
+/* Extra Pills & Switch */
+.apple-extra-pill {
+  padding: 6px 10px !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+}
+
+.apple-extra-pill__name {
+  font-size: 11.5px !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+/* Messenger buttons in Right Column */
+.apple-calc__messengers {
+  display: grid !important;
+  grid-template-columns: repeat(3, 1fr) !important;
+  gap: 6px !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  margin-top: 10px !important;
+}
+
+.apple-msg-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  padding: 8px 4px !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  color: #FFFFFF !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-radius: 8px !important;
+  text-decoration: none !important;
+  box-sizing: border-box !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
 }
 
 .apple-calc__title {
