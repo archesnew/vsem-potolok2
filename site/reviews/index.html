@@ -610,33 +610,51 @@
   </main>
 
   <!-- Modal: Leave a Review -->
-  <div class="modal" id="modal-review" role="dialog" aria-modal="true" aria-labelledby="modal-review-title" style="display:none; position:fixed; inset:0; z-index:1000; background:rgba(0,0,0,0.6); align-items:center; justify-content:center; padding:16px;">
-    <div style="background:#fff; border-radius:16px; max-width:520px; width:100%; padding:32px; position:relative; box-shadow:0 20px 40px rgba(0,0,0,0.2);">
-      <button type="button" data-modal-close style="position:absolute; top:18px; right:18px; background:none; border:none; font-size:24px; cursor:pointer; color:#64748B;">✕</button>
-      <h3 id="modal-review-title" style="font-size:22px; font-weight:800; margin:0 0 8px; color:#0F172A;">Оставить отзыв о монтаже</h3>
-      <p style="font-size:14px; color:#64748B; margin:0 0 20px;">Отзывы публикуются после проверки номера договора службой контроля качества.</p>
-      <form onsubmit="event.preventDefault(); alert('Спасибо за ваш отзыв! Он появится на сайте после модерации.'); document.getElementById('modal-review').style.display='none';">
-        <div style="margin-bottom:14px;">
-          <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px; color:#334155;">Номер договора *</label>
-          <input type="text" placeholder="Например: VP-2026-4821" required style="width:100%; padding:10px 14px; border:1px solid #CBD5E1; border-radius:8px; font-size:14px; box-sizing:border-box;">
+  <div class="modal" data-modal="review" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modal-review-title">
+    <div class="modal__bg" data-modal-close></div>
+    <div class="modal__win" style="max-width:540px; padding:32px;">
+      <button class="modal__close" data-modal-close aria-label="Закрыть">✕</button>
+      <h3 id="modal-review-title" style="font-size:24px; font-weight:800; margin:0 0 6px; color:#08291A;">Оставить отзыв о монтаже</h3>
+      <p class="modal-sub" style="margin-bottom:20px; font-size:14px; color:#64748B;">Каждый ваш отзыв помогает нам становиться лучше и помогает другим жителям Казани сделать правильный выбор.</p>
+
+      <!-- 2GIS Direct Review Option -->
+      <a href="https://2gis.ru/kazan/firm/70000001093638665/tab/reviews" target="_blank" rel="noopener" style="display:flex; align-items:center; justify-content:space-between; background:linear-gradient(135deg, #00B341, #009935); color:#fff; text-decoration:none; padding:14px 18px; border-radius:12px; font-weight:700; margin-bottom:20px; box-shadow:0 6px 18px rgba(0, 179, 65, 0.28); transition:transform 0.2s, box-shadow 0.2s;">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <span style="display:grid; place-items:center; width:34px; height:34px; background:rgba(255,255,255,0.22); border-radius:50%; font-size:18px;">🟢</span>
+          <div>
+            <div style="font-size:15px; font-weight:800; line-height:1.2;">Написать отзыв в 2ГИС</div>
+            <div style="font-size:12px; opacity:0.9; font-weight:400; margin-top:2px;">Публикация на официальных картах Казани</div>
+          </div>
         </div>
-        <div style="margin-bottom:14px;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M17 7H7M17 7V17"/></svg>
+      </a>
+
+      <div style="display:flex; align-items:center; gap:12px; margin:20px 0 16px; color:#94A3B8; font-size:11px; font-weight:700; letter-spacing:0.05em; text-transform:uppercase;">
+        <span style="flex:1; height:1px; background:#E2E8F0;"></span>ИЛИ НА САЙТЕ КОМПАНИИ<span style="flex:1; height:1px; background:#E2E8F0;"></span>
+      </div>
+
+      <form onsubmit="event.preventDefault(); alert('Спасибо за ваш отзыв! Мы свяжемся с вами и опубликуем его после проверки.'); document.querySelector('[data-modal=\'review\']').classList.remove('open'); document.body.style.overflow='';">
+        <div style="margin-bottom:12px;">
           <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px; color:#334155;">Ваше имя и город *</label>
           <input type="text" placeholder="Например: Артур, Казань" required style="width:100%; padding:10px 14px; border:1px solid #CBD5E1; border-radius:8px; font-size:14px; box-sizing:border-box;">
         </div>
-        <div style="margin-bottom:14px;">
+        <div style="margin-bottom:12px;">
+          <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px; color:#334155;">Номер договора или телефон *</label>
+          <input type="text" placeholder="Например: VP-2026-4821 или +7 (999) 000-00-00" required style="width:100%; padding:10px 14px; border:1px solid #CBD5E1; border-radius:8px; font-size:14px; box-sizing:border-box;">
+        </div>
+        <div style="margin-bottom:12px;">
           <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px; color:#334155;">Оценка работы</label>
-          <select style="width:100%; padding:10px 14px; border:1px solid #CBD5E1; border-radius:8px; font-size:14px; box-sizing:border-box;">
+          <select style="width:100%; padding:10px 14px; border:1px solid #CBD5E1; border-radius:8px; font-size:14px; box-sizing:border-box; background:#fff;">
             <option>⭐️⭐️⭐️⭐️⭐️ 5 — Отлично, рекомендую</option>
             <option>⭐️⭐️⭐️⭐️ 4 — Хорошо, всё устроило</option>
             <option>⭐️⭐️⭐️ 3 — Нормально</option>
           </select>
         </div>
-        <div style="margin-bottom:18px;">
+        <div style="margin-bottom:16px;">
           <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px; color:#334155;">Ваш отзыв *</label>
-          <textarea rows="4" placeholder="Расскажите о работе замерщика и монтажной бригады..." required style="width:100%; padding:10px 14px; border:1px solid #CBD5E1; border-radius:8px; font-size:14px; box-sizing:border-box; font-family:inherit;"></textarea>
+          <textarea rows="3" placeholder="Расскажите о работе замерщика и монтажной бригады..." required style="width:100%; padding:10px 14px; border:1px solid #CBD5E1; border-radius:8px; font-size:14px; box-sizing:border-box; font-family:inherit;"></textarea>
         </div>
-        <button type="submit" class="btn btn--primary" style="width:100%; background:#0E6B3C; color:#fff; font-weight:800; padding:12px; border-radius:8px; border:none; cursor:pointer; font-size:15px;">Отправить отзыв на модерацию</button>
+        <button type="submit" class="btn btn--loud btn--block" style="width:100%; font-size:15px; font-weight:800; padding:12px;">Отправить отзыв на модерацию</button>
       </form>
     </div>
   </div>
@@ -711,25 +729,6 @@
         });
       });
 
-      // Review modal open/close
-      const openBtn = document.querySelector('[data-modal-open="review"]');
-      const modal = document.getElementById('modal-review');
-      const closeBtn = modal ? modal.querySelector('[data-modal-close]') : null;
-
-      if (openBtn && modal) {
-        openBtn.addEventListener('click', () => {
-          modal.style.display = 'flex';
-        });
-      }
-
-      if (closeBtn && modal) {
-        closeBtn.addEventListener('click', () => {
-          modal.style.display = 'none';
-        });
-        modal.addEventListener('click', (e) => {
-          if (e.target === modal) modal.style.display = 'none';
-        });
-      }
     });
   </script>
 </body>
