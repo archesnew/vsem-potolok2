@@ -1,7 +1,7 @@
 ﻿/* Client-side settings read by the current scripts. */
 window.VP_CONFIG = {
   /* Shown when a form cannot reach the server. */
-  phoneDisplay: '+7 (927) 473-71-77',
+  phoneDisplay: '8 (843) 503-01-01',
 
   /* Netlify Function accepts leads at the legacy endpoint path. */
   formEndpoint: '/backend/forms.php',
