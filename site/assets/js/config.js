@@ -8,7 +8,7 @@ window.VP_CONFIG = {
 
   /* Add confirmed IDs only; blank values keep the counters disabled. */
   ga4: '',
-  yandexMetrika: '',
+  yandexMetrika: '115012721',
 
   /* Legal details to be filled by owner; left blank until confirmed */
   legalName: '',
