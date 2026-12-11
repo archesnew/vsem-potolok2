@@ -134,6 +134,14 @@ h1, h2, h3, h4, .eyebrow {
   transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease !important;
 }
 
+@media (min-width: 1024px) {
+  .burger,
+  .header .burger,
+  .mobile-menu {
+    display: none !important;
+  }
+}
+
 .burger:hover,
 .header .burger:hover {
   background: rgba(255, 255, 255, 0.14) !important;
@@ -1527,6 +1535,7 @@ body {
 }
 
 .mobile-menu .mm-cta .btn--ghost {
+  background: rgba(255, 255, 255, 0.08) !important;
   border: 1px solid rgba(255, 255, 255, 0.2) !important;
   color: var(--c-white) !important;
   border-radius: var(--r-full) !important;
