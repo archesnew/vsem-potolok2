@@ -10,8 +10,8 @@ window.VP_CONFIG = {
   ga4: '',
   yandexMetrika: '115012721',
 
-  /* Legal details to be filled by owner; left blank until confirmed */
-  legalName: '',
-  inn: '',
-  ogrn: ''
+  /* Legal details */
+  legalName: 'ООО "ВСЕМ ПОТОЛОК"',
+  inn: '583514499162',
+  ogrn: '322583500015477'
 };
