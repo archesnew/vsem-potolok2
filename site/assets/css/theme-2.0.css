@@ -1022,6 +1022,19 @@ body {
   white-space: nowrap !important;
 }
 
+@media (min-width: 1024px) {
+  .apple-calc__rooms-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 8px !important;
+  }
+  .apple-room-card {
+    min-width: 0 !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+}
+
 @media (max-width: 1023px) {
   .apple-calc__rooms-grid {
     display: flex !important;
