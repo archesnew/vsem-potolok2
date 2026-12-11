@@ -639,10 +639,19 @@
             <span class="err">Введите телефон полностью</span>
           </div>
         </div>
-
         <input type="hidden" name="calc" data-calc-summary value="">
         <input type="hidden" name="fix_price" value="">
         <input type="text" name="company_url" class="visually-hidden" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+        <div data-contact-picker style="margin: 10px 0 12px;">
+          <input type="hidden" name="contact_via" value="Позвонить">
+          <div style="font-size:11.5px; color:#B5C4BC; margin-bottom:6px; font-weight:600;">Как отправить смету и ответить:</div>
+          <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px;">
+            <button type="button" class="active" data-contact-via="Позвонить" style="padding:7px 6px; border-radius:9px; border:1px solid #FFD400; background:#FFD400; color:#062619; font-size:12px; font-weight:700; cursor:pointer; white-space:nowrap;">📞 Позвонить</button>
+            <button type="button" data-contact-via="Telegram" style="padding:7px 6px; border-radius:9px; border:1px solid rgba(255,255,255,0.14); background:rgba(255,255,255,0.06); color:#D2DCD6; font-size:12px; font-weight:600; cursor:pointer; white-space:nowrap;">✈️ В Telegram</button>
+            <button type="button" data-contact-via="WhatsApp" style="padding:7px 6px; border-radius:9px; border:1px solid rgba(255,255,255,0.14); background:rgba(255,255,255,0.06); color:#D2DCD6; font-size:12px; font-weight:600; cursor:pointer; white-space:nowrap;">💬 В WhatsApp</button>
+          </div>
+        </div>
 
         <label class="apple-checkbox">
           <input type="checkbox" name="consent" required checked>
@@ -963,6 +972,14 @@
         <a href="/trekovoe-osveshchenie/">Трековое освещение</a>
         <a href="/skrytyy-karniz/">Скрытый карниз ПК-5</a>
         <a href="/novostroyki-kazani/">Новостройки Казани</a>
+        <a href="/konstructor-sveta/">Конструктор света</a>
+        <a href="/polotna-bauf/">Полотна Bauf</a>
+        <a href="/polotna-msd/">Полотна MSD</a>
+        <a href="/beshchelevye-potolki/">Бесщелевые KRAAB</a>
+        <a href="/elektrokarnizy/">Электрокарнизы</a>
+        <a href="/v-odnokomnatnuyu/">В 1-комн. квартиру</a>
+        <a href="/v-dvuhkomnatnuyu/">В 2-комн. квартиру</a>
+        <a href="/v-trehkomnatnuyu/">В 3-комн. квартиру</a>
         <a href="/aktsii/">Акции</a>
         <a href="/works/">Наши работы</a>
         <a href="/prices/">Цены</a>

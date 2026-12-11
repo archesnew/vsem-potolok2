@@ -72,6 +72,7 @@ exports.handler = async function(event, context) {
   const lightScheme = clean(d.light_scheme);
   const comment = clean(d.comment || d.message);
   const time = clean(d.time);
+  const contactVia = clean(d.contact_via);
   const form = clean(d.form || d.form_type);
   const page = clean(d.page);
 
@@ -93,6 +94,7 @@ exports.handler = async function(event, context) {
   if (lightScheme) lines.push('💡 Схема света: ' + lightScheme);
   if (comment) lines.push('💬 Комментарий: ' + comment);
   if (time) lines.push('⏰ Время: ' + time);
+  if (contactVia) lines.push('📲 Способ связи: ' + contactVia);
   if (form) lines.push('📋 Форма: ' + form);
   if (page) lines.push('🌐 Страница: ' + page);
   const text = lines.join('\n');

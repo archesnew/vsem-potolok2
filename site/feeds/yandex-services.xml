@@ -146,6 +146,36 @@
         <description>Оперативный выезд мастера по Казани для аккуратного слива воды, просушки и восстановления полотна после затопления.</description>
         <param name="Город">Казань</param>
       </offer>
+      <offer id="501" available="true">
+        <name>Натяжные потолки в 1-комнатную квартиру в Казани под ключ</name>
+        <url>https://xn----ctbjveepabgsr.xn--p1ai/v-odnokomnatnuyu/</url>
+        <price>24900</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>4</categoryId>
+        <picture>https://xn----ctbjveepabgsr.xn--p1ai/assets/img/cat-matte-kazan.jpg</picture>
+        <description>Комплексный монтаж потолков во всей 1-комнатной квартире (38 м²) в Казани за 1 день. Второй потолок бесплатно.</description>
+        <param name="Город">Казань</param>
+      </offer>
+      <offer id="502" available="true">
+        <name>Натяжные потолки в 2-комнатную квартиру в Казани под ключ</name>
+        <url>https://xn----ctbjveepabgsr.xn--p1ai/v-dvuhkomnatnuyu/</url>
+        <price>34800</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>4</categoryId>
+        <picture>https://xn----ctbjveepabgsr.xn--p1ai/assets/img/work-eurokraab-living.jpg</picture>
+        <description>Комплексный монтаж во всей 2-комнатной квартире (54 м²) в Казани под ключ. Рассрочка 0%, гарантия 15 лет.</description>
+        <param name="Город">Казань</param>
+      </offer>
+      <offer id="503" available="true">
+        <name>Натяжные потолки в 3-комнатную квартиру в Казани под ключ</name>
+        <url>https://xn----ctbjveepabgsr.xn--p1ai/v-trehkomnatnuyu/</url>
+        <price>45900</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>4</categoryId>
+        <picture>https://xn----ctbjveepabgsr.xn--p1ai/assets/img/work-light-lines-kitchen.jpg</picture>
+        <description>Натяжные потолки для 3-комнатной квартиры (75 м²) в Казани. Максимальная скидка за объём, чистый монтаж с пылесосом.</description>
+        <param name="Город">Казань</param>
+      </offer>
     </offers>
   </shop>
 </yml_catalog>
