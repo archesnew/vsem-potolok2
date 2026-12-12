@@ -2884,9 +2884,11 @@ nav.breadcrumbs {
 
 @media (min-width: 901px) {
   .apple-calc__layout {
-    align-items: start !important;
+    align-items: stretch !important;
   }
   .apple-calc__right {
+    display: flex !important;
+    flex-direction: column !important;
     justify-content: flex-start !important;
     gap: 16px !important;
     height: auto !important;
@@ -2894,6 +2896,14 @@ nav.breadcrumbs {
   .apple-calc__price-block,
   .apple-calc__breakdown {
     margin-bottom: 0 !important;
+  }
+  .apple-calc__form {
+    flex: 1 1 auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+  }
+  .apple-calc__form .apple-btn-cta {
+    margin-top: auto !important;
   }
 }
 
