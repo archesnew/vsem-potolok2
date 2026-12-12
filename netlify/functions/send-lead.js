@@ -88,19 +88,24 @@ exports.handler = async function(event, context) {
     };
   }
 
-  const lines = [isPenza ? '🔔 [ПЕНЗА] Новая заявка с сайта' : '🔔 Новая заявка с сайта'];
-  lines.push('📍 Город: ' + cityLabel);
-  if (name) lines.push('👤 Имя: ' + name);
-  if (phone) lines.push('📞 Тел: ' + phone);
-  if (gift) lines.push('🎁 Подарок: ' + gift);
-  if (slot) lines.push('📅 Время замера: ' + slot);
-  if (calc) lines.push('💰 Расчёт: ' + calc);
-  if (lightScheme) lines.push('💡 Схема света: ' + lightScheme);
-  if (comment) lines.push('💬 Комментарий: ' + comment);
-  if (time) lines.push('⏰ Время: ' + time);
-  if (contactVia) lines.push('📲 Способ связи: ' + contactVia);
-  if (form) lines.push('📋 Форма: ' + form);
-  if (page) lines.push('🌐 Страница: ' + page);
+  const lines = [
+    isPenza
+      ? '🔴🔴🔴 <b>ПЕНЗА · НОВАЯ ЗАЯВКА</b> 🔴🔴🔴'
+      : '🟢🟢🟢 <b>КАЗАНЬ · НОВАЯ ЗАЯВКА</b> 🟢🟢🟢',
+    '🏙 <b>Город:</b> ' + cityLabel
+  ];
+  const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  if (name) lines.push('👤 Имя: ' + esc(name));
+  if (phone) lines.push('📞 Тел: <b>' + esc(phone) + '</b>');
+  if (gift) lines.push('🎁 Подарок: ' + esc(gift));
+  if (slot) lines.push('📅 Время замера: ' + esc(slot));
+  if (calc) lines.push('💰 Расчёт: ' + esc(calc));
+  if (lightScheme) lines.push('💡 Схема света: ' + esc(lightScheme));
+  if (comment) lines.push('💬 Комментарий: ' + esc(comment));
+  if (time) lines.push('⏰ Время: ' + esc(time));
+  if (contactVia) lines.push('📲 Способ связи: ' + esc(contactVia));
+  if (form) lines.push('📋 Форма: ' + esc(form));
+  if (page) lines.push('🌐 Страница: ' + esc(page));
   const text = lines.join('\n');
 
   try {
@@ -108,7 +113,7 @@ exports.handler = async function(event, context) {
     const response = await fetch(tgUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ chat_id: CHAT_ID, text: text })
+      body: JSON.stringify({ chat_id: CHAT_ID, text: text, parse_mode: 'HTML' })
     });
     const tgData = await response.json();
 
