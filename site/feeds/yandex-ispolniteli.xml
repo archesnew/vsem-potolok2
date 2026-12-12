@@ -1,0 +1,262 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<yml_catalog date="2026-12-12 09:48">
+  <shop>
+    <name>Всем-Потолок</name>
+    <company>Всем-Потолок — Натяжные потолки в Казани</company>
+    <url>https://xn----ctbjveepabgsr.xn--p1ai/</url>
+    <currencies>
+      <currency id="RUR" rate="1"/>
+    </currencies>
+    <categories>
+      <category id="1">Натяжные потолки в Казани</category>
+      <category id="2" parentId="1">Классические фактуры (ПВХ и Ткань)</category>
+      <category id="3" parentId="1">Дизайнерские системы и освещение</category>
+      <category id="4" parentId="1">Готовые решения по помещениям</category>
+      <category id="5" parentId="1">Сервис и дополнительные услуги</category>
+    </categories>
+    <offers>
+      <offer id="101" available="true">
+        <name>Матовый натяжной потолок Bauf / MSD в Казани (за м²)</name>
+        <url>https://xn----ctbjveepabgsr.xn--p1ai/catalog/matovye/</url>
+        <price>200</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>2</categoryId>
+        <picture>https://xn----ctbjveepabgsr.xn--p1ai/assets/img/cat-matte-kazan.jpg</picture>
+        <description>Ровный матовый натяжной потолок без бликов в Казани. Без запаха, гарантия 15 лет по договору, чистый монтаж с пылесосом за 1 день.</description>
+        <param name="Регион">Казань</param>
+        <param name="Годы опыта">10</param>
+        <param name="Конверсия">100</param>
+        <param name="Рейтинг">4.9</param>
+        <param name="Число отзывов">48</param>
+        <param name="Организация">true</param>
+        <param name="Гарантия">15 лет</param>
+      </offer>
+      <offer id="102" available="true">
+        <name>Сатиновый натяжной потолок в Казани (за м²)</name>
+        <url>https://xn----ctbjveepabgsr.xn--p1ai/catalog/satinovye/</url>
+        <price>200</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>2</categoryId>
+        <picture>https://xn----ctbjveepabgsr.xn--p1ai/assets/img/cat-satin-lg.webp</picture>
+        <description>Шелковистая сатиновая фактура с мягким перламутровым отблеском. Идеально для спальни и гостиной в Казани.</description>
+        <param name="Регион">Казань</param>
+        <param name="Годы опыта">10</param>
+        <param name="Конверсия">100</param>
+        <param name="Рейтинг">4.9</param>
+        <param name="Число отзывов">48</param>
+        <param name="Организация">true</param>
+      </offer>
+      <offer id="103" available="true">
+        <name>Глянцевый натяжной потолок в Казани (за м²)</name>
+        <url>https://xn----ctbjveepabgsr.xn--p1ai/catalog/glyantsevye/</url>
+        <price>200</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>2</categoryId>
+        <picture>https://xn----ctbjveepabgsr.xn--p1ai/assets/img/cat-gloss-kazan.jpg</picture>
+        <description>Глянцевый потолок с зеркальным эффектом. Визуально увеличивает высоту комнаты и добавляет света. Бесплатный замер в Казани.</description>
+        <param name="Регион">Казань</param>
+        <param name="Годы опыта">10</param>
+        <param name="Конверсия">100</param>
+        <param name="Рейтинг">4.9</param>
+        <param name="Число отзывов">48</param>
+        <param name="Организация">true</param>
+      </offer>
+      <offer id="104" available="true">
+        <name>Тканевый натяжной потолок Descor / Cerutti в Казани (за м²)</name>
+        <url>https://xn----ctbjveepabgsr.xn--p1ai/catalog/tkanevye/</url>
+        <price>800</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>2</categoryId>
+        <picture>https://xn----ctbjveepabgsr.xn--p1ai/assets/img/cat-fabric-kazan.jpg</picture>
+        <description>Дышащий тканевый потолок без нагрева тепловой пушкой. Подходит для детских, спален и загородных домов под Казанью.</description>
+        <param name="Регион">Казань</param>
+        <param name="Годы опыта">10</param>
+        <param name="Конверсия">100</param>
+        <param name="Рейтинг">4.9</param>
+        <param name="Число отзывов">48</param>
+        <param name="Организация">true</param>
+      </offer>
+      <offer id="201" available="true">
+        <name>Теневой натяжной потолок EuroKRAAB в Казани под ключ</name>
+        <url>https://xn----ctbjveepabgsr.xn--p1ai/tenevoy-profil/</url>
+        <price>1450</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>3</categoryId>
+        <picture>https://xn----ctbjveepabgsr.xn--p1ai/assets/img/work-eurokraab-living.jpg</picture>
+        <description>Премиальное теневое примыкание EuroKRAAB с идеальным зазором 6 мм без маскировочной ленты. Выезд инженера в Казани бесплатно.</description>
+        <param name="Регион">Казань</param>
+        <param name="Годы опыта">10</param>
+        <param name="Конверсия">100</param>
+        <param name="Рейтинг">4.9</param>
+        <param name="Число отзывов">48</param>
+        <param name="Организация">true</param>
+        <param name="Профиль">EuroKRAAB</param>
+      </offer>
+      <offer id="202" available="true">
+        <name>Световые линии в натяжном потолке в Казани (за пог. м)</name>
+        <url>https://xn----ctbjveepabgsr.xn--p1ai/svetovye-linii/</url>
+        <price>2400</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>3</categoryId>
+        <picture>https://xn----ctbjveepabgsr.xn--p1ai/assets/img/work-light-lines-kitchen.jpg</picture>
+        <description>Встроенные световые линии Flexy и Slott под ключ в Казани: профиль, диодная лента, блок питания и монтаж.</description>
+        <param name="Регион">Казань</param>
+        <param name="Годы опыта">10</param>
+        <param name="Конверсия">100</param>
+        <param name="Рейтинг">4.9</param>
+        <param name="Число отзывов">48</param>
+        <param name="Организация">true</param>
+      </offer>
+      <offer id="203" available="true">
+        <name>Парящий натяжной потолок с LED-подсветкой в Казани</name>
+        <url>https://xn----ctbjveepabgsr.xn--p1ai/paryashchie-potolki/</url>
+        <price>1250</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>3</categoryId>
+        <picture>https://xn----ctbjveepabgsr.xn--p1ai/assets/img/work-floating-bedroom.jpg</picture>
+        <description>Парящий потолок с мягкой контурной подсветкой стен по периметру. Монтаж в Казани за 1 день.</description>
+        <param name="Регион">Казань</param>
+        <param name="Годы опыта">10</param>
+        <param name="Конверсия">100</param>
+        <param name="Рейтинг">4.9</param>
+        <param name="Число отзывов">48</param>
+        <param name="Организация">true</param>
+      </offer>
+      <offer id="204" available="true">
+        <name>Трековое освещение в натяжном потолке в Казани</name>
+        <url>https://xn----ctbjveepabgsr.xn--p1ai/trekovoe-osveshchenie/</url>
+        <price>2200</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>3</categoryId>
+        <picture>https://xn----ctbjveepabgsr.xn--p1ai/assets/img/work-track-studio.jpg</picture>
+        <description>Встраиваемые и магнитные трековые шинопроводы в натяжном потолке в Казани. Расчёт освещённости по СНиП бесплатно.</description>
+        <param name="Регион">Казань</param>
+        <param name="Годы опыта">10</param>
+        <param name="Конверсия">100</param>
+        <param name="Рейтинг">4.9</param>
+        <param name="Число отзывов">48</param>
+        <param name="Организация">true</param>
+      </offer>
+      <offer id="205" available="true">
+        <name>Скрытый карниз ПК-5 с подсветкой штор в Казани</name>
+        <url>https://xn----ctbjveepabgsr.xn--p1ai/skrytyy-karniz/</url>
+        <price>1900</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>3</categoryId>
+        <picture>https://xn----ctbjveepabgsr.xn--p1ai/assets/img/work-eurokraab-living.jpg</picture>
+        <description>Алюминиевый гардинный профиль ПК-5 в натяжном потолке для штор из потолка в Казани.</description>
+        <param name="Регион">Казань</param>
+        <param name="Годы опыта">10</param>
+        <param name="Конверсия">100</param>
+        <param name="Рейтинг">4.9</param>
+        <param name="Число отзывов">48</param>
+        <param name="Организация">true</param>
+      </offer>
+      <offer id="301" available="true">
+        <name>Натяжной потолок в спальню до 14 м² в Казани под ключ</name>
+        <url>https://xn----ctbjveepabgsr.xn--p1ai/v-spalnyu/</url>
+        <price>6900</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>4</categoryId>
+        <picture>https://xn----ctbjveepabgsr.xn--p1ai/assets/img/work-floating-bedroom.jpg</picture>
+        <description>Готовое решение для спальни в Казани: экологичное матовое полотно, профиль, монтаж за 3 часа и гарантия 15 лет.</description>
+        <param name="Регион">Казань</param>
+        <param name="Годы опыта">10</param>
+        <param name="Конверсия">100</param>
+        <param name="Рейтинг">4.9</param>
+        <param name="Число отзывов">48</param>
+        <param name="Организация">true</param>
+      </offer>
+      <offer id="302" available="true">
+        <name>Натяжной потолок на кухню в Казани под ключ (за м²)</name>
+        <url>https://xn----ctbjveepabgsr.xn--p1ai/na-kuhnyu/</url>
+        <price>550</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>4</categoryId>
+        <picture>https://xn----ctbjveepabgsr.xn--p1ai/assets/img/work-light-lines-kitchen.jpg</picture>
+        <description>Влагостойкий и моющийся натяжной потолок на кухню в Казани с точкой под вытяжку и светильники.</description>
+        <param name="Регион">Казань</param>
+        <param name="Годы опыта">10</param>
+        <param name="Конверсия">100</param>
+        <param name="Рейтинг">4.9</param>
+        <param name="Число отзывов">48</param>
+        <param name="Организация">true</param>
+      </offer>
+      <offer id="303" available="true">
+        <name>Натяжной потолок в ванную и санузел в Казани (за м²)</name>
+        <url>https://xn----ctbjveepabgsr.xn--p1ai/v-vannuyu/</url>
+        <price>650</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>4</categoryId>
+        <picture>https://xn----ctbjveepabgsr.xn--p1ai/assets/img/cat-gloss-kazan.jpg</picture>
+        <description>Защита от влаги, грибка и затопления сверху. Монтаж потолка в ванной комнате в Казани за 2 часа.</description>
+        <param name="Регион">Казань</param>
+        <param name="Годы опыта">10</param>
+        <param name="Конверсия">100</param>
+        <param name="Рейтинг">4.9</param>
+        <param name="Число отзывов">48</param>
+        <param name="Организация">true</param>
+      </offer>
+      <offer id="401" available="true">
+        <name>Срочный слив воды с натяжного потолка в Казани</name>
+        <url>https://xn----ctbjveepabgsr.xn--p1ai/posle-zatopleniya/</url>
+        <price>2500</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>5</categoryId>
+        <picture>https://xn----ctbjveepabgsr.xn--p1ai/assets/img/ceiling-after.jpg</picture>
+        <description>Оперативный выезд мастера по Казани для аккуратного слива воды, просушки и восстановления полотна после затопления.</description>
+        <param name="Регион">Казань</param>
+        <param name="Годы опыта">10</param>
+        <param name="Конверсия">100</param>
+        <param name="Рейтинг">4.9</param>
+        <param name="Число отзывов">48</param>
+        <param name="Организация">true</param>
+      </offer>
+      <offer id="501" available="true">
+        <name>Натяжные потолки в 1-комнатную квартиру в Казани под ключ</name>
+        <url>https://xn----ctbjveepabgsr.xn--p1ai/v-odnokomnatnuyu/</url>
+        <price>24900</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>4</categoryId>
+        <picture>https://xn----ctbjveepabgsr.xn--p1ai/assets/img/cat-matte-kazan.jpg</picture>
+        <description>Комплексный монтаж потолков во всей 1-комнатной квартире (38 м²) в Казани за 1 день. Второй потолок бесплатно.</description>
+        <param name="Регион">Казань</param>
+        <param name="Годы опыта">10</param>
+        <param name="Конверсия">100</param>
+        <param name="Рейтинг">4.9</param>
+        <param name="Число отзывов">48</param>
+        <param name="Организация">true</param>
+      </offer>
+      <offer id="502" available="true">
+        <name>Натяжные потолки в 2-комнатную квартиру в Казани под ключ</name>
+        <url>https://xn----ctbjveepabgsr.xn--p1ai/v-dvuhkomnatnuyu/</url>
+        <price>34800</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>4</categoryId>
+        <picture>https://xn----ctbjveepabgsr.xn--p1ai/assets/img/work-eurokraab-living.jpg</picture>
+        <description>Комплексный монтаж во всей 2-комнатной квартире (54 м²) в Казани под ключ. Рассрочка 0%, гарантия 15 лет.</description>
+        <param name="Регион">Казань</param>
+        <param name="Годы опыта">10</param>
+        <param name="Конверсия">100</param>
+        <param name="Рейтинг">4.9</param>
+        <param name="Число отзывов">48</param>
+        <param name="Организация">true</param>
+      </offer>
+      <offer id="503" available="true">
+        <name>Натяжные потолки в 3-комнатную квартиру в Казани под ключ</name>
+        <url>https://xn----ctbjveepabgsr.xn--p1ai/v-trehkomnatnuyu/</url>
+        <price>45900</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>4</categoryId>
+        <picture>https://xn----ctbjveepabgsr.xn--p1ai/assets/img/work-light-lines-kitchen.jpg</picture>
+        <description>Натяжные потолки для 3-комнатной квартиры (75 м²) в Казани. Максимальная скидка за объём, чистый монтаж с пылесосом.</description>
+        <param name="Регион">Казань</param>
+        <param name="Годы опыта">10</param>
+        <param name="Конверсия">100</param>
+        <param name="Рейтинг">4.9</param>
+        <param name="Число отзывов">48</param>
+        <param name="Организация">true</param>
+      </offer>
+    </offers>
+  </shop>
+</yml_catalog>
