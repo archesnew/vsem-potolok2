@@ -89,6 +89,90 @@ h1, h2, h3, h4, .eyebrow {
   color: var(--c-white) !important;
 }
 
+.header .city-select--desktop {
+  position: relative !important;
+  z-index: 150 !important;
+}
+
+.header .city-select--desktop summary {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  min-height: auto !important;
+  padding: 7px 14px !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  box-shadow: none !important;
+  color: #B5C4BC !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+  list-style: none !important;
+  white-space: nowrap !important;
+  transition: var(--transition-smooth) !important;
+}
+
+.header .city-select--desktop summary:hover {
+  background: rgba(255, 255, 255, 0.12) !important;
+  border-color: var(--c-brand-yellow) !important;
+}
+
+.header .city-select--desktop summary::after {
+  content: "" !important;
+  width: 6px !important;
+  height: 6px !important;
+  margin-left: 2px !important;
+  border-right: 1.8px solid #FFD400 !important;
+  border-bottom: 1.8px solid #FFD400 !important;
+  transform: rotate(45deg) translateY(-1px) !important;
+  transition: transform .2s ease !important;
+}
+
+.header .city-select--desktop[open] summary::after {
+  transform: rotate(225deg) translate(-1px, -1px) !important;
+}
+
+.header .city-select--desktop .city-select__menu {
+  position: absolute !important;
+  top: calc(100% + 8px) !important;
+  right: 0 !important;
+  width: 170px !important;
+  padding: 6px !important;
+  background: #0A2E1F !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45) !important;
+  display: grid !important;
+  gap: 3px !important;
+}
+
+.header .city-select--desktop .city-select__menu a {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  padding: 9px 12px !important;
+  border-radius: 9px !important;
+  color: #E2ECE7 !important;
+  font-size: 13.5px !important;
+  font-weight: 600 !important;
+  text-decoration: none !important;
+  background: transparent !important;
+  transition: background .15s ease, color .15s ease !important;
+}
+
+.header .city-select--desktop .city-select__menu a:hover,
+.header .city-select--desktop .city-select__menu a[aria-current="page"] {
+  background: rgba(255, 212, 0, 0.14) !important;
+  color: #FFD400 !important;
+}
+
+@media (max-width: 1023px) {
+  .header .city-select--desktop {
+    display: none !important;
+  }
+}
+
 .phone-pill {
   background: rgba(255, 255, 255, 0.08) !important;
   border: 1px solid rgba(255, 255, 255, 0.14) !important;

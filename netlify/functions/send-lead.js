@@ -75,6 +75,9 @@ exports.handler = async function(event, context) {
   const contactVia = clean(d.contact_via);
   const form = clean(d.form || d.form_type);
   const page = clean(d.page);
+  const rawCity = clean(d.city).toLowerCase();
+  const isPenza = rawCity === 'penza' || rawCity === 'пенза' || page.startsWith('/penza');
+  const cityLabel = isPenza ? 'Пенза' : 'Казань';
 
   // Reject empty payloads so blank notifications never reach Telegram
   if (!phone && !name && !calc && !comment && !lightScheme) {
@@ -85,7 +88,8 @@ exports.handler = async function(event, context) {
     };
   }
 
-  const lines = ['🔔 Новая заявка с сайта'];
+  const lines = [isPenza ? '🔔 [ПЕНЗА] Новая заявка с сайта' : '🔔 Новая заявка с сайта'];
+  lines.push('📍 Город: ' + cityLabel);
   if (name) lines.push('👤 Имя: ' + name);
   if (phone) lines.push('📞 Тел: ' + phone);
   if (gift) lines.push('🎁 Подарок: ' + gift);

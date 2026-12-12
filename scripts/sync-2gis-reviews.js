@@ -4,7 +4,7 @@ const https = require('https');
 
 const BRANCH_ID = '70000001093638665'; // Всем-Потолок (Казань)
 const API_KEY = '37c04fe6-a560-4549-b459-02309cf643ad';
-const URL = `https://public-api.reviews.2gis.com/2.0/branches/${BRANCH_ID}/reviews?limit=50&sort_by=date_edited&key=${API_KEY}`;
+const URL = `https://public-api.reviews.2gis.com/2.0/branches/${BRANCH_ID}/reviews?limit=50&sort_by=date_edited&fields=meta.branch_rating,meta.branch_reviews_count&key=${API_KEY}`;
 
 function fetchJson(url) {
   return new Promise((resolve, reject) => {
@@ -96,12 +96,18 @@ async function main() {
     let html = fs.readFileSync(indexPath, 'utf8');
 
     // Обновляем блок score (рейтинг и число отзывов)
+    const branchRating = data.meta && typeof data.meta.branch_rating === 'number' ? data.meta.branch_rating : 4.8;
+    const branchReviewsCount = data.meta && typeof data.meta.branch_reviews_count === 'number' ? data.meta.branch_reviews_count : rawReviews.length;
+    const ratingStr = branchRating.toFixed(1).replace('.', ',');
+    const filledStars = Math.max(1, Math.min(5, Math.round(branchRating)));
+    const starsStr = '★'.repeat(filledStars) + '☆'.repeat(5 - filledStars);
+
     const scoreHtmlRegex = /<div class="reviews__score-main">[\s\S]*?<\/div>\s*<\/div>/;
     const newScoreHtml = `<div class="reviews__score-main">
-          <strong>4,8</strong>
+          <strong>${ratingStr}</strong>
           <div class="reviews__score-meta">
-            <span class="reviews__stars" aria-label="Рейтинг 4,8 из 5">★★★★★</span>
-            <small>50 оценок · ${filtered.length} проверенных отзывов</small>
+            <span class="reviews__stars" aria-label="Рейтинг ${ratingStr} из 5">${starsStr}</span>
+            <small>${branchReviewsCount} оценок · ${filtered.length} проверенных отзывов</small>
           </div>
         </div>`;
     html = html.replace(scoreHtmlRegex, newScoreHtml);

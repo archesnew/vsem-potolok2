@@ -29,7 +29,7 @@
 <link rel="preload" href="/assets/fonts/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/unbounded-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/css/style.min.css?v=1795096606150">
-<link rel="stylesheet" href="/assets/css/theme-2.0.css?v=12">
+<link rel="stylesheet" href="/assets/css/theme-2.0.css?v=13">
 <link rel="sitemap" type="application/xml" href="/sitemap.xml">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Главная", "item": "https://xn----ctbjveepabgsr.xn--p1ai/"}, {"@type": "ListItem", "position": 2, "name": "Цены"}]}</script>
 <script type="application/ld+json">
@@ -82,7 +82,13 @@
     </a>
     <nav class="nav" aria-label="Основное меню"><a href="/catalog/">Каталог</a><a href="/works/">Наши работы</a><a href="/prices/">Цены</a><a href="/reviews/">Отзывы</a><a href="/contacts/">Контакты</a></nav>
     <div class="header__actions">
-      <a class="city-select city-select--desktop" href="/contacts/" style="display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);color:#B5C4BC;font-size:13px;font-weight:600;text-decoration:none;white-space:nowrap;" aria-label="Работаем в Казани и РТ"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFD400" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg> <b style="color:#fff;font-weight:600">Казань</b></a>
+      <details class="city-select city-select--desktop">
+        <summary aria-label="Выбрать город"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFD400" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg> <b data-city-current>Казань</b></summary>
+        <div class="city-select__menu">
+          <a href="/" data-city-link="kazan" aria-current="page">Казань</a>
+          <a href="/penza/" data-city-link="penza">Пенза</a>
+        </div>
+      </details>
       <a class="phone-pill" href="tel:+78435030101" aria-label="Позвонить: 8 (843) 503-01-01">
         <span class="phone-pill__ico"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4.2 2.5h3l1.4 3.6-2 1.4a12 12 0 0 0 5.9 5.9l1.4-2 3.6 1.4v3c0 .8-.7 1.5-1.5 1.4C8.6 16.6 3.4 11.4 2.8 4c-.1-.8.6-1.5 1.4-1.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></span><span class="phone-pill__num">8 (843) 503-01-01</span></a>
       <a class="btn btn--primary btn--sm" href="/calculator/">Узнать цену</a>
@@ -93,6 +99,13 @@
 </header>
 
 <div class="mobile-menu" data-mobile-menu>
+  <details class="city-select city-select--mobile">
+    <summary><span>Город:</span> <b data-city-current>Казань</b></summary>
+    <div class="city-select__menu">
+      <a href="/" data-city-link="kazan" aria-current="page">Казань</a>
+      <a href="/penza/" data-city-link="penza">Пенза</a>
+    </div>
+  </details>
   <a class="mm-link" href="/catalog/">Каталог</a><a class="mm-link" href="/works/">Наши работы</a><a class="mm-link" href="/reviews/">Отзывы</a><a class="mm-link" href="/prices/">Цены</a><a class="mm-link" href="/contacts/">Контакты</a>
   <div class="mm-cta">
     <a class="btn btn--primary btn--block" href="/calculator/">Узнать цену</a>
@@ -461,5 +474,5 @@
   </div>
 </div>
 <script src="/assets/js/config.js"></script>
-<script src="/assets/js/main.min.js?v=37"></script>
+<script src="/assets/js/main.min.js?v=38"></script>
 </body></html>
