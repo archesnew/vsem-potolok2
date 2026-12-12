@@ -2875,4 +2875,17 @@ nav.breadcrumbs {
   transform: translateY(-1px) !important;
 }
 
+.apple-calc__price {
+  font-size: clamp(16px, 1.55vw, 22px) !important;
+  line-height: 1.25 !important;
+  white-space: nowrap !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+@media (max-width: 900px) {
+  .apple-calc__price {
+    font-size: clamp(15px, 4.3vw, 20px) !important;
+  }
+}
+
 
