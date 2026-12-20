@@ -3,8 +3,8 @@ window.VP_CONFIG = {
   /* Shown when a form cannot reach the server. */
   phoneDisplay: '8 (843) 503-01-01',
 
-  /* Netlify Function accepts leads at the legacy endpoint path. */
-  formEndpoint: '/backend/forms.php',
+  /* Timeweb Node.js server endpoint for leads. */
+  formEndpoint: '/api/lead',
 
   /* Add confirmed IDs only; blank values keep the counters disabled. */
   ga4: '',
