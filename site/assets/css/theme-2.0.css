@@ -3910,15 +3910,15 @@ html body .logo__brand-top, html body .logo__brand-bottom {
   min-height: 54px !important;
   padding: 0 20px !important;
   border-radius: 16px !important;
-  background: rgba(255, 214, 0, 0.88) !important;
-  backdrop-filter: blur(18px) saturate(145%) !important;
-  -webkit-backdrop-filter: blur(18px) saturate(145%) !important;
-  color: #062619 !important;
+  background: rgba(217, 38, 38, 0.88) !important;
+  backdrop-filter: blur(18px) saturate(150%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(150%) !important;
+  color: #FFFFFF !important;
   font-size: 15.5px !important;
   font-weight: 800 !important;
   letter-spacing: -0.01em !important;
-  border: 1px solid rgba(6, 38, 25, 0.16) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 10px 26px rgba(6, 38, 25, 0.28) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 10px 26px rgba(120, 14, 14, 0.32) !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -3929,12 +3929,12 @@ html body .logo__brand-top, html body .logo__brand-bottom {
               opacity 0.32s ease,
               transform 0.16s ease !important;
 }
-/* 4. Scroll reaction: airy frosted glass while scrolling */
+/* 4. Scroll reaction: airy frosted red glass while scrolling */
 .mobile-bar .mb-calc.is-scrolling {
-  background: rgba(255, 214, 0, 0.42) !important;
+  background: rgba(217, 38, 38, 0.44) !important;
   min-height: 48px !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 4px 14px rgba(6, 38, 25, 0.14) !important;
-  opacity: 0.78 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 4px 14px rgba(120, 14, 14, 0.18) !important;
+  opacity: 0.8 !important;
 }
 .mb-calc__left {
   display: inline-flex !important;
@@ -3948,11 +3948,11 @@ html body .logo__brand-top, html body .logo__brand-bottom {
   justify-content: center !important;
   flex-shrink: 0 !important;
   background: transparent !important;
-  color: #062619 !important;
+  color: #FFFFFF !important;
 }
 .mobile-bar .mb-calc svg {
   display: block !important;
-  color: #062619 !important;
+  color: #FFFFFF !important;
   flex-shrink: 0 !important;
   will-change: transform !important;
   transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1) !important;
@@ -3967,7 +3967,7 @@ html body .logo__brand-top, html body .logo__brand-bottom {
   width: 7px !important;
   height: 7px !important;
   border-radius: 50% !important;
-  background: #0B3021 !important;
+  background: #FFFFFF !important;
   flex-shrink: 0 !important;
 }
 .mb-calc__dot::after {
@@ -3975,7 +3975,7 @@ html body .logo__brand-top, html body .logo__brand-bottom {
   position: absolute !important;
   inset: -4px !important;
   border-radius: 50% !important;
-  border: 1.5px solid rgba(6, 38, 25, 0.55) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.65) !important;
   animation: mbDotPulse 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite !important;
 }
 /* 3. Smooth crossfading micro-copy (pixel-centered on one optical line) */
@@ -4032,7 +4032,7 @@ html body .logo__brand-top, html body .logo__brand-bottom {
   }
 }
 .mobile-bar .mb-calc:active {
-  background: rgba(240, 200, 0, 0.96) !important;
+  background: rgba(186, 26, 26, 0.96) !important;
   transform: scale(0.985) !important;
 }
 
