@@ -40,9 +40,12 @@ function humanizeForm(form, hasCalc) {
   return form || 'Заявка с сайта';
 }
 
-function buildInitialKeyboard(phoneDigits, tsMin, cityCode) {
+function buildInitialKeyboard(phoneDigits, tsMin, cityCode, callBaseUrl) {
   const rows = [];
   if (phoneDigits.length >= 11) {
+    rows.push([
+      { text: '📞 Позвонить', url: `${callBaseUrl}?call=${phoneDigits}` }
+    ]);
     rows.push([
       { text: '💬 WhatsApp', url: 'https://wa.me/' + phoneDigits },
       { text: '✈️ Telegram', url: 'https://t.me/+' + phoneDigits }
@@ -53,7 +56,6 @@ function buildInitialKeyboard(phoneDigits, tsMin, cityCode) {
     { text: '📏 Замер', callback_data: `st:measured:${tsMin}:${cityCode}` }
   ]);
   rows.push([
-    { text: '📵 Недозвон', callback_data: `st:noanswer:${tsMin}:${cityCode}:1` },
     { text: '🗑 Отказ', callback_data: `st:rejected:${tsMin}:${cityCode}` }
   ]);
   return { inline_keyboard: rows };
@@ -63,12 +65,27 @@ exports.handler = async function (event) {
   const headers = {
     'Access-Control-Allow-Origin': '*',
     'Access-Control-Allow-Headers': 'Content-Type, Accept',
-    'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    'Access-Control-Allow-Methods': 'POST, GET, OPTIONS',
     'Content-Type': 'application/json; charset=utf-8'
   };
 
   if (event.httpMethod === 'OPTIONS') {
     return { statusCode: 204, headers, body: '' };
+  }
+
+  // 1-tap dialer redirect for Telegram "📞 Позвонить" button (Telegram blocks raw tel: URLs)
+  if (event.httpMethod === 'GET') {
+    const callParam = event.queryStringParameters && event.queryStringParameters.call;
+    const digits = normalizePhoneDigits(callParam);
+    if (digits.length >= 11) {
+      const tel = '+' + digits;
+      return {
+        statusCode: 200,
+        headers: { 'Content-Type': 'text/html; charset=utf-8' },
+        body: `<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Звонок ${tel}</title><meta http-equiv="refresh" content="0;url=tel:${tel}"><style>body{font-family:system-ui,sans-serif;background:#062619;color:#fff;display:grid;place-items:center;min-height:100vh;margin:0;padding:20px;text-align:center}.btn{display:inline-block;margin-top:16px;background:#FFD600;color:#062619;text-decoration:none;padding:16px 28px;border-radius:99px;font-weight:800;font-size:18px}</style></head><body><div><h2>${tel}</h2><a class="btn" href="tel:${tel}">📞 Позвонить</a></div><script>location.href='tel:${tel}';</script></body></html>`
+      };
+    }
+    return { statusCode: 405, headers, body: JSON.stringify({ status: 'error', message: 'Method Not Allowed' }) };
   }
 
   if (event.httpMethod !== 'POST') {
@@ -176,8 +193,10 @@ exports.handler = async function (event) {
     lines.push(`<i>Страница: ${esc(page)}</i>`);
   }
 
+  const host = (event.headers && (event.headers['x-forwarded-host'] || event.headers.host)) || 'vsempotolok.netlify.app';
+  const callBaseUrl = `https://${host}/.netlify/functions/send-lead`;
   const text = lines.join('\n');
-  const replyMarkup = buildInitialKeyboard(phoneDigits, tsMin, cityCode);
+  const replyMarkup = buildInitialKeyboard(phoneDigits, tsMin, cityCode, callBaseUrl);
 
   try {
     const tgUrl = 'https://api.telegram.org/bot' + TOKEN + '/sendMessage';

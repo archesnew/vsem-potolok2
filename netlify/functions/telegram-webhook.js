@@ -22,17 +22,14 @@ function formatElapsed(tsMin) {
   return m ? `${h} ч ${m} мин` : `${h} ч`;
 }
 
-function extractMessengerRow(replyMarkup) {
+function extractUrlRows(replyMarkup) {
   const rows = replyMarkup && replyMarkup.inline_keyboard;
-  if (!Array.isArray(rows) || !rows.length) return null;
-  const first = rows[0];
-  if (Array.isArray(first) && first.some((b) => b && b.url)) return first;
-  return null;
+  if (!Array.isArray(rows) || !rows.length) return [];
+  return rows.filter((row) => Array.isArray(row) && row.some((b) => b && b.url));
 }
 
-function buildStatusKeyboard(status, tsMin, cityCode, attempt, messengerRow) {
-  const rows = [];
-  if (messengerRow) rows.push(messengerRow);
+function buildStatusKeyboard(status, tsMin, cityCode, urlRows) {
+  const rows = [...(urlRows || [])];
 
   if (status === 'called') {
     rows.push([
@@ -41,16 +38,6 @@ function buildStatusKeyboard(status, tsMin, cityCode, attempt, messengerRow) {
     ]);
     rows.push([
       { text: '↩️ Вернуть в новые', callback_data: `st:reset:${tsMin}:${cityCode}` }
-    ]);
-  } else if (status === 'noanswer') {
-    const nextAttempt = (attempt || 1) + 1;
-    rows.push([
-      { text: '✅ Позвонил', callback_data: `st:called:${tsMin}:${cityCode}` },
-      { text: `📵 Недозвон (${nextAttempt})`, callback_data: `st:noanswer:${tsMin}:${cityCode}:${nextAttempt}` }
-    ]);
-    rows.push([
-      { text: '📏 Замер', callback_data: `st:measured:${tsMin}:${cityCode}` },
-      { text: '🗑 Отказ', callback_data: `st:rejected:${tsMin}:${cityCode}` }
     ]);
   } else if (status === 'measured' || status === 'rejected') {
     rows.push([
@@ -62,7 +49,6 @@ function buildStatusKeyboard(status, tsMin, cityCode, attempt, messengerRow) {
       { text: '📏 Замер', callback_data: `st:measured:${tsMin}:${cityCode}` }
     ]);
     rows.push([
-      { text: '📵 Недозвон', callback_data: `st:noanswer:${tsMin}:${cityCode}:1` },
       { text: '🗑 Отказ', callback_data: `st:rejected:${tsMin}:${cityCode}` }
     ]);
   }
@@ -169,8 +155,8 @@ exports.handler = async function (event) {
     .filter((l) => !l.startsWith('👨‍💼 '))
     .map((l) => l.replace(/(\+7[\d\s()-]{10,18})/g, '<code>$1</code>'));
   const newText = statusHeader + '\n' + cleanedRest.join('\n');
-  const messengerRow = extractMessengerRow(msg.reply_markup);
-  const newMarkup = buildStatusKeyboard(action, tsMin, cityCode, attempt, messengerRow);
+  const urlRows = extractUrlRows(msg.reply_markup);
+  const newMarkup = buildStatusKeyboard(action, tsMin, cityCode, urlRows);
 
   await tgCall('editMessageText', {
     chat_id: msg.chat.id,

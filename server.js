@@ -76,9 +76,12 @@ function humanizeForm(form, hasCalc) {
   return form || 'Заявка с сайта';
 }
 
-function buildInitialKeyboard(phoneDigits, tsMin, cityCode) {
+function buildInitialKeyboard(phoneDigits, tsMin, cityCode, callBaseUrl) {
   const rows = [];
   if (phoneDigits.length >= 11) {
+    rows.push([
+      { text: '📞 Позвонить', url: `${callBaseUrl}?call=${phoneDigits}` }
+    ]);
     rows.push([
       { text: '💬 WhatsApp', url: 'https://wa.me/' + phoneDigits },
       { text: '✈️ Telegram', url: 'https://t.me/+' + phoneDigits }
@@ -89,23 +92,19 @@ function buildInitialKeyboard(phoneDigits, tsMin, cityCode) {
     { text: '📏 Замер', callback_data: `st:measured:${tsMin}:${cityCode}` }
   ]);
   rows.push([
-    { text: '📵 Недозвон', callback_data: `st:noanswer:${tsMin}:${cityCode}:1` },
     { text: '🗑 Отказ', callback_data: `st:rejected:${tsMin}:${cityCode}` }
   ]);
   return { inline_keyboard: rows };
 }
 
-function extractMessengerRow(replyMarkup) {
+function extractUrlRows(replyMarkup) {
   const rows = replyMarkup && replyMarkup.inline_keyboard;
-  if (!Array.isArray(rows) || !rows.length) return null;
-  const first = rows[0];
-  if (Array.isArray(first) && first.some((b) => b && b.url)) return first;
-  return null;
+  if (!Array.isArray(rows) || !rows.length) return [];
+  return rows.filter((row) => Array.isArray(row) && row.some((b) => b && b.url));
 }
 
-function buildStatusKeyboard(status, tsMin, cityCode, attempt, messengerRow) {
-  const rows = [];
-  if (messengerRow) rows.push(messengerRow);
+function buildStatusKeyboard(status, tsMin, cityCode, urlRows) {
+  const rows = [...(urlRows || [])];
 
   if (status === 'called') {
     rows.push([
@@ -114,16 +113,6 @@ function buildStatusKeyboard(status, tsMin, cityCode, attempt, messengerRow) {
     ]);
     rows.push([
       { text: '↩️ Вернуть в новые', callback_data: `st:reset:${tsMin}:${cityCode}` }
-    ]);
-  } else if (status === 'noanswer') {
-    const nextAttempt = (attempt || 1) + 1;
-    rows.push([
-      { text: '✅ Позвонил', callback_data: `st:called:${tsMin}:${cityCode}` },
-      { text: `📵 Недозвон (${nextAttempt})`, callback_data: `st:noanswer:${tsMin}:${cityCode}:${nextAttempt}` }
-    ]);
-    rows.push([
-      { text: '📏 Замер', callback_data: `st:measured:${tsMin}:${cityCode}` },
-      { text: '🗑 Отказ', callback_data: `st:rejected:${tsMin}:${cityCode}` }
     ]);
   } else if (status === 'measured' || status === 'rejected') {
     rows.push([
@@ -135,7 +124,6 @@ function buildStatusKeyboard(status, tsMin, cityCode, attempt, messengerRow) {
       { text: '📏 Замер', callback_data: `st:measured:${tsMin}:${cityCode}` }
     ]);
     rows.push([
-      { text: '📵 Недозвон', callback_data: `st:noanswer:${tsMin}:${cityCode}:1` },
       { text: '🗑 Отказ', callback_data: `st:rejected:${tsMin}:${cityCode}` }
     ]);
   }
@@ -185,6 +173,18 @@ async function handleLead(req, res) {
       'Access-Control-Allow-Methods': 'POST, OPTIONS'
     });
     res.end();
+    return;
+  }
+  if (req.method === 'GET') {
+    const urlObj = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+    const digits = normalizePhoneDigits(urlObj.searchParams.get('call'));
+    if (digits.length >= 11) {
+      const tel = '+' + digits;
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+      res.end(`<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Звонок ${tel}</title><meta http-equiv="refresh" content="0;url=tel:${tel}"><style>body{font-family:system-ui,sans-serif;background:#062619;color:#fff;display:grid;place-items:center;min-height:100vh;margin:0;padding:20px;text-align:center}.btn{display:inline-block;margin-top:16px;background:#FFD600;color:#062619;text-decoration:none;padding:16px 28px;border-radius:99px;font-weight:800;font-size:18px}</style></head><body><div><h2>${tel}</h2><a class="btn" href="tel:${tel}">📞 Позвонить</a></div><script>location.href='tel:${tel}';</script></body></html>`);
+      return;
+    }
+    sendJson(res, 405, { status: 'error', message: 'Method Not Allowed' });
     return;
   }
   if (req.method !== 'POST') {
@@ -269,13 +269,15 @@ async function handleLead(req, res) {
   if (details.length) lines.push('<blockquote>' + details.join('\n') + '</blockquote>');
   if (page && page !== '/' && page !== '/penza/') lines.push(`<i>Страница: ${esc(page)}</i>`);
 
+  const host = req.headers['x-forwarded-host'] || req.headers.host || 'localhost';
+  const callBaseUrl = `https://${host}/api/lead`;
   try {
     const tgData = await tgCall('sendMessage', {
       chat_id: CHAT_ID,
       text: lines.join('\n'),
       parse_mode: 'HTML',
       disable_web_page_preview: true,
-      reply_markup: buildInitialKeyboard(phoneDigits, tsMin, cityCode)
+      reply_markup: buildInitialKeyboard(phoneDigits, tsMin, cityCode, callBaseUrl)
     });
     sendJson(res, 200, { status: 'ok', telegram: tgData });
   } catch (err) {
@@ -299,6 +301,18 @@ async function handleWebhook(req, res, urlObj) {
     return;
   }
 
+  if (req.method === 'GET') {
+    const urlObj = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+    const digits = normalizePhoneDigits(urlObj.searchParams.get('call'));
+    if (digits.length >= 11) {
+      const tel = '+' + digits;
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+      res.end(`<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Звонок ${tel}</title><meta http-equiv="refresh" content="0;url=tel:${tel}"><style>body{font-family:system-ui,sans-serif;background:#062619;color:#fff;display:grid;place-items:center;min-height:100vh;margin:0;padding:20px;text-align:center}.btn{display:inline-block;margin-top:16px;background:#FFD600;color:#062619;text-decoration:none;padding:16px 28px;border-radius:99px;font-weight:800;font-size:18px}</style></head><body><div><h2>${tel}</h2><a class="btn" href="tel:${tel}">📞 Позвонить</a></div><script>location.href='tel:${tel}';</script></body></html>`);
+      return;
+    }
+    sendJson(res, 405, { status: 'error', message: 'Method Not Allowed' });
+    return;
+  }
   if (req.method !== 'POST') {
     sendJson(res, 405, { ok: false });
     return;
@@ -364,8 +378,8 @@ async function handleWebhook(req, res, urlObj) {
     toastText = 'Возвращено в новые';
   }
 
-  const messengerRow = extractMessengerRow(msg.reply_markup);
-  const newMarkup = buildStatusKeyboard(action, tsMin, cityCode, attempt, messengerRow);
+  const urlRows = extractUrlRows(msg.reply_markup);
+  const newMarkup = buildStatusKeyboard(action, tsMin, cityCode, urlRows);
 
   await tgCall('editMessageText', {
     chat_id: msg.chat.id,
