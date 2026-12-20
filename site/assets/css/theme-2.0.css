@@ -3920,16 +3920,16 @@ html body .logo__brand-top, html body .logo__brand-bottom {
   min-height: calc(56px + env(safe-area-inset-bottom)) !important;
   padding: 0 20px env(safe-area-inset-bottom) !important;
   border-radius: 0 !important;
-  background: rgba(6, 38, 25, 0.72) !important;
-  backdrop-filter: blur(20px) saturate(160%) !important;
-  -webkit-backdrop-filter: blur(20px) saturate(160%) !important;
-  color: #FFFFFF !important;
-  font-size: 15.5px !important;
-  font-weight: 700 !important;
-  letter-spacing: 0.01em !important;
+  background: rgba(255, 214, 0, 0.78) !important;
+  backdrop-filter: blur(18px) saturate(145%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(145%) !important;
+  color: #062619 !important;
+  font-size: 16px !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.01em !important;
   border: 0 !important;
-  border-top: 1px solid rgba(255, 255, 255, 0.16) !important;
-  box-shadow: 0 -10px 30px rgba(4, 20, 13, 0.24) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.4) !important;
+  box-shadow: 0 -8px 28px rgba(4, 20, 13, 0.18) !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -3937,7 +3937,7 @@ html body .logo__brand-top, html body .logo__brand-bottom {
   transition: background-color 0.2s ease !important;
 }
 .mobile-bar .mb-calc svg {
-  color: #FFD600 !important;
+  color: #062619 !important;
   flex-shrink: 0 !important;
   will-change: transform !important;
   animation: mbArrowBreathe 2.8s cubic-bezier(0.4, 0, 0.2, 1) infinite !important;
@@ -3948,13 +3948,13 @@ html body .logo__brand-top, html body .logo__brand-bottom {
   inset: 0 !important;
   background: linear-gradient(
     105deg,
-    transparent 34%,
-    rgba(255, 255, 255, 0.16) 50%,
-    transparent 66%
+    transparent 32%,
+    rgba(255, 255, 255, 0.48) 50%,
+    transparent 68%
   ) !important;
   transform: translateX(-115%) !important;
   pointer-events: none !important;
-  animation: mbGlassSheen 4.4s cubic-bezier(0.4, 0, 0.2, 1) infinite !important;
+  animation: mbGlassSheen 4.2s cubic-bezier(0.4, 0, 0.2, 1) infinite !important;
 }
 @keyframes mbArrowBreathe {
   0%, 100% {
@@ -3985,7 +3985,7 @@ html body .logo__brand-top, html body .logo__brand-bottom {
   }
 }
 .mobile-bar .mb-calc:active {
-  background: rgba(6, 38, 25, 0.9) !important;
+  background: rgba(240, 200, 0, 0.92) !important;
 }
 
 /* === Fix Calculator Extra Pills Overflow (Светильники / Ниша / Свет. линия / Обход труб) === */
