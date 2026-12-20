@@ -165,7 +165,7 @@ exports.handler = async function (event) {
   if (slot) details.push(`<b>Удобно:</b> ${esc(slot)}`);
   if (time && time !== slot) details.push(`<b>Время:</b> ${esc(time)}`);
   if (lightScheme) details.push(`<b>Схема света:</b> ${esc(lightScheme)}`);
-  if (contactVia && contactVia.toLowerCase() !== 'позвонить') details.push(`<b>Связь:</b> ${esc(contactVia)}`);
+  if (contactVia) details.push(`<b>Ответить:</b> ${esc(contactVia)}`);
   if (comment) details.push(`<b>Комментарий:</b> ${esc(comment)}`);
 
   if (details.length) {
