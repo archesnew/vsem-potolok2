@@ -4313,11 +4313,11 @@ textarea {
 @media (max-width: 768px) {
   .hero--banner {
     min-height: calc(100svh - 72px) !important;
-    padding-top: 64px !important;
+    padding-top: 24px !important;
     padding-bottom: 72px !important;
     display: flex !important;
     flex-direction: column !important;
-    justify-content: flex-start !important;
+    justify-content: flex-end !important;
   }
   .hero--banner > .container {
     flex: 1 !important;
@@ -4328,30 +4328,30 @@ textarea {
     flex: 1 !important;
     display: flex !important;
     flex-direction: column !important;
-    justify-content: flex-start !important;
+    justify-content: flex-end !important;
     gap: 0 !important;
   }
   .hero-banner__proof {
     font-size: 12px;
     padding: 6px 13px;
-    margin-bottom: 20px !important;
+    margin-bottom: 14px !important;
     align-self: flex-start;
   }
   .hero-banner__title {
     font-size: clamp(25px, 7vw, 33px) !important;
     line-height: 1.15 !important;
     margin-top: 0 !important;
-    margin-bottom: 14px !important;
+    margin-bottom: 12px !important;
   }
   .hero-banner__subtitle {
     font-size: 14.5px !important;
-    line-height: 1.48 !important;
-    margin-bottom: 24px !important;
+    line-height: 1.45 !important;
+    margin-bottom: 18px !important;
   }
   .hero-banner__standard-price {
     font-size: 13px !important;
     padding: 8px 14px !important;
-    margin-top: auto !important;
+    margin-top: 0 !important;
     margin-bottom: 14px !important;
     align-self: flex-start;
   }
@@ -4360,7 +4360,7 @@ textarea {
     flex-direction: column !important;
     align-items: stretch !important;
     gap: 10px !important;
-    margin-bottom: 20px !important;
+    margin-bottom: 18px !important;
   }
   .hero-banner__actions .btn--primary,
   .hero-banner__actions .btn--hero-ghost {
