@@ -3345,38 +3345,15 @@ h1.light-reveal {
   animation: none !important;
 }
 
-/* Package Cards 3D Tilt & Specular Glare */
+/* Package Cards — clean solid elevation without cursor glare or 3D tilt */
 .package-card {
   position: relative;
   overflow: hidden;
-  --tilt-gx: 50%;
-  --tilt-gy: 50%;
-  --tilt-glare: 0;
-  transform-style: preserve-3d;
 }
 
 .package-card::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background:
-    radial-gradient(
-      260px circle at var(--tilt-gx) var(--tilt-gy),
-      rgba(255, 255, 255, 0.26) 0%,
-      color-mix(in srgb, var(--beam-color) 16%, transparent) 38%,
-      transparent 72%
-    ),
-    linear-gradient(
-      125deg,
-      transparent 20%,
-      rgba(255, 255, 255, 0.08) 50%,
-      transparent 80%
-    );
-  opacity: var(--tilt-glare);
-  pointer-events: none;
-  z-index: 2;
-  transition: opacity 0.28s ease;
+  display: none !important;
+  content: none !important;
 }
 
 @media (hover: none), (pointer: coarse) {
