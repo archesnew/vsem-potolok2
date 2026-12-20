@@ -4165,6 +4165,15 @@ textarea {
   height: 54px !important;
   width: auto !important;
 }
+.card__foot,
+.card__foot .btn,
+[data-calc-preset] {
+  position: relative !important;
+  z-index: 5 !important;
+}
+#calc {
+  scroll-margin-top: 84px !important;
+}
 .gift-chip,
 .slot-chip {
   min-height: 40px !important;
