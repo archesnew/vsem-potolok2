@@ -107,34 +107,82 @@
 </head><body id="top" data-city-page="">
 <div class="vp-loader" id="vpLoader" aria-hidden="true">
   <style>
-    .vp-loader{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#041A11;overflow:hidden;will-change:transform;transition:transform .68s cubic-bezier(.76,0,.24,1)}
-    .vp-loader.is-done{transform:translateY(-102%);pointer-events:none}
-    .vp-loader__beam{position:absolute;top:0;left:50%;width:680px;height:420px;transform:translateX(-50%) scaleY(0);transform-origin:top;background:radial-gradient(ellipse at top,rgba(255,214,0,.22),rgba(255,190,115,.07) 42%,transparent 72%);animation:vpBeam .7s cubic-bezier(.16,1,.3,1) forwards}
-    .vp-loader__stage{position:relative;display:grid;place-items:center;padding:8px 16px;z-index:2;animation:vpLogoIn .65s cubic-bezier(.34,1.56,.64,1) both}
-    .vp-loader__ring{position:absolute;width:130px;height:130px;border-radius:50%;border:1.5px solid rgba(255,214,0,.45);transform:scale(.55);opacity:0;animation:vpRing 1.05s cubic-bezier(.16,1,.3,1) .12s forwards}
-    .vp-loader__logo{display:block;height:88px;width:auto;filter:drop-shadow(0 18px 36px rgba(0,0,0,.55)) drop-shadow(0 0 28px rgba(255,214,0,.22))}
-    .vp-loader__shine{position:absolute;inset:8px 16px;pointer-events:none;-webkit-mask-image:url('/public/logo.png?v=2');mask-image:url('/public/logo.png?v=2');-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;overflow:hidden}
-    .vp-loader__shine::after{content:"";position:absolute;inset:-20% -60%;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.9) 50%,rgba(255,214,0,.55) 56%,transparent 68%);transform:translateX(-120%);animation:vpShine .85s cubic-bezier(.4,0,.2,1) .22s forwards}
-    .vp-loader.is-done .vp-loader__stage{opacity:0;transform:translateY(-28px) scale(1.06);transition:opacity .32s ease,transform .45s cubic-bezier(.76,0,.24,1)}
+    .vp-loader{position:fixed;inset:0;z-index:99999!important;pointer-events:all}
+    .vp-loader__bg{position:fixed;inset:0;z-index:1;background:#041A11;overflow:hidden;will-change:transform,opacity;transition:transform .78s cubic-bezier(.76,0,.24,1),opacity .5s ease .32s}
+    .vp-loader__beam{position:absolute;top:0;left:50%;width:680px;height:420px;transform:translateX(-50%) scaleY(0);transform-origin:top;background:radial-gradient(ellipse at top,rgba(255,214,0,.2),rgba(255,190,115,.06) 42%,transparent 72%);animation:vpBeam .65s cubic-bezier(.16,1,.3,1) forwards}
+    .vp-loader__stage{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:2;display:grid;place-items:center;will-change:transform}
+    .vp-loader__in{position:relative;display:grid;place-items:center;animation:vpLogoIn .6s cubic-bezier(.34,1.56,.64,1) both}
+    .vp-loader__ring{position:absolute;width:130px;height:130px;border-radius:50%;border:1.5px solid rgba(255,214,0,.45);transform:scale(.55);opacity:0;animation:vpRing .95s cubic-bezier(.16,1,.3,1) .1s forwards}
+    .vp-loader__logo{display:block;height:86px;width:auto;filter:drop-shadow(0 18px 36px rgba(0,0,0,.5))}
+    .vp-loader__shine{position:absolute;inset:0;pointer-events:none;-webkit-mask-image:url('/public/logo.png?v=2');mask-image:url('/public/logo.png?v=2');-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;overflow:hidden}
+    .vp-loader__shine::after{content:"";position:absolute;inset:-20% -60%;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.9) 50%,rgba(255,214,0,.5) 56%,transparent 68%);transform:translateX(-120%);animation:vpShine .8s cubic-bezier(.4,0,.2,1) .2s forwards}
+    .vp-loader.is-fly .vp-loader__stage{transition:transform .72s cubic-bezier(.22,1,.36,1),opacity .14s ease}
+    .vp-loader.is-fly .vp-loader__logo{filter:none;transition:filter .45s ease}
+    .vp-loader.is-fly .vp-loader__bg{transform:translateY(102%)}
+    .vp-loader.is-fly{pointer-events:none}
+    /* Staged reveal: header left-to-right, then hero top-to-bottom */
+    html.vp-pre .header .logo__img{opacity:0!important}
+    html.vp-pre .header .nav a,html.vp-pre .header__actions>*{opacity:0;transform:translateX(-14px)}
+    html.vp-pre .hero-banner__content>*{opacity:0;transform:translateY(20px)}
+    html.vp-go .header .nav a,html.vp-go .header__actions>*{opacity:1;transform:none;transition:opacity .42s cubic-bezier(.16,1,.3,1),transform .42s cubic-bezier(.16,1,.3,1)}
+    html.vp-go .hero-banner__content>*{opacity:1;transform:none;transition:opacity .55s cubic-bezier(.16,1,.3,1),transform .55s cubic-bezier(.16,1,.3,1)}
     @keyframes vpBeam{to{transform:translateX(-50%) scaleY(1)}}
-    @keyframes vpLogoIn{0%{opacity:0;transform:translateY(26px) scale(.74) rotate(-4deg)}100%{opacity:1;transform:translateY(0) scale(1) rotate(0deg)}}
-    @keyframes vpRing{0%{transform:scale(.55);opacity:.85}100%{transform:scale(2.2);opacity:0}}
+    @keyframes vpLogoIn{0%{opacity:0;transform:translateY(22px) scale(.76) rotate(-3deg)}100%{opacity:1;transform:none}}
+    @keyframes vpRing{0%{transform:scale(.55);opacity:.85}100%{transform:scale(2.1);opacity:0}}
     @keyframes vpShine{from{transform:translateX(-120%)}to{transform:translateX(130%)}}
-    @media (max-width:600px){.vp-loader__logo{height:68px}}
-    @media (prefers-reduced-motion:reduce){.vp-loader,.vp-loader *{animation:none!important;transition:none!important}}
+    @media (max-width:600px){.vp-loader__logo{height:66px}}
+    @media (prefers-reduced-motion:reduce){.vp-loader{display:none!important}html.vp-pre *{opacity:1!important;transform:none!important}}
   </style>
-  <div class="vp-loader__beam"></div>
-  <div class="vp-loader__stage">
-    <div class="vp-loader__ring"></div>
-    <img class="vp-loader__logo" src="/public/logo.png?v=2" alt="Всем-Потолок">
-    <div class="vp-loader__shine"></div>
+  <div class="vp-loader__bg"><div class="vp-loader__beam"></div></div>
+  <div class="vp-loader__stage" id="vpStage">
+    <div class="vp-loader__in">
+      <div class="vp-loader__ring"></div>
+      <img class="vp-loader__logo" id="vpLogo" src="/public/logo.png?v=2" alt="Всем-Потолок">
+      <div class="vp-loader__shine"></div>
+    </div>
   </div>
   <script>
     (function(){
-      var el=document.getElementById('vpLoader'),t0=Date.now(),done=false;
-      function close(){if(done)return;done=true;var w=Math.max(0,820-(Date.now()-t0));setTimeout(function(){el.classList.add('is-done');setTimeout(function(){el.remove();},720);},w);}
-      window.addEventListener('load',close,{once:true});
-      setTimeout(close,1350);
+      if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion:reduce)').matches){document.getElementById('vpLoader').remove();return;}
+      document.documentElement.classList.add('vp-pre');
+      var el=document.getElementById('vpLoader'),stage=document.getElementById('vpStage'),logo=document.getElementById('vpLogo'),t0=Date.now(),done=false;
+      function run(){
+        if(done)return;done=true;
+        var wait=Math.max(0,720-(Date.now()-t0));
+        setTimeout(function(){
+          // 1. Measure exact target logo position in header (FLIP)
+          var target=document.querySelector('.header .logo__img');
+          if(target&&logo){
+            var tr=target.getBoundingClientRect(),lr=logo.getBoundingClientRect();
+            if(tr.width>0&&lr.width>0){
+              var sc=tr.height/lr.height;
+              var dx=(tr.left+tr.width/2)-(lr.left+lr.width/2);
+              var dy=(tr.top+tr.height/2)-(lr.top+lr.height/2);
+              el.classList.add('is-fly');
+              stage.style.transform='translate(calc(-50% + '+dx.toFixed(1)+'px), calc(-50% + '+dy.toFixed(1)+'px)) scale('+sc.toFixed(4)+')';
+            } else { el.classList.add('is-fly'); }
+          } else { el.classList.add('is-fly'); }
+          // 2. Stagger header items left -> right, then hero items top -> bottom
+          var hdr=document.querySelectorAll('.header .nav a, .header__actions > *');
+          hdr.forEach(function(n,i){n.style.transitionDelay=(240+i*55)+'ms';});
+          var hero=document.querySelectorAll('.hero-banner__content > *');
+          hero.forEach(function(n,i){n.style.transitionDelay=(460+i*85)+'ms';});
+          requestAnimationFrame(function(){document.documentElement.classList.add('vp-go');});
+          // 3. Seamless zero-glitch handoff to header logo
+          setTimeout(function(){
+            document.documentElement.classList.remove('vp-pre');
+            stage.style.opacity='0';
+            setTimeout(function(){
+              document.documentElement.classList.remove('vp-go');
+              hdr.forEach(function(n){n.style.transitionDelay='';});
+              hero.forEach(function(n){n.style.transitionDelay='';});
+              el.remove();
+            },650);
+          },720);
+        },wait);
+      }
+      window.addEventListener('load',run,{once:true});
+      setTimeout(run,1250);
     })();
   </script>
 </div>

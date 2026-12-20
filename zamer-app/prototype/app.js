@@ -82,6 +82,8 @@ let buySelected = null; // Set<visitId> (null = автовыбор активн�
 let boughtSet = new Set();
 let crmTab = 'thinking'; // 'thinking' | 'new' | 'all'
 let showStaffModal = false;
+let showRoleMenu = false;
+let roomTab = 'sketch'; // 'sketch' | 'opts' (на мобильном <1000px)
 
 /* ---------- Демо-данные ---------- */
 function seed() {
@@ -515,7 +517,8 @@ function drawing(r, { mini = false, idAttr = 'sketch' } = {}) {
     const [x, y] = P([pp0.x, pp0.y]);
     out += `<g class="${idAttr ? 'edge-pill' : ''}" data-pipept="${idx}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="11" fill="#B4432F" stroke="#fff" stroke-width="2"/><text x="${x.toFixed(1)}" y="${(y+4).toFixed(1)}" text-anchor="middle" font-family="Manrope" font-weight="800" font-size="9" fill="#fff">${pp0.d}Ø</text></g>`;
   });
-  return `<svg viewBox="0 0 ${VB.w} ${VB.h}" ${idAttr ? `id="${idAttr}"` : ''} role="img" aria-label="Чертёж: ${esc(r.name)}">${out}</svg>`;
+  const isDraw = idAttr && (editMode === 'lights' || (r.shape === 'free' && !isC));
+  return `<svg viewBox="0 0 ${VB.w} ${VB.h}" ${idAttr ? `id="${idAttr}"` : ''} ${isDraw ? 'class="is-draw"' : ''} role="img" aria-label="Чертёж: ${esc(r.name)}">${out}</svg>`;
 }
 
 /* ---------- Иконки ---------- */
@@ -864,9 +867,13 @@ function vRoom(vid, rid) {
   return `
   ${back('#rooms/' + v.id, 'Комнаты')}
   <div class="ph"><div><div class="eyebrow">${esc(v.addr)}</div><h1>${esc(r.name)}</h1></div>
-    <button class="btn btn--o" data-act="delroom">Удалить комнату</button></div>
-  <div class="editor">
-    <div class="stack">
+    <button class="btn btn--o" style="min-height:42px;padding:0 14px;font-size:13px" data-act="delroom">Удалить</button></div>
+  <div class="room-tabs" role="tablist">
+    <button data-act="rtab" data-k="sketch" aria-pressed="${roomTab === 'sketch'}">1. Чертёж (${m(g.area*100, 1)} м²)</button>
+    <button data-act="rtab" data-k="opts" aria-pressed="${roomTab === 'opts'}">2. Опции · ${rub(roomSum)}</button>
+  </div>
+  <div class="editor" data-rtab="${roomTab}">
+    <div class="stack editor__sketch">
       <div class="canvas">
         <div class="canvas__bar">
           <div class="seg" role="group" aria-label="Форма">
@@ -886,8 +893,14 @@ function vRoom(vid, rid) {
         <div class="metric"><b>${m(g.perim*100)}</b><span>периметр, м</span></div>
         <div class="metric"><b>${g.corners}</b><span>углов</span></div>
       </div>
+      <div class="room-bar" style="margin-top:4px">
+        <div><small>Эта комната</small><b>${rub(roomSum)}</b></div>
+        <div class="row">
+          <button class="btn btn--y" style="min-height:42px;padding:0 16px;font-size:14px" data-act="rtab" data-k="opts">Опции →</button>
+        </div>
+      </div>
     </div>
-    <div class="card pad stack">
+    <div class="card pad stack editor__opts">
       ${r.shape === 'rect' ? `<div class="dims">${dimInput('a','Сторона A')}${dimInput('b','Сторона B')}</div>` : ''}
       ${r.shape === 'l' ? `<div class="dims">${dimInput('a','Ширина A')}${dimInput('b','Глубина F')}${dimInput('c','Вырез, ширина')}${dimInput('d','Вырез, глубина')}</div>` : ''}
       ${r.shape === 'free' ? `<div class="row"><button class="btn btn--o grow" data-act="undo">Отменить точку</button><button class="btn btn--o grow" data-act="resetpts">Сбросить</button></div>` : ''}
@@ -1358,10 +1371,13 @@ const NAV_ICONS = {
 };
 function updateShell(navKey) {
   const nav = document.getElementById('nav');
+  const isMob = window.innerWidth < 900;
   const items = activeRole === 'boss'
-    ? [['boss','Контроль','boss'], ['buy','Закуп','buy'], ['crm','Дожим','crm'], ['today','Все замеры','today'], ['team','Сотрудники','team'], ['price','Прайс','price']]
+    ? (isMob
+      ? [['boss','Контроль','boss'], ['buy','Закуп','buy'], ['crm','Дожим','crm'], ['today','Замеры','today']]
+      : [['boss','Контроль','boss'], ['buy','Закуп','buy'], ['crm','Дожим','crm'], ['today','Все замеры','today'], ['team','Сотрудники','team'], ['price','Прайс','price']])
     : activeRole === 'manager'
-    ? [['crm','Дожим','crm'], ['today','Все замеры','today'], ['price','Прайс','price']]
+    ? [['crm','Дожим','crm'], ['today','Замеры','today'], ['price','Прайс','price']]
     : activeRole === 'installer'
     ? [['installs','Монтажи','inst'], ['price','Прайс','price']]
     : [['today','Сегодня','today'], ['price','Прайс','price']];
@@ -1370,7 +1386,42 @@ function updateShell(navKey) {
   document.querySelectorAll('#roleSw [data-role]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.role === activeRole)));
   const u = ROLES[activeRole], su = document.getElementById('sideUser');
   if (su && u) su.innerHTML = `<span class="avatar">${u.av}</span><span><b>${u.name}</b><small>${u.sub}</small></span>`;
+
+  // Нативная мобильная шапка (App Bar)
+  const mbar = document.getElementById('mbar');
+  if (mbar) {
+    const backMap = {
+      visit: '#today', rooms: '#visit/' + current.a, room: '#rooms/' + current.a,
+      photos: '#visit/' + current.a, estimate: '#visit/' + current.a,
+      sheet: '#estimate/' + current.a, result: '#visit/' + current.a, install: '#installs',
+    };
+    const titleMap = {
+      today: activeRole === 'boss' || activeRole === 'manager' ? 'Все замеры' : 'Мои замеры',
+      crm: 'Заявки и дожим', boss: 'Контроль', buy: 'Смета закупа', team: 'Сотрудники',
+      price: 'Прайс', installs: 'Монтажи', visit: 'Карточка замера', rooms: 'Комнаты',
+      room: (V(current.a)?.rooms.find(x => x.id === current.b)?.name) || 'Комната',
+      photos: 'Фото и видео', estimate: 'Расчёт', sheet: 'Замерный лист', result: 'Итог визита', install: 'Техзадание',
+    };
+    const backHref = backMap[current.name];
+    const leftHtml = backHref
+      ? `<a class="mbar__btn" href="${backHref}" aria-label="Назад"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m15 6-6 6 6 6"/></svg></a><span class="mbar__title">${esc(titleMap[current.name] || '')}</span>`
+      : `<span class="mbar__brand">ВСЕМ <b>ПОТОЛОК</b></span><span class="grow"></span>`;
+    mbar.innerHTML = `${leftHtml}<button class="mbar__role" id="mbarRoleBtn" type="button"><i>${u.av}</i>${u.name.split(' ')[0]} ▾</button>`;
+    document.getElementById('mbarRoleBtn').onclick = () => { showRoleMenu = !showRoleMenu; updateShell(navKey); };
+  }
+  let rm = document.getElementById('rmenu');
+  if (showRoleMenu) {
+    if (!rm) { rm = document.createElement('div'); rm.id = 'rmenu'; rm.className = 'rmenu'; document.body.appendChild(rm); }
+    rm.innerHTML = `${[['measurer','Замерщик'],['manager','Менеджер'],['boss','Директор'],['installer','Монтажник']].map(([k,t]) => `<button data-mrole="${k}" aria-pressed="${activeRole === k}"><span>${t}</span>${activeRole === k ? '<span>✓</span>' : ''}</button>`).join('')}
+      ${activeRole === 'boss' ? `<div class="rmenu__sep"></div><a href="#team" data-mclose>Сотрудники</a><a href="#price" data-mclose>Прайс</a>` : ''}`;
+    rm.onclick = e => {
+      const rb = e.target.closest('[data-mrole]');
+      if (rb) { showRoleMenu = false; setRole(rb.dataset.mrole); return; }
+      if (e.target.closest('[data-mclose]')) { showRoleMenu = false; rm.remove(); }
+    };
+  } else if (rm) rm.remove();
 }
+window.addEventListener('resize', () => { if (current) updateShell(current.name); });
 function setRole(role) {
   if (!ROLES[role]) return;
   activeRole = role;
@@ -1438,6 +1489,7 @@ $view.addEventListener('click', e => {
   const act = el.dataset.act, v = V(el.dataset.id || current.a), r = curRoom();
   switch (act) {
     case 'role': setRole(el.dataset.k); return;
+    case 'rtab': roomTab = el.dataset.k; render(false); window.scrollTo({ top: 0 }); return;
     case 'crmtab': crmTab = el.dataset.k; render(false); return;
     case 'crmwin': v.outcome = 'contract'; v.status = 'done'; buySelected = null; toast('Заявка дожата в договор! Попала в Закуп и Монтаж'); break;
     case 'crmlose': v.outcome = 'refused'; v.reason = v.reason || 'Передумал'; toast('Переведено в отказ'); break;

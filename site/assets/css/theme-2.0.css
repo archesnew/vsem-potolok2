@@ -3838,3 +3838,157 @@ html body .hero-fact-item b,
 html body .logo__brand-top, html body .logo__brand-bottom {
   font-family: 'Unbounded', sans-serif !important;
 }
+
+/* === Mobile Hero Fit (1 row for 3 facts) & Sleek Floating "Рассчитать" Pill === */
+@media (max-width: 640px) {
+  .hero.hero--banner {
+    min-height: calc(100svh - 64px) !important;
+  }
+  .hero-banner__content {
+    padding: 28px 0 92px !important;
+  }
+  .hero-banner__title {
+    margin: 24px 0 14px 0 !important;
+    font-size: clamp(26px, 7.6vw, 34px) !important;
+  }
+  .hero-banner__subtitle {
+    font-size: 15px !important;
+    line-height: 1.5 !important;
+    margin: 0 0 auto 0 !important;
+  }
+  .hero-banner__standard-price {
+    margin: 24px 0 12px 0 !important;
+    width: 100% !important;
+    text-align: center !important;
+    font-size: 13.5px !important;
+  }
+  .hero-banner__actions {
+    width: 100% !important;
+    margin: 0 0 24px 0 !important;
+  }
+  .hero-banner__actions .btn {
+    width: 100% !important;
+  }
+  .hero-banner__facts {
+    margin-top: 0 !important;
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    padding-top: 18px !important;
+  }
+  .hero-fact-item b {
+    font-size: 17px !important;
+    margin-bottom: 3px !important;
+  }
+  .hero-fact-item span {
+    font-size: 11.5px !important;
+    line-height: 1.25 !important;
+    display: block !important;
+  }
+}
+
+/* Floating minimalist mobile CTA bar (full-width frosted glass "Рассчитать") */
+.mobile-bar {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  width: 100% !important;
+  pointer-events: none !important;
+}
+.mobile-bar .mb-fab,
+.mobile-bar .mb-msg-group {
+  display: none !important;
+}
+.mobile-bar .mb-calc {
+  pointer-events: auto !important;
+  position: relative !important;
+  overflow: hidden !important;
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  min-height: calc(56px + env(safe-area-inset-bottom)) !important;
+  padding: 0 20px env(safe-area-inset-bottom) !important;
+  border-radius: 0 !important;
+  background: rgba(255, 214, 0, 0.78) !important;
+  backdrop-filter: blur(18px) saturate(145%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(145%) !important;
+  color: #062619 !important;
+  font-size: 16px !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.01em !important;
+  border: 0 !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.36) !important;
+  box-shadow: 0 -8px 28px rgba(4, 20, 13, 0.18) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 10px !important;
+  transition: background-color 0.2s ease, opacity 0.16s ease !important;
+}
+.mobile-bar .mb-calc::after {
+  content: "" !important;
+  position: absolute !important;
+  inset: 0 !important;
+  background: linear-gradient(
+    105deg,
+    transparent 34%,
+    rgba(255, 255, 255, 0.34) 50%,
+    transparent 66%
+  ) !important;
+  transform: translateX(-110%) !important;
+  pointer-events: none !important;
+  animation: mbCalcSheen 5.5s cubic-bezier(0.4, 0, 0.2, 1) infinite !important;
+}
+@keyframes mbCalcSheen {
+  0%, 72% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(110%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mobile-bar .mb-calc::after {
+    animation: none !important;
+    display: none !important;
+  }
+}
+.mobile-bar .mb-calc:active {
+  background: rgba(240, 200, 0, 0.9) !important;
+}
+
+/* === Fix Calculator Extra Pills Overflow (Светильники / Ниша / Свет. линия / Обход труб) === */
+.apple-calc__extras-grid {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+}
+.apple-extra-pill {
+  height: auto !important;
+  min-height: 78px !important;
+  padding: 12px 10px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 10px !important;
+  overflow: visible !important;
+}
+.apple-extra-pill__head {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  margin: 0 !important;
+}
+@media (max-width: 720px) {
+  .apple-calc__extras-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
