@@ -3845,19 +3845,19 @@ html body .logo__brand-top, html body .logo__brand-bottom {
     min-height: calc(100svh - 64px) !important;
   }
   .hero-banner__content {
-    padding: 28px 0 92px !important;
+    padding: 36px 0 84px !important;
   }
   .hero-banner__title {
-    margin: 24px 0 14px 0 !important;
+    margin: auto 0 14px 0 !important;
     font-size: clamp(26px, 7.6vw, 34px) !important;
   }
   .hero-banner__subtitle {
     font-size: 15px !important;
     line-height: 1.5 !important;
-    margin: 0 0 auto 0 !important;
+    margin: 0 0 28px 0 !important;
   }
   .hero-banner__standard-price {
-    margin: 24px 0 12px 0 !important;
+    margin: 0 0 12px 0 !important;
     width: 100% !important;
     text-align: center !important;
     font-size: 13.5px !important;
@@ -3866,8 +3866,13 @@ html body .logo__brand-top, html body .logo__brand-bottom {
     width: 100% !important;
     margin: 0 0 24px 0 !important;
   }
-  .hero-banner__actions .btn {
+  .hero-banner__actions .btn,
+  .hero-banner__actions a,
+  .hero-banner__actions button {
     width: 100% !important;
+    max-width: none !important;
+    display: flex !important;
+    justify-content: center !important;
   }
   .hero-banner__facts {
     margin-top: 0 !important;
