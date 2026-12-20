@@ -3780,6 +3780,12 @@ main .section:nth-of-type(even):not(.section--cta-final):not(.section--dark) {
   font-family: 'Manrope', sans-serif !important;
   font-weight: 700 !important;
   font-size: 16px !important;
+  line-height: 1.25 !important;
+  height: auto !important;
+  min-height: 48px !important;
+  padding: 12px 20px !important;
+  white-space: normal !important;
+  text-align: center !important;
   letter-spacing: 0 !important;
   border-radius: 14px !important;
   transition: background-color 0.18s ease, transform 0.16s cubic-bezier(0.16, 1, 0.3, 1) !important;
@@ -4173,6 +4179,20 @@ textarea {
 }
 #calc {
   scroll-margin-top: 84px !important;
+}
+.calc-preset-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(255, 214, 0, 0.14);
+  border: 1px solid rgba(255, 214, 0, 0.45);
+  color: #FFD600;
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.35;
 }
 .gift-chip,
 .slot-chip {
