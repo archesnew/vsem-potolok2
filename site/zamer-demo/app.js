@@ -8,6 +8,8 @@ const fmt = n => Math.round(n).toLocaleString('ru-RU');
 const rub = n => fmt(n) + '\u00a0₽';
 const m = (cm, d = 2) => (cm / 100).toFixed(d).replace('.', ',');
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const fullAddr = v => v.flat ? `${esc(v.addr)}, ${esc(v.flat)}` : esc(v.addr);
+const isValidPhone = p => String(p || '').replace(/\D/g, '').length >= 10;
 const uid = () => Math.random().toString(36).slice(2, 8);
 
 /* ---------- Прайс (по реальным бланкам замера) ---------- */
@@ -553,22 +555,22 @@ function roleMobBar() {
 function newVisitModal() {
   if (!showNewModal) return '';
   return `<div class="modal-bg" data-act="closemodal">
-    <form class="modal" id="newVisitForm" onclick="event.stopPropagation()">
-      <div class="row" style="justify-content:space-between"><h2>Новый замер</h2><button type="button" class="btn btn--o" style="min-height:38px;padding:0 12px" data-act="closemodal">✕</button></div>
+    <form class="modal" id="newVisitForm" onclick="event.stopPropagation()" novalidate>
+      <div class="row" style="justify-content:space-between"><h2>Новый замер</h2><button type="button" class="btn btn--o" style="min-height:44px;min-width:44px;padding:0" data-act="closemodal" aria-label="Закрыть">✕</button></div>
       <div class="grid2">
-        <label><span class="label">Адрес *</span><input class="input" name="addr" required placeholder="ул. Ямашева, 45"></label>
-        <label><span class="label">Квартира</span><input class="input" name="flat" placeholder="кв. 12"></label>
+        <label><span class="label">Адрес *</span><input class="input" name="addr" required autocomplete="street-address" placeholder="ул. Ямашева, 45…"></label>
+        <label><span class="label">Квартира</span><input class="input" name="flat" autocomplete="off" placeholder="кв. 12…"></label>
       </div>
       <div class="grid2">
-        <label><span class="label">Имя клиента *</span><input class="input" name="client" required placeholder="Иван"></label>
-        <label><span class="label">Телефон *</span><input class="input" name="phone" required placeholder="+7 900 000-00-00"></label>
+        <label><span class="label">Имя клиента *</span><input class="input" name="client" required autocomplete="name" placeholder="Иван…"></label>
+        <label><span class="label">Телефон *</span><input class="input" name="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="+7 900 000-00-00…"></label>
       </div>
       <div class="grid2">
-        <label><span class="label">Время</span><input class="input" name="time" value="18:30"></label>
+        <label><span class="label">Время</span><input class="input num" name="time" type="time" value="18:30"></label>
         <label><span class="label">Источник</span><select class="select" name="source"><option>Звонок</option><option>Авито</option><option>Сайт · заявка</option><option>Рекомендация</option></select></label>
       </div>
       ${(activeRole === 'boss' || activeRole === 'manager') ? `<label><span class="label">Назначить замерщика</span><select class="select" name="measurer">${MEASURERS.map(n => `<option>${n}</option>`).join('')}</select></label>` : ''}
-      <label><span class="label">Комментарий</span><input class="input" name="note" placeholder="2 комнаты, ~30 м², хочет теневой"></label>
+      <label><span class="label">Комментарий</span><input class="input" name="note" autocomplete="off" placeholder="2 комнаты, ~30 м², хочет теневой…"></label>
       <div class="row"><button type="button" class="btn btn--o grow" data-act="closemodal">Отмена</button><button type="submit" class="btn btn--y grow">Создать замер</button></div>
     </form>
   </div>`;
@@ -592,10 +594,10 @@ function vToday() {
   <div class="visits">
   ${list.map(v => `
     <div class="card visit ${v === now ? 'is-now' : ''} ${v.status === 'done' ? 'is-done' : ''}" style="position:relative">
-      <a href="#visit/${v.id}" class="visit__time">${v.time}<small>${v.status === 'on_site' ? mins(Date.now() - v.checkin.at) + ' мин' : v.status === 'done' && v.outcome === 'contract' ? rub(visitTotal(v)) : ''}</small></a>
-      <a href="#visit/${v.id}" class="grow"><div class="visit__addr">${esc(v.addr)}, ${esc(v.flat)}</div><div class="visit__meta">${esc(v.client)} · ${esc(v.district)} · ${esc(v.source)}</div></a>
-      <div class="row" style="gap:8px;flex-wrap:wrap;justify-content:flex-end">
-        ${isStaff ? `<select class="select" style="min-height:36px;padding:0 10px;font-size:13px;width:auto" data-assign="${v.id}">${MEASURERS.map(n => `<option ${(v.measurer || 'Айдар Г.') === n ? 'selected' : ''}>${n}</option>`).join('')}</select>` : ''}
+      <a href="#visit/${v.id}" class="visit__time">${v.time}<small>${v.status === 'on_site' ? mins(Date.now() - v.checkin.at) + '\u00a0мин' : v.status === 'done' && v.outcome === 'contract' ? rub(visitTotal(v)) : ''}</small></a>
+      <a href="#visit/${v.id}" class="grow"><div class="visit__addr">${fullAddr(v)}</div><div class="visit__meta">${esc(v.client)} · ${esc(v.district)} · ${esc(v.source)}</div></a>
+      <div class="row visit__right" style="gap:8px;flex-wrap:wrap;justify-content:flex-end">
+        ${isStaff ? `<select class="select" style="min-height:44px;padding:0 12px;font-size:16px;width:auto" aria-label="Замерщик" data-assign="${v.id}">${MEASURERS.map(n => `<option ${(v.measurer || 'Айдар Г.') === n ? 'selected' : ''}>${n}</option>`).join('')}</select>` : ''}
         ${statusChip(v)}
       </div>
     </div>`).join('')}
@@ -629,7 +631,7 @@ function vCrm() {
       <div class="card pad stack" style="gap:12px">
         <div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px">
           <div>
-            <div style="font-weight:800;font-size:17px">${esc(v.addr)}, ${esc(v.flat)} · <span class="num" style="color:var(--secondary)">${v.rooms.length ? rub(visitTotal(v)) : 'без расчёта'}</span></div>
+            <div style="font-weight:800;font-size:17px">${fullAddr(v)} · <span class="num" style="color:var(--secondary)">${v.rooms.length ? rub(visitTotal(v)) : 'без расчёта'}</span></div>
             <div class="muted" style="font-size:14px;margin-top:2px">${esc(v.client)} · ${esc(v.phone)} · Замерщик: <b>${esc(v.measurer || 'Айдар Г.')}</b> · ${esc(v.source)}</div>
           </div>
           <div class="row" style="gap:6px">
@@ -638,8 +640,8 @@ function vCrm() {
           </div>
         </div>
         <div class="row" style="gap:8px;flex-wrap:wrap">
-          <input class="input grow" style="min-height:42px;font-size:14px" data-mgrnote="${v.id}" value="${esc(v.mgrNote || '')}" placeholder="Заметка менеджера: о чём договорились, когда перезвонить…">
-          <select class="select" style="min-height:42px;font-size:13px;width:auto" data-assign="${v.id}">${MEASURERS.map(n => `<option ${(v.measurer || 'Айдар Г.') === n ? 'selected' : ''}>${n}</option>`).join('')}</select>
+          <input class="input grow" style="min-height:44px;font-size:16px" aria-label="Заметка менеджера" data-mgrnote="${v.id}" value="${esc(v.mgrNote || '')}" placeholder="Заметка менеджера: о чём договорились, когда перезвонить…">
+          <select class="select" style="min-height:44px;font-size:16px;width:auto" aria-label="Замерщик" data-assign="${v.id}">${MEASURERS.map(n => `<option ${(v.measurer || 'Айдар Г.') === n ? 'selected' : ''}>${n}</option>`).join('')}</select>
         </div>
         <div class="row" style="flex-wrap:wrap;gap:8px">
           <a class="btn btn--g" style="min-height:42px;padding:0 14px;font-size:14px" href="tel:${v.phone.replace(/[^+\d]/g, '')}">${I.phone}Позвонить</a>
@@ -661,7 +663,7 @@ function vInstalls() {
   ${ready.length ? `<div class="visits">${ready.map(v => `
     <a class="card visit ${v.installed ? 'is-done' : 'is-now'}" href="#install/${v.id}">
       <div class="visit__time">${v.rooms.length} комн<small>${m(visitArea(v)*100, 1)} м²</small></div>
-      <div class="grow"><div class="visit__addr">${esc(v.addr)}, ${esc(v.flat)}</div>
+      <div class="grow"><div class="visit__addr">${fullAddr(v)}</div>
         <div class="visit__meta">${esc(v.client)} · ${(v.techTags && v.techTags.length) ? v.techTags.join(', ') : 'обычный монтаж'}</div></div>
       ${v.installed ? '<span class="chip chip--g">Смонтировано</span>' : '<span class="chip chip--y">В работу</span>'}
     </a>`).join('')}</div>` : `<div class="card pad">Подписанных договоров пока нет.</div>`}`;
@@ -673,7 +675,7 @@ function vInstall(id) {
   return `
   ${roleMobBar()}
   ${back('#installs', 'К монтажам')}
-  <div class="ph"><div><div class="eyebrow">Техзадание для монтажников</div><h1>${esc(v.addr)}, ${esc(v.flat)}</h1>
+  <div class="ph"><div><div class="eyebrow">Техзадание для монтажников</div><h1>${fullAddr(v)}</h1>
     <div class="muted" style="margin-top:6px">${esc(v.client)} · ${esc(v.phone)}</div></div>
     <button class="btn ${v.installed ? 'btn--o' : 'btn--y'}" data-act="toggleinst" data-id="${v.id}">${v.installed ? '✓ Смонтировано' : 'Отметить: смонтировано'}</button></div>
   <div class="card pad stack" style="margin-bottom:16px">
@@ -730,7 +732,7 @@ function vVisit(id) {
   else ci = `<div class="checkin"><div class="grow"><b>Визит завершён</b><small>${hhmm(v.checkin.at)}–${hhmm(v.checkout.at)} · ${mins(v.checkout.at - v.checkin.at)} мин на объекте · GPS ${v.checkin.dist} м</small></div>${statusChip(v)}</div>`;
   return `
   ${back('#today', 'Сегодня')}
-  <div class="ph"><div><div class="eyebrow">${v.time} · ${esc(v.source)}</div><h1>${esc(v.addr)}, ${esc(v.flat)}</h1>
+  <div class="ph"><div><div class="eyebrow">${v.time} · ${esc(v.source)}</div><h1>${fullAddr(v)}</h1>
     <div class="muted" style="margin-top:6px">${esc(v.client)} · ${esc(v.district)}</div></div>
     ${v.rooms.length ? `<a class="btn btn--o" href="#sheet/${v.id}">${I.doc}Замерный лист</a>` : ''}</div>
   <div class="vgrid">
@@ -807,10 +809,10 @@ function vRoom(vid, rid) {
     const opp = r.shape === 'rect' ? String.fromCharCode(65 + ((activePick.idx + 2) % 4)) : '';
     qbar = `<div class="qbar">
       <span class="qbar__lbl">${lbl}</span>
-      <input class="qbar__inp" id="qInp" inputmode="numeric" value="${curVal}">
+      <input class="qbar__inp" id="qInp" inputmode="numeric" aria-label="${lbl}" value="${curVal}">
       ${isEdge && r.shape === 'rect' ? `<button class="qbar__link" data-act="togglepar" aria-pressed="${linkPar}">⇄ Параллельная ${opp}</button>` : ''}
       <button class="btn btn--y" data-act="qnext">${isEdge ? 'Далее →' : 'Применить'}</button>
-      <button class="btn btn--o" data-act="qclose" aria-label="Закрыть">✕</button>
+      <button class="btn btn--o" style="min-width:44px;padding:0" data-act="qclose" aria-label="Закрыть">✕</button>
     </div>`;
   }
   let wbuild = '';
@@ -822,7 +824,7 @@ function vRoom(vid, rid) {
       <div class="wbuild__dirs" role="group" aria-label="Направление стены">
         ${[['L','←'],['U','↑'],['D','↓'],['R','→']].map(([k,sym]) => `<button data-act="wdir" data-k="${k}" aria-pressed="${wallDir === k}">${sym}</button>`).join('')}
       </div>
-      <input class="wbuild__inp" id="wLen" inputmode="numeric" placeholder="см">
+      <input class="wbuild__inp" id="wLen" inputmode="numeric" aria-label="Длина стены, см" placeholder="см…">
       <button class="btn btn--y" data-act="wadd">+ Стена</button>
       ${canClose ? `<button class="btn btn--g" data-act="wclose" data-mode="direct">Замкнуть</button>` : ''}
       ${needsCorner ? `<button class="btn btn--o" data-act="wclose" data-mode="ortho">Замкнуть 90°</button>` : ''}
@@ -866,10 +868,10 @@ function vRoom(vid, rid) {
   </div>`;
   return `
   ${back('#rooms/' + v.id, 'Комнаты')}
-  <div class="ph"><div><div class="eyebrow">${esc(v.addr)}</div><h1>${esc(r.name)}</h1></div>
+  <div class="ph ph--room"><div><div class="eyebrow">${esc(v.addr)}</div><h1>${esc(r.name)}</h1></div>
     <button class="btn btn--o" style="min-height:42px;padding:0 14px;font-size:13px" data-act="delroom">Удалить</button></div>
   <div class="room-tabs" role="tablist">
-    <button data-act="rtab" data-k="sketch" aria-pressed="${roomTab === 'sketch'}">1. Чертёж (${m(g.area*100, 1)} м²)</button>
+    <button data-act="rtab" data-k="sketch" aria-pressed="${roomTab === 'sketch'}">1. Чертёж (${m(g.area*100, 1)}\u00a0м²)</button>
     <button data-act="rtab" data-k="opts" aria-pressed="${roomTab === 'opts'}">2. Опции · ${rub(roomSum)}</button>
   </div>
   <div class="editor" data-rtab="${roomTab}">
@@ -934,14 +936,14 @@ function vRoom(vid, rid) {
           <div class="stack" style="gap:8px;${idx ? 'padding-top:10px;border-top:1px solid var(--border)' : ''}">
             <div class="row" style="justify-content:space-between">
               <span class="label" style="margin:0">Карниз #${idx + 1}${cn.edge != null ? ' · стена ' + String.fromCharCode(65 + cn.edge) : ''}</span>
-              <button class="btn btn--o" style="min-height:30px;padding:0 10px;font-size:12px" data-act="delcornice" data-i="${idx}">✕</button>
+              <button class="btn btn--o" style="min-height:40px;min-width:40px;padding:0;font-size:13px" data-act="delcornice" data-i="${idx}" aria-label="Удалить карниз">✕</button>
             </div>
             <div class="pick-grid">
               ${[['bp40','БП-40 + гардина','1 750 ₽/м'],['pk15','ПК-15','2 900 ₽/м'],['pk14','ПК-14','3 300 ₽/м'],['pk14_led','ПК-14 с подсв.','3 300 + LED']].map(([k,t,p]) => `<button class="pick-btn" data-act="csel" data-i="${idx}" data-v="${k}" aria-pressed="${cn.type === k}"><b>${t}</b><small>${p}</small></button>`).join('')}
             </div>
-            <div class="counter"><span><b style="display:block">Длина</b><small class="muted">${cn.edge != null && cn.autoLen !== false ? 'авто по стене ' + String.fromCharCode(65 + cn.edge) : (cn.edge != null ? `<button style="border:0;background:none;padding:0;color:var(--secondary);font-weight:800;text-decoration:underline;font-size:12px" data-act="cauto" data-i="${idx}">по стене (${(Math.round(edgeLen(r, cn.edge)/10)/10).toFixed(1).replace('.', ',')} м)</button>` : 'м.п.')}</small></span><span class="counter__ctl"><button data-act="ccnt" data-i="${idx}" data-k="len" data-d="-0.1">−</button><output class="num">${String(cn.len).replace('.', ',')}</output><button data-act="ccnt" data-i="${idx}" data-k="len" data-d="0.1">+</button></span></div>
-            ${(cn.type === 'pk14' || cn.type === 'pk14_led') ? `<div class="counter"><span><b style="display:block">Заглушки ПК-14</b><small class="muted">шт · 1 000 ₽</small></span><span class="counter__ctl"><button data-act="ccnt" data-i="${idx}" data-k="plugs" data-d="-1">−</button><output class="num">${cn.plugs || 0}</output><button data-act="ccnt" data-i="${idx}" data-k="plugs" data-d="1">+</button></span></div>` : ''}
-            ${cn.type === 'pk14_led' ? `<div class="counter"><span><b style="display:block">Подсветка (5 м + блок)</b><small class="muted">шт · 4 800 ₽</small></span><span class="counter__ctl"><button data-act="ccnt" data-i="${idx}" data-k="ledPacks" data-d="-1">−</button><output class="num">${cn.ledPacks || 1}</output><button data-act="ccnt" data-i="${idx}" data-k="ledPacks" data-d="1">+</button></span></div>` : ''}
+            <div class="counter"><span><b style="display:block">Длина</b><small class="muted">${cn.edge != null && cn.autoLen !== false ? 'авто по стене ' + String.fromCharCode(65 + cn.edge) : (cn.edge != null ? `<button style="border:0;background:none;padding:0;color:var(--secondary);font-weight:800;text-decoration:underline;font-size:12px" data-act="cauto" data-i="${idx}">по стене (${(Math.round(edgeLen(r, cn.edge)/10)/10).toFixed(1).replace('.', ',')}\u00a0м)</button>` : 'м.п.')}</small></span><span class="counter__ctl"><button data-act="ccnt" data-i="${idx}" data-k="len" data-d="-0.1" aria-label="Уменьшить длину">−</button><output class="num">${String(cn.len).replace('.', ',')}</output><button data-act="ccnt" data-i="${idx}" data-k="len" data-d="0.1" aria-label="Увеличить длину">+</button></span></div>
+            ${(cn.type === 'pk14' || cn.type === 'pk14_led') ? `<div class="counter"><span><b style="display:block">Заглушки ПК-14</b><small class="muted">шт · 1\u00a0000\u00a0₽</small></span><span class="counter__ctl"><button data-act="ccnt" data-i="${idx}" data-k="plugs" data-d="-1" aria-label="Уменьшить заглушки">−</button><output class="num">${cn.plugs || 0}</output><button data-act="ccnt" data-i="${idx}" data-k="plugs" data-d="1" aria-label="Увеличить заглушки">+</button></span></div>` : ''}
+            ${cn.type === 'pk14_led' ? `<div class="counter"><span><b style="display:block">Подсветка (5\u00a0м + блок)</b><small class="muted">шт · 4\u00a0800\u00a0₽</small></span><span class="counter__ctl"><button data-act="ccnt" data-i="${idx}" data-k="ledPacks" data-d="-1" aria-label="Уменьшить комплекты подсветки">−</button><output class="num">${cn.ledPacks || 1}</output><button data-act="ccnt" data-i="${idx}" data-k="ledPacks" data-d="1" aria-label="Увеличить комплекты подсветки">+</button></span></div>` : ''}
           </div>`).join('')}
         <button class="btn btn--o" style="min-height:40px;font-size:13px" data-act="addcornice">+ Ещё карниз</button>
       </div>` : ''}
@@ -1032,11 +1034,11 @@ function vEstimate(id) {
 
       <div class="card pad stack">
         <h2>Доп. работы</h2>
-        ${(v.extras || []).map(x => `<div class="row" style="justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)"><b>${esc(x.title)}</b><span class="row"><span class="num" style="font-weight:800">${rub(x.price)}</span><button class="btn btn--o" style="min-height:36px;padding:0 12px" data-act="delextra" data-eid="${x.id}">✕</button></span></div>`).join('')}
+        ${(v.extras || []).map(x => `<div class="row" style="justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)"><b>${esc(x.title)}</b><span class="row"><span class="num" style="font-weight:800">${rub(x.price)}</span><button class="btn btn--o" style="min-height:44px;min-width:44px;padding:0" data-act="delextra" data-eid="${x.id}" aria-label="Удалить доп. работу">✕</button></span></div>`).join('')}
         <div class="extra-row">
-          <input class="input" id="exTitle" placeholder="Например: поменять люстру на кухне">
-          <input class="input num" id="exPrice" inputmode="numeric" placeholder="₽">
-          <button class="btn btn--g" data-act="addextra">+</button>
+          <input class="input" id="exTitle" aria-label="Название доп. работы" placeholder="Например: поменять люстру…">
+          <input class="input num" id="exPrice" inputmode="numeric" aria-label="Сумма доп. работы, ₽" placeholder="₽">
+          <button class="btn btn--g" data-act="addextra" aria-label="Добавить доп. работу">+</button>
         </div>
       </div>
     </div>
@@ -1082,7 +1084,7 @@ function vSheet(id) {
         <table class="sheet__meta">
           <tr><td>Заказчик</td><td>${esc(v.client)}</td></tr>
           <tr><td>Тел., e-mail</td><td>${esc(v.phone)}</td></tr>
-          <tr><td>Адрес</td><td>${esc(v.addr)}, ${esc(v.flat)}</td></tr>
+          <tr><td>Адрес</td><td>${fullAddr(v)}</td></tr>
         </table>
         ${(v.techTags && v.techTags.length) ? `<div class="sheet__tags">${v.techTags.map(t => `<span class="chip chip--d">${esc(t)}</span>`).join('')}</div>` : ''}
         <table class="sheet__table">
@@ -1105,8 +1107,8 @@ function vSheet(id) {
           }).join('')}
         </div>
         <div class="sheet__sign">
-          <div>Замерщик: Айдар Г. _________________</div>
-          <div>Заказчик: ${esc(v.client)} _________________</div>
+          <div>Замерщик: ${esc(v.measurer || 'Айдар Г.')} _________________</div>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span>Заказчик: ${esc(v.client)}</span>${v.signature ? `<img src="${v.signature}" alt="Подпись клиента" style="height:44px;width:auto;vertical-align:middle">` : '<span>_________________</span>'}</div>
         </div>
       </div>
       <div class="sheet__foot"></div>
@@ -1124,12 +1126,12 @@ function vResult(id) {
       <div class="outcomes">
         ${[['contract','Договор','✓'],['thinking','Думает','…'],['refused','Отказ','✕']].map(([k,t,s]) => `<button class="outcome" data-act="outcome" data-k="${k}" data-v="${k}" aria-pressed="${v.outcome === k}"><span style="font:700 20px var(--head)">${s}</span>${t}</button>`).join('')}
       </div>
-      ${v.outcome === 'refused' ? `<div class="card pad"><span class="label">Причина отказа (обязательно)</span><div class="reasons">${REASONS.map(x => `<button data-act="reason" data-k="${x}" aria-pressed="${v.reason === x}">${x}</button>`).join('')}</div></div>` : ''}
-      ${v.outcome === 'thinking' ? `<div class="card pad stack"><label><span class="label">Перезвонить</span><input class="input" type="date"></label><small class="muted">Задача на перезвон появится у менеджера.</small></div>` : ''}
+      ${v.outcome === 'refused' ? `<div class="card pad"><span class="label">Причина отказа (обязательно)</span><div class="reasons">${REASONS.map(x => `<button data-act="reason" data-k="${x}" aria-pressed="${v.reason === x}">${x}</button>`).join('')}</div>${!v.reason ? '<small class="down" style="display:block;margin-top:8px;font-weight:700">Выберите причину, чтобы закрыть визит в чек-листе</small>' : ''}</div>` : ''}
+      ${v.outcome === 'thinking' ? `<div class="card pad stack"><label><span class="label">Перезвонить</span><input class="input" type="date" data-callback value="${esc(v.callbackDate || '')}"></label><small class="muted">${v.callbackAt ? `Сохранено в CRM: <b>${esc(v.callbackAt)}</b>` : 'Задача на перезвон появится у менеджера.'}</small></div>` : ''}
       ${v.outcome === 'contract' ? `
         <div class="card pad stack">
           <label><span class="label">Предоплата, ₽</span><input class="input num" inputmode="numeric" data-prepay value="${v.prepay || ''}" placeholder="0"></label>
-          <div><span class="label">Подпись клиента</span><div class="sign"><canvas id="sign"></canvas><span>Распишитесь пальцем</span></div></div>
+          <div><span class="label">Подпись клиента${v.signature ? ' · сохранена ✓' : ''}</span><div class="sign"><canvas id="sign"></canvas><span>Распишитесь пальцем</span></div></div>
           <div class="row"><button class="btn btn--o grow" data-act="clearsign">Очистить</button><a class="btn btn--g grow" href="#sheet/${v.id}">${I.doc}Замерный лист PDF</a></div>
         </div>` : ''}
     </div>
@@ -1283,9 +1285,9 @@ function vBuy() {
     <div class="row" style="flex-wrap:wrap;justify-content:space-between">
       <span class="label" style="margin:0">Выберите заказы в закуп (отмечено ${scopeVisits.length} из ${withRooms.length})</span>
       <div class="row" style="gap:6px;flex-wrap:wrap">
-        <button class="btn btn--o" style="min-height:36px;padding:0 12px;font-size:13px" data-act="buyall" data-k="contracts">Активные договоры</button>
-        <button class="btn btn--o" style="min-height:36px;padding:0 12px;font-size:13px" data-act="buyall" data-k="all">Выбрать все</button>
-        <button class="btn btn--o" style="min-height:36px;padding:0 12px;font-size:13px" data-act="buyall" data-k="none">Снять все</button>
+        <button class="btn btn--o" style="min-height:40px;padding:0 12px;font-size:13px" data-act="buyall" data-k="contracts">Активные договоры</button>
+        <button class="btn btn--o" style="min-height:40px;padding:0 12px;font-size:13px" data-act="buyall" data-k="all">Выбрать все</button>
+        <button class="btn btn--o" style="min-height:40px;padding:0 12px;font-size:13px" data-act="buyall" data-k="none">Снять все</button>
       </div>
     </div>
     <div class="opt-chips">
@@ -1308,10 +1310,10 @@ function vBuy() {
       ${sections.map(([title, items]) => `<tr class="room-h"><td colspan="4">${title}</td></tr>` + items.map(it => {
         const ok = boughtSet.has(it.t);
         return `<tr style="${ok ? 'opacity:.5;text-decoration:line-through' : ''}">
-          <td class="no-print"><input type="checkbox" data-buychk="${esc(it.t)}" ${ok ? 'checked' : ''} style="width:20px;height:20px;accent-color:var(--primary);cursor:pointer"></td>
+          <td class="no-print"><label class="chk-hit"><input type="checkbox" data-buychk="${esc(it.t)}" aria-label="Отметить купленным: ${esc(it.t)}" ${ok ? 'checked' : ''}></label></td>
           <td style="font-weight:700">${esc(it.t)}</td>
           <td class="muted" style="font-size:13px">${esc(it.note)}</td>
-          <td class="r" style="font-weight:800">${String(it.qty).replace('.', ',')} ${it.u}</td>
+          <td class="r" style="font-weight:800">${String(it.qty).replace('.', ',')}\u00a0${it.u}</td>
         </tr>`;
       }).join('')).join('')}
     </tbody>
@@ -1323,10 +1325,10 @@ function vTeam() {
   const roleLabel = { measurer: 'Замерщик', manager: 'Менеджер', installer: 'Монтажник', boss: 'Директор' };
   const roleChip = { measurer: 'chip--g', manager: 'chip--y', installer: 'chip--d', boss: 'chip--d' };
   const modal = !showStaffModal ? '' : `<div class="modal-bg" data-act="closestaff">
-    <form class="modal" id="newStaffForm" onclick="event.stopPropagation()">
-      <div class="row" style="justify-content:space-between"><h2>Добавить сотрудника</h2><button type="button" class="btn btn--o" style="min-height:38px;padding:0 12px" data-act="closestaff">✕</button></div>
-      <label><span class="label">Имя и фамилия *</span><input class="input" name="name" required placeholder="Тимур В."></label>
-      <label><span class="label">Телефон *</span><input class="input" name="phone" required placeholder="+7 917 000-00-00"></label>
+    <form class="modal" id="newStaffForm" onclick="event.stopPropagation()" novalidate>
+      <div class="row" style="justify-content:space-between"><h2>Добавить сотрудника</h2><button type="button" class="btn btn--o" style="min-height:44px;min-width:44px;padding:0" data-act="closestaff" aria-label="Закрыть">✕</button></div>
+      <label><span class="label">Имя и фамилия *</span><input class="input" name="name" required autocomplete="name" placeholder="Тимур В.…"></label>
+      <label><span class="label">Телефон *</span><input class="input" name="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="+7 917 000-00-00…"></label>
       <label><span class="label">Роль</span><select class="select" name="role">
         <option value="measurer">Замерщик (только свои замеры)</option>
         <option value="manager">Менеджер (заявки и дожим)</option>
@@ -1406,21 +1408,35 @@ function updateShell(navKey) {
     const leftHtml = backHref
       ? `<a class="mbar__btn" href="${backHref}" aria-label="Назад"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m15 6-6 6 6 6"/></svg></a><span class="mbar__title">${esc(titleMap[current.name] || '')}</span>`
       : `<span class="mbar__brand">ВСЕМ <b>ПОТОЛОК</b></span><span class="grow"></span>`;
-    mbar.innerHTML = `${leftHtml}<button class="mbar__role" id="mbarRoleBtn" type="button"><i>${u.av}</i>${u.name.split(' ')[0]} ▾</button>`;
-    document.getElementById('mbarRoleBtn').onclick = () => { showRoleMenu = !showRoleMenu; updateShell(navKey); };
+    mbar.innerHTML = `${leftHtml}<button class="mbar__role" id="mbarRoleBtn" type="button" aria-expanded="${showRoleMenu}" aria-haspopup="menu"><i>${u.av}</i>${u.name.split(' ')[0]} ▾</button>`;
+    document.getElementById('mbarRoleBtn').onclick = e => { e.stopPropagation(); showRoleMenu = !showRoleMenu; updateShell(navKey); };
   }
   let rm = document.getElementById('rmenu');
   if (showRoleMenu) {
-    if (!rm) { rm = document.createElement('div'); rm.id = 'rmenu'; rm.className = 'rmenu'; document.body.appendChild(rm); }
-    rm.innerHTML = `${[['measurer','Замерщик'],['manager','Менеджер'],['boss','Директор'],['installer','Монтажник']].map(([k,t]) => `<button data-mrole="${k}" aria-pressed="${activeRole === k}"><span>${t}</span>${activeRole === k ? '<span>✓</span>' : ''}</button>`).join('')}
+    if (!rm) { rm = document.createElement('div'); rm.id = 'rmenu'; rm.className = 'rmenu'; rm.setAttribute('role', 'menu'); document.body.appendChild(rm); }
+    rm.innerHTML = `${[['measurer','Замерщик'],['manager','Менеджер'],['boss','Директор'],['installer','Монтажник']].map(([k,t]) => `<button type="button" data-mrole="${k}" aria-pressed="${activeRole === k}"><span>${t}</span>${activeRole === k ? '<span>✓</span>' : ''}</button>`).join('')}
       ${activeRole === 'boss' ? `<div class="rmenu__sep"></div><a href="#team" data-mclose>Сотрудники</a><a href="#price" data-mclose>Прайс</a>` : ''}`;
     rm.onclick = e => {
+      e.stopPropagation();
       const rb = e.target.closest('[data-mrole]');
       if (rb) { showRoleMenu = false; setRole(rb.dataset.mrole); return; }
       if (e.target.closest('[data-mclose]')) { showRoleMenu = false; rm.remove(); }
     };
   } else if (rm) rm.remove();
 }
+document.addEventListener('click', e => {
+  if (showRoleMenu && !e.target.closest('#rmenu') && !e.target.closest('#mbarRoleBtn')) {
+    showRoleMenu = false;
+    if (current) updateShell(current.name);
+  }
+});
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if (showRoleMenu) { showRoleMenu = false; if (current) updateShell(current.name); return; }
+  if (showNewModal) { showNewModal = false; render(false); return; }
+  if (showStaffModal) { showStaffModal = false; render(false); return; }
+  if (activePick) { activePick = null; render(false); }
+});
 window.addEventListener('resize', () => { if (current) updateShell(current.name); });
 function setRole(role) {
   if (!ROLES[role]) return;
@@ -1436,6 +1452,9 @@ document.getElementById('roleSw')?.addEventListener('click', e => {
 /* ---------- Роутер ---------- */
 function route() {
   const [name, a, b] = (location.hash.slice(1) || ROLES[activeRole].home).split('/');
+  if ((name === 'boss' || name === 'buy' || name === 'team') && activeRole !== 'boss') activeRole = 'boss';
+  else if (name === 'crm' && activeRole !== 'boss' && activeRole !== 'manager') activeRole = 'manager';
+  else if ((name === 'installs' || name === 'install') && activeRole !== 'installer') activeRole = 'installer';
   const map = { today: vToday, crm: vCrm, team: vTeam, visit: vVisit, rooms: vRooms, room: vRoom, photos: vPhotos, estimate: vEstimate, sheet: vSheet, result: vResult, price: vPrice, boss: vBoss, buy: vBuy, installs: vInstalls, install: vInstall };
   const view = map[name] || vToday;
   return { name, a, b, html: () => view(a, b) };
@@ -1444,39 +1463,56 @@ let current;
 function render(animate = true) {
   current = route();
   $view.innerHTML = current.html();
+  document.body.style.overflow = (showNewModal || showStaffModal) ? 'hidden' : '';
   if (animate) { $view.classList.remove('view-enter'); void $view.offsetWidth; $view.classList.add('view-enter'); }
   const navKey = current.name === 'boss' ? 'boss' : current.name === 'buy' ? 'buy' : current.name === 'crm' ? 'crm' : current.name === 'team' ? 'team' : current.name === 'price' ? 'price' : (current.name === 'installs' || current.name === 'install') ? 'installs' : 'today';
   updateShell(navKey);
   if (current.name === 'result') initSign();
   if (current.name === 'room') bindSketch();
   const sf = document.getElementById('newStaffForm');
-  if (sf) sf.onsubmit = e => {
-    e.preventDefault();
-    const fd = new FormData(sf);
-    const nu = { id: uid(), name: String(fd.get('name') || '').trim(), phone: String(fd.get('phone') || '').trim(), role: fd.get('role') || 'measurer', active: true, device: 'приглашение отправлено' };
-    S.staff = S.staff || [];
-    S.staff.unshift(nu);
-    if (nu.role === 'measurer' && !MEASURERS.includes(nu.name)) MEASURERS.push(nu.name);
-    showStaffModal = false; save(); render(false);
-    toast(`Доступ создан для ${nu.name} · ссылка скопирована`);
-  };
-  const f = document.getElementById('newVisitForm');
-  if (f) f.onsubmit = e => {
-    e.preventDefault();
-    const fd = new FormData(f);
-    const nv = {
-      id: uid(), time: fd.get('time') || '18:30', measurer: fd.get('measurer') || 'Айдар Г.',
-      addr: String(fd.get('addr') || '').trim(), flat: String(fd.get('flat') || '').trim(),
-      district: 'Казань', client: String(fd.get('client') || '').trim(),
-      phone: String(fd.get('phone') || '').trim(), source: fd.get('source') || 'Звонок',
-      note: String(fd.get('note') || '').trim() || 'Новый замер',
-      status: 'planned', checkin: null, checkout: null, outcome: null, reason: null,
-      prepay: 0, tier: 'opt', discount: 0, installed: false,
-      techTags: [], lampModel: 'none', extras: [], rooms: [],
+  if (sf) {
+    if (window.matchMedia('(pointer:fine)').matches) setTimeout(() => sf.querySelector('input')?.focus(), 20);
+    sf.onsubmit = e => {
+      e.preventDefault();
+      const fd = new FormData(sf);
+      const name = String(fd.get('name') || '').trim();
+      const phone = String(fd.get('phone') || '').trim();
+      if (!name) { toast('Укажите имя и фамилию'); sf.querySelector('[name="name"]')?.focus(); return; }
+      if (!isValidPhone(phone)) { toast('Введите корректный телефон (10+ цифр)'); sf.querySelector('[name="phone"]')?.focus(); return; }
+      const nu = { id: uid(), name, phone, role: fd.get('role') || 'measurer', active: true, device: 'приглашение отправлено' };
+      S.staff = S.staff || [];
+      S.staff.unshift(nu);
+      if (nu.role === 'measurer' && !MEASURERS.includes(nu.name)) MEASURERS.push(nu.name);
+      showStaffModal = false; save(); render(false);
+      toast(`Доступ создан для ${nu.name} · ссылка скопирована`);
     };
-    S.visits.unshift(nv); showNewModal = false; save();
-    toast('Замер создан'); location.hash = '#visit/' + nv.id;
-  };
+  }
+  const f = document.getElementById('newVisitForm');
+  if (f) {
+    if (window.matchMedia('(pointer:fine)').matches) setTimeout(() => f.querySelector('input')?.focus(), 20);
+    f.onsubmit = e => {
+      e.preventDefault();
+      const fd = new FormData(f);
+      const addr = String(fd.get('addr') || '').trim();
+      const client = String(fd.get('client') || '').trim();
+      const phone = String(fd.get('phone') || '').trim();
+      if (!addr) { toast('Укажите адрес объекта'); f.querySelector('[name="addr"]')?.focus(); return; }
+      if (!client) { toast('Укажите имя клиента'); f.querySelector('[name="client"]')?.focus(); return; }
+      if (!isValidPhone(phone)) { toast('Введите корректный телефон (10+ цифр)'); f.querySelector('[name="phone"]')?.focus(); return; }
+      const nv = {
+        id: uid(), time: fd.get('time') || '18:30', measurer: fd.get('measurer') || 'Айдар Г.',
+        addr, flat: String(fd.get('flat') || '').trim(),
+        district: 'Казань', client,
+        phone, source: fd.get('source') || 'Звонок',
+        note: String(fd.get('note') || '').trim() || 'Новый замер',
+        status: 'planned', checkin: null, checkout: null, outcome: null, reason: null,
+        prepay: 0, tier: 'opt', discount: 0, installed: false,
+        techTags: [], lampModel: 'none', extras: [], rooms: [],
+      };
+      S.visits.unshift(nv); showNewModal = false; save();
+      toast('Замер создан'); location.hash = '#visit/' + nv.id;
+    };
+  }
 }
 window.addEventListener('hashchange', () => { render(); window.scrollTo({ top: 0 }); });
 
@@ -1492,7 +1528,7 @@ $view.addEventListener('click', e => {
     case 'rtab': roomTab = el.dataset.k; render(false); window.scrollTo({ top: 0 }); return;
     case 'crmtab': crmTab = el.dataset.k; render(false); return;
     case 'crmwin': v.outcome = 'contract'; v.status = 'done'; buySelected = null; toast('Заявка дожата в договор! Попала в Закуп и Монтаж'); break;
-    case 'crmlose': v.outcome = 'refused'; v.reason = v.reason || 'Передумал'; toast('Переведено в отказ'); break;
+    case 'crmlose': if (!confirm(`Перевести заявку (${v.addr}) в отказ?`)) return; v.outcome = 'refused'; v.reason = v.reason || 'Передумал'; toast('Переведено в отказ'); break;
     case 'buytoggle': {
       getBuyVisits();
       const id = el.dataset.id;
@@ -1519,7 +1555,10 @@ $view.addEventListener('click', e => {
     case 'closestaff': showStaffModal = false; render(false); return;
     case 'togglestaff': {
       const u = (S.staff || []).find(x => x.id === el.dataset.uid);
-      if (u) { u.active = !u.active; save(); render(false); toast(u.active ? `Доступ возвращён: ${u.name}` : `Доступ заблокирован: ${u.name} (сессия сброшена)`); }
+      if (u) {
+        if (u.active && !confirm(`Заблокировать доступ для ${u.name}? Активная сессия будет сброшена.`)) return;
+        u.active = !u.active; save(); render(false); toast(u.active ? `Доступ возвращён: ${u.name}` : `Доступ заблокирован: ${u.name} (сессия сброшена)`);
+      }
       return;
     }
     case 'invite': {
@@ -1694,7 +1733,7 @@ $view.addEventListener('click', e => {
       break;
     }
     case 'llclear': r.lightLines = []; r.linePresetName = ''; lineStart = null; linePresetIdx = -1; break;
-    case 'togglepar': r.linkParallel = r.linkParallel === false; if (r.linkParallel) { r.dims.c2 = r.dims.a; r.dims.d2 = r.dims.b; } break;
+    case 'togglepar': r.linkParallel = r.linkParallel === false; if (r.linkParallel) { r.dims.c2 = r.dims.a; r.dims.d2 = r.dims.b; } suppressQFocus = true; break;
     case 'qclose': activePick = null; break;
     case 'qnext': {
       const inp = document.getElementById('qInp');
@@ -1723,16 +1762,19 @@ $view.addEventListener('click', e => {
     case 'tier': v.tier = el.dataset.k; break;
     case 'disc': v.discount = +el.dataset.k; break;
     case 'addextra': {
-      const title = (document.getElementById('exTitle').value || '').trim();
-      const price = parseInt((document.getElementById('exPrice').value || '').replace(/\D/g, '')) || 0;
-      if (!title || !price) { toast('Укажите название и сумму'); return; }
+      const tEl = document.getElementById('exTitle'), pEl = document.getElementById('exPrice');
+      const title = (tEl?.value || '').trim();
+      const price = parseInt((pEl?.value || '').replace(/\D/g, '')) || 0;
+      if (!title) { toast('Укажите название доп. работы'); tEl?.focus(); return; }
+      if (!price) { toast('Укажите сумму в рублях'); pEl?.focus(); return; }
       v.extras = v.extras || []; v.extras.push({ id: uid(), title, price });
+      toast('Доп. работа добавлена');
       break;
     }
     case 'delextra': v.extras = (v.extras || []).filter(x => x.id !== el.dataset.eid); break;
     case 'outcome': v.outcome = el.dataset.k; if (v.outcome !== 'refused') v.reason = null; break;
     case 'reason': v.reason = el.dataset.k; break;
-    case 'clearsign': initSign(); return;
+    case 'clearsign': if (v) { v.signature = null; save(); } initSign(); toast('Подпись очищена'); return;
     case 'print': window.print(); return;
     case 'share': {
       const summary = `Замерный лист «Всем потолок»\n${v.addr}, ${v.flat}\nКлиент: ${v.client}\nКомнаты: ${v.rooms.map(x => `${x.name} (${m(roomCalc(x).area*100, 1)} м²)`).join(', ')}\nИтого: ${rub(visitTotal(v))}`;
@@ -1753,7 +1795,7 @@ $view.addEventListener('click', e => {
 $view.addEventListener('change', e => {
   const r = curRoom(), t = e.target;
   if (t.dataset.assign) { const vv = V(t.dataset.assign); if (vv) { vv.measurer = t.value; save(); toast('Назначен: ' + t.value); } return; }
-  if (t.dataset.mgrnote) { const vv = V(t.dataset.mgrnote); if (vv) { vv.mgrNote = t.value; save(); } return; }
+  if (t.dataset.mgrnote) { const vv = V(t.dataset.mgrnote); if (vv) { vv.mgrNote = t.value; save(); toast('Заметка сохранена'); } return; }
   if (t.dataset.buychk != null) { if (t.checked) boughtSet.add(t.dataset.buychk); else boughtSet.delete(t.dataset.buychk); render(false); return; }
   if (t.dataset.dim && r) { const val = Math.max(10, Math.min(3000, parseInt(t.value.replace(/\D/g, '')) || 0)); r.dims[t.dataset.dim] = val; if (r.shape === 'l') { r.dims.c = Math.min(r.dims.c, r.dims.a - 10); r.dims.d = Math.min(r.dims.d, r.dims.b - 10); } r.lights = r.lights.filter(l => inside(l, poly(r))); syncCornices(r); save(); render(false); }
   if (t.dataset.diag && r) { r.diags = r.diags || {}; r.diags[t.dataset.diag] = Math.max(10, parseInt(t.value.replace(/\D/g, '')) || 0); save(); render(false); }
@@ -1773,18 +1815,42 @@ $view.addEventListener('change', e => {
   }
   if (t.dataset.visitSel) { V(current.a)[t.dataset.visitSel] = t.value; save(); render(false); }
   if (t.hasAttribute('data-prepay')) { V(current.a).prepay = parseInt(t.value.replace(/\D/g, '')) || 0; save(); }
+  if (t.hasAttribute('data-callback')) {
+    const vv = V(current.a);
+    if (vv) {
+      vv.callbackDate = t.value;
+      vv.callbackAt = t.value ? new Date(t.value + 'T12:00:00').toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' }) : '';
+      save(); render(false); toast(vv.callbackAt ? 'Перезвон назначен на ' + vv.callbackAt : 'Дата перезвона очищена');
+    }
+  }
+});
+let noteTimer;
+$view.addEventListener('input', e => {
+  const t = e.target;
+  if (t.dataset.mgrnote) {
+    const vv = V(t.dataset.mgrnote);
+    if (vv) { vv.mgrNote = t.value; clearTimeout(noteTimer); noteTimer = setTimeout(save, 400); }
+  }
+});
+$view.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && (e.target.id === 'exTitle' || e.target.id === 'exPrice')) {
+    e.preventDefault();
+    $view.querySelector('[data-act="addextra"]')?.click();
+  }
 });
 
 /* ---------- Чертёж: тапы и перетаскивание углов ---------- */
+let suppressQFocus = false;
 function bindSketch() {
   const inp = document.getElementById('qInp');
   if (inp) {
-    setTimeout(() => { inp.focus(); inp.select(); }, 20);
+    if (!suppressQFocus) setTimeout(() => { inp.focus(); inp.select(); }, 20);
+    suppressQFocus = false;
     inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); const btn = $view.querySelector('[data-act="qnext"]'); if (btn) btn.click(); } });
   }
   const wInp = document.getElementById('wLen');
   if (wInp) {
-    setTimeout(() => wInp.focus(), 20);
+    if (window.matchMedia('(pointer:fine)').matches) setTimeout(() => wInp.focus(), 20);
     wInp.addEventListener('keydown', e => {
       if (e.key === 'Enter') { e.preventDefault(); const btn = $view.querySelector('[data-act="wadd"]'); if (btn) btn.click(); }
       const dMap = { ArrowRight: 'R', ArrowLeft: 'L', ArrowDown: 'D', ArrowUp: 'U' };
@@ -1954,15 +2020,26 @@ function bindSketch() {
 /* ---------- Подпись ---------- */
 function initSign() {
   const c = document.getElementById('sign'); if (!c) return;
+  const v = V(current.a);
   const dpr = window.devicePixelRatio || 1, rect = c.getBoundingClientRect();
   c.width = rect.width * dpr; c.height = rect.height * dpr;
   const ctx = c.getContext('2d'); ctx.scale(dpr, dpr); ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#062619';
-  let draw = false;
+  const hint = c.parentElement.querySelector('span');
+  if (v && v.signature) {
+    const img = new Image();
+    img.onload = () => { ctx.drawImage(img, 0, 0, rect.width, rect.height); if (hint) hint.style.opacity = 0; };
+    img.src = v.signature;
+  } else if (hint) {
+    hint.style.opacity = 1;
+  }
+  let draw = false, dirty = false;
   const pos = e => { const b = c.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
-  c.onpointerdown = e => { draw = true; c.setPointerCapture(e.pointerId); const [x, y] = pos(e); ctx.beginPath(); ctx.moveTo(x, y); c.parentElement.querySelector('span').style.opacity = 0; };
+  c.onpointerdown = e => { draw = true; dirty = true; c.setPointerCapture(e.pointerId); const [x, y] = pos(e); ctx.beginPath(); ctx.moveTo(x, y); if (hint) hint.style.opacity = 0; };
   c.onpointermove = e => { if (!draw) return; const [x, y] = pos(e); ctx.lineTo(x, y); ctx.stroke(); };
-  c.onpointerup = c.onpointercancel = () => { draw = false; };
-  c.parentElement.querySelector('span').style.opacity = 1;
+  c.onpointerup = c.onpointercancel = () => {
+    if (draw && dirty && v) { v.signature = c.toDataURL('image/png'); save(); }
+    draw = false;
+  };
 }
 
 /* ---------- Таймер на объекте ---------- */

@@ -335,7 +335,7 @@ h1, h2, h3, h4, .eyebrow {
 .hero--banner {
   background: 
     linear-gradient(90deg, rgba(6, 38, 25, 0.94) 0%, rgba(6, 38, 25, 0.88) 45%, rgba(6, 38, 25, 0.65) 75%, rgba(6, 38, 25, 0.45) 100%),
-    url('/assets/img/hero-kazan-luxury.jpg') no-repeat center right / cover !important;
+    url('/assets/img/hero-kazan-luxury.webp') no-repeat center right / cover !important;
   position: relative;
   overflow: hidden;
   min-height: auto !important;
@@ -697,7 +697,7 @@ html {
   left: 0 !important;
   right: 0 !important;
   width: 100% !important;
-  z-index: 9999 !important;
+  z-index: 1100 !important;
   background: rgba(6, 38, 25, 0.95) !important;
   backdrop-filter: blur(16px) !important;
   -webkit-backdrop-filter: blur(16px) !important;
@@ -3882,7 +3882,7 @@ html body .logo__brand-top, html body .logo__brand-bottom {
   }
 }
 
-/* Full-width edge-to-edge mobile CTA bar in logo red */
+/* Full-width edge-to-edge mobile CTA bar in brand yellow */
 .mobile-bar {
   background: transparent !important;
   backdrop-filter: none !important;
@@ -3894,7 +3894,44 @@ html body .logo__brand-top, html body .logo__brand-bottom {
   right: 0 !important;
   bottom: 0 !important;
   width: 100% !important;
+  z-index: 900 !important;
   pointer-events: none !important;
+}
+.mobile-menu {
+  z-index: 1050 !important;
+}
+.modal {
+  z-index: 10050 !important;
+}
+.modal__win {
+  overscroll-behavior: contain !important;
+}
+.modal__win h2,
+.modal__win h3 {
+  padding-right: 44px !important;
+}
+.modal input,
+.form-row input,
+.cta-final input,
+input:not([type="checkbox"]):not([type="radio"]) {
+  font-size: 16px !important;
+}
+body.modal-open .mobile-bar,
+body.menu-open .mobile-bar {
+  display: none !important;
+}
+.hero-banner__facts {
+  position: relative !important;
+  z-index: 6 !important;
+  opacity: 1 !important;
+}
+.hero-banner__facts b {
+  color: #FFD600 !important;
+  opacity: 1 !important;
+}
+.hero-banner__facts span {
+  color: rgba(255, 255, 255, 0.92) !important;
+  opacity: 1 !important;
 }
 .mobile-bar .mb-fab,
 .mobile-bar .mb-msg-group {
@@ -3910,16 +3947,16 @@ html body .logo__brand-top, html body .logo__brand-bottom {
   min-height: calc(56px + env(safe-area-inset-bottom)) !important;
   padding: 0 20px env(safe-area-inset-bottom) !important;
   border-radius: 0 !important;
-  background: rgba(217, 38, 38, 0.88) !important;
-  backdrop-filter: blur(18px) saturate(150%) !important;
-  -webkit-backdrop-filter: blur(18px) saturate(150%) !important;
-  color: #FFFFFF !important;
+  background: rgba(255, 214, 0, 0.96) !important;
+  backdrop-filter: blur(18px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(140%) !important;
+  color: #062619 !important;
   font-size: 15.5px !important;
   font-weight: 800 !important;
   letter-spacing: -0.01em !important;
   border: 0 !important;
-  border-top: 1px solid rgba(255, 255, 255, 0.28) !important;
-  box-shadow: 0 -8px 26px rgba(120, 14, 14, 0.28) !important;
+  border-top: 1px solid rgba(6, 38, 25, 0.16) !important;
+  box-shadow: 0 -8px 24px rgba(6, 38, 25, 0.22) !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -3928,11 +3965,11 @@ html body .logo__brand-top, html body .logo__brand-bottom {
               min-height 0.32s cubic-bezier(0.22, 1, 0.36, 1),
               opacity 0.32s ease !important;
 }
-/* 4. Scroll reaction: airy frosted red glass while scrolling */
+/* 4. Scroll reaction: airy frosted brand yellow while scrolling */
 .mobile-bar .mb-calc.is-scrolling {
-  background: rgba(217, 38, 38, 0.44) !important;
+  background: rgba(255, 214, 0, 0.82) !important;
   min-height: calc(46px + env(safe-area-inset-bottom)) !important;
-  opacity: 0.78 !important;
+  opacity: 0.92 !important;
 }
 .mb-calc__left {
   display: inline-flex !important;
@@ -3946,18 +3983,18 @@ html body .logo__brand-top, html body .logo__brand-bottom {
   justify-content: center !important;
   flex-shrink: 0 !important;
   background: transparent !important;
-  color: #FFFFFF !important;
+  color: #062619 !important;
 }
 .mobile-bar .mb-calc svg {
   display: block !important;
-  color: #FFFFFF !important;
-  stroke: #FFFFFF !important;
+  color: #062619 !important;
+  stroke: #062619 !important;
   flex-shrink: 0 !important;
   will-change: transform !important;
   transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
 .mobile-bar .mb-calc svg path {
-  stroke: #FFFFFF !important;
+  stroke: #062619 !important;
 }
 .mobile-bar .mb-calc.is-settled svg {
   animation: mbArrowNudge 0.65s cubic-bezier(0.22, 1, 0.36, 1) 1 !important;
@@ -3969,7 +4006,7 @@ html body .logo__brand-top, html body .logo__brand-bottom {
   width: 7px !important;
   height: 7px !important;
   border-radius: 50% !important;
-  background: #FFFFFF !important;
+  background: #062619 !important;
   flex-shrink: 0 !important;
 }
 .mb-calc__dot::after {
@@ -3977,7 +4014,7 @@ html body .logo__brand-top, html body .logo__brand-bottom {
   position: absolute !important;
   inset: -4px !important;
   border-radius: 50% !important;
-  border: 1.5px solid rgba(255, 255, 255, 0.65) !important;
+  border: 1.5px solid rgba(6, 38, 25, 0.5) !important;
   animation: mbDotPulse 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite !important;
 }
 /* 3. Smooth crossfading micro-copy (pixel-centered on one optical line) */
@@ -4034,7 +4071,7 @@ html body .logo__brand-top, html body .logo__brand-bottom {
   }
 }
 .mobile-bar .mb-calc:active {
-  background: rgba(186, 26, 26, 0.96) !important;
+  background: #E8C000 !important;
 }
 
 /* === Fix Calculator Extra Pills Overflow (Светильники / Ниша / Свет. линия / Обход труб) === */
@@ -4064,5 +4101,499 @@ html body .logo__brand-top, html body .logo__brand-bottom {
 @media (max-width: 720px) {
   .apple-calc__extras-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+/* === Audit UX/UI Polish: Touch targets >=44px, 16px inputs (no iOS zoom), Dark-bg contrast === */
+button, a, input, select, textarea {
+  touch-action: manipulation;
+}
+.apple-stepper {
+  gap: 6px !important;
+  padding: 3px !important;
+}
+.apple-stepper__btn,
+.apple-stepper--mini .apple-stepper__btn {
+  width: 38px !important;
+  height: 38px !important;
+  min-width: 38px !important;
+  min-height: 38px !important;
+  font-size: 18px !important;
+}
+.apple-stepper__val,
+.apple-stepper--mini .apple-stepper__val {
+  min-width: 24px !important;
+  font-variant-numeric: tabular-nums !important;
+}
+.apple-calc__sub,
+.apple-calc__label,
+.apple-room__area,
+.apple-calc__summary-label {
+  color: rgba(255, 255, 255, 0.84) !important;
+}
+.apple-input::placeholder,
+.modal input::placeholder {
+  color: rgba(255, 255, 255, 0.72) !important;
+}
+.modal input::placeholder {
+  color: #5C6B63 !important;
+}
+.apple-input {
+  min-height: 46px !important;
+  font-size: 16px !important;
+}
+.apple-calc__area-input {
+  min-height: 44px !important;
+  font-size: 20px !important;
+  font-variant-numeric: tabular-nums !important;
+}
+input[type="text"],
+input[type="tel"],
+input[type="search"],
+input[type="email"],
+input[type="number"],
+select,
+textarea {
+  font-size: 16px !important;
+}
+.footer__logo {
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 8px !important;
+}
+.footer__logo img {
+  height: 54px !important;
+  width: auto !important;
+}
+.gift-chip,
+.slot-chip {
+  min-height: 40px !important;
+}
+@media (max-width: 900px) {
+  .header .phone-pill,
+  .header .burger {
+    min-width: 44px !important;
+    min-height: 44px !important;
+    width: 44px !important;
+    height: 44px !important;
+  }
+  .apple-stepper__btn,
+  .apple-stepper--mini .apple-stepper__btn {
+    width: 40px !important;
+    height: 40px !important;
+    min-width: 40px !important;
+    min-height: 40px !important;
+  }
+}
+
+
+/* ============================================================
+   CRO & Architecture Upgrade (v27):
+   Hero Proof + Dual CTA + 375px fit, Trust Bar, Inline CTA,
+   4-Step Process, 4-Column Footer with NAP
+   ============================================================ */
+
+/* Tabular numerals for all prices and counters */
+.pkg-price,
+.pkg-installment,
+.work__price-val,
+.apple-calc__price,
+.apple-calc__installment,
+.price,
+.hero-fact-item b,
+.hero-banner__standard-price {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 1. Hero Proof Pill & Dual Actions */
+.hero-banner__proof {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  margin-bottom: 16px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 214, 0, 0.28);
+  color: #E7EFEA;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.3;
+  text-decoration: none;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+.hero-banner__proof:hover {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 214, 0, 0.55);
+  color: #FFFFFF;
+}
+.hero-banner__proof-stars {
+  color: #FFD600;
+  letter-spacing: 1px;
+  font-size: 12px;
+}
+.hero-banner__proof b {
+  color: #FFD600;
+  font-weight: 800;
+}
+
+.hero-banner__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px !important;
+}
+
+.btn--hero-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 12px 22px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(255, 255, 255, 0.32);
+  background: rgba(255, 255, 255, 0.07);
+  color: #FFFFFF !important;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+.btn--hero-ghost:hover {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: #FFD600;
+  color: #FFD600 !important;
+}
+
+/* Mobile 375px First-Screen Fit */
+@media (max-width: 768px) {
+  .hero--banner {
+    min-height: calc(100svh - 56px) !important;
+    padding-top: 22px !important;
+    padding-bottom: 76px !important;
+    justify-content: center !important;
+  }
+  .hero-banner__content {
+    justify-content: flex-start !important;
+    gap: 0 !important;
+  }
+  .hero-banner__proof {
+    font-size: 12px;
+    padding: 5px 12px;
+    margin-bottom: 12px;
+    align-self: flex-start;
+  }
+  .hero-banner__title {
+    font-size: clamp(24px, 6.8vw, 32px) !important;
+    line-height: 1.14 !important;
+    margin-top: 0 !important;
+    margin-bottom: 10px !important;
+  }
+  .hero-banner__subtitle {
+    font-size: 14px !important;
+    line-height: 1.42 !important;
+    margin-bottom: 12px !important;
+  }
+  .hero-banner__standard-price {
+    font-size: 12.5px !important;
+    padding: 6px 13px !important;
+    margin-bottom: 14px !important;
+    align-self: flex-start;
+  }
+  .hero-banner__actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    margin-bottom: 16px !important;
+  }
+  .hero-banner__actions .btn--primary,
+  .hero-banner__actions .btn--hero-ghost {
+    width: 100%;
+    min-height: 48px;
+    justify-content: center;
+    text-align: center;
+    box-sizing: border-box;
+  }
+  .hero-banner__facts {
+    margin-top: 4px !important;
+    padding-top: 12px !important;
+    gap: 6px !important;
+  }
+  .hero-fact-item b {
+    font-size: 15px !important;
+  }
+  .hero-fact-item span {
+    font-size: 11px !important;
+    line-height: 1.25 !important;
+  }
+}
+
+/* 2. Trust Bar */
+.trust-bar {
+  background: #041C12;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 18px 0;
+}
+.trust-bar__grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+.trust-bar__item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  text-decoration: none;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+a.trust-bar__item:hover {
+  border-color: rgba(255, 214, 0, 0.4);
+  background: rgba(255, 255, 255, 0.07);
+}
+.trust-bar__val {
+  color: #FFD600;
+  font-weight: 800;
+  font-size: 15px;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
+.trust-bar__desc {
+  color: #C5D3CB;
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+@media (max-width: 900px) {
+  .trust-bar__grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+}
+@media (max-width: 480px) {
+  .trust-bar {
+    padding: 14px 0;
+  }
+  .trust-bar__item {
+    padding: 10px 11px;
+  }
+  .trust-bar__val {
+    font-size: 13.5px;
+  }
+  .trust-bar__desc {
+    font-size: 11.5px;
+  }
+}
+
+/* 3. Inline Contextual CTA Bars */
+.inline-cta {
+  margin-top: 28px;
+  padding: 20px 24px;
+  border-radius: 16px;
+  background: #062619;
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  border: 1px solid rgba(255, 214, 0, 0.22);
+}
+.inline-cta__text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.inline-cta__text strong {
+  color: #FFFFFF;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.inline-cta__text span {
+  color: #C5D3CB;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.inline-cta .btn--primary {
+  flex-shrink: 0;
+  min-height: 48px;
+  white-space: nowrap;
+}
+@media (max-width: 768px) {
+  .inline-cta {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 18px;
+    gap: 14px;
+  }
+  .inline-cta .btn--primary {
+    width: 100%;
+    text-align: center;
+    justify-content: center;
+    white-space: normal;
+  }
+}
+
+/* 4. Package Popular Badge */
+.package-card--popular .package-card__tag:not(:empty) {
+  display: inline-block;
+  margin-bottom: 10px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #FFD600;
+  color: #062619;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* 5. How It Works — 4 Steps Grid */
+.process-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+}
+.process-step {
+  background: #FFFFFF;
+  border: 1px solid rgba(6, 38, 25, 0.1);
+  border-radius: 18px;
+  padding: 24px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: 0 8px 24px rgba(6, 38, 25, 0.05);
+}
+.process-step__num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: #062619;
+  color: #FFD600;
+  font-family: 'Unbounded', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.process-step h3 {
+  margin: 2px 0 0;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #062619;
+}
+.process-step p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #42554C;
+}
+@media (max-width: 1024px) {
+  .process-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 600px) {
+  .process-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .process-step {
+    padding: 18px 16px;
+  }
+}
+
+/* 6. Structured 4-Column Footer with NAP */
+.footer__top {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  gap: 40px;
+  padding-bottom: 32px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+.footer__brand-col {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.footer__nap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.footer__nap-line {
+  margin: 0;
+  font-size: 13.5px;
+  color: #B5C4BC;
+  line-height: 1.45;
+}
+.footer__cities {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  font-size: 13px;
+  color: #8DA397;
+}
+.footer__cities a {
+  color: #D2DCD6;
+  text-decoration: none;
+}
+.footer__cities a[aria-current="page"] {
+  color: #FFD600;
+  font-weight: 700;
+}
+.footer__columns {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+}
+.footer__col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.footer__col-title {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #FFD600 !important;
+}
+.footer__col a {
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: #C9D6CE;
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+.footer__col a:hover {
+  color: #FFD600;
+}
+@media (max-width: 1024px) {
+  .footer__top {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  .footer__columns {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px 16px;
+  }
+}
+@media (max-width: 480px) {
+  .footer__columns {
+    grid-template-columns: 1fr 1fr;
+    gap: 20px 14px;
+  }
+  .footer__col a {
+    font-size: 13px;
   }
 }

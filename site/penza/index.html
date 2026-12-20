@@ -46,8 +46,8 @@
   "sameAs": [
     "https://2gis.ru/kazan/firm/70000001093638665/tab/reviews"
   ],
-  "image": "https://xn----ctbjveepabgsr.xn--p1ai/assets/img/cat-matte-kazan.jpg",
-  "logo": "https://xn----ctbjveepabgsr.xn--p1ai/assets/img/logo.webp?v=2",
+  "image": "https://xn----ctbjveepabgsr.xn--p1ai/assets/img/cat-matte-kazan.webp",
+  "logo": "https://xn----ctbjveepabgsr.xn--p1ai/public/logo.png?v=2",
   "priceRange": "200 - 2500 RUB",
   "address": {
     "@type": "PostalAddress",
@@ -138,7 +138,7 @@
   </div>
   <script>
     (function(){
-      if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion:reduce)').matches){document.getElementById('vpLoader').remove();return;}
+      if(window.innerWidth<=900||(window.matchMedia&&window.matchMedia('(prefers-reduced-motion:reduce)').matches)){document.getElementById('vpLoader').remove();return;}
       document.documentElement.classList.add('vp-pre');
       var el=document.getElementById('vpLoader'),stage=document.getElementById('vpStage'),logo=document.getElementById('vpLogo'),t0=Date.now(),done=false;
       function run(){
@@ -185,11 +185,7 @@
 <header class="header">
   <div class="container header__in">
     <a class="logo" href="/" aria-label="Всем-Потолок — на главную">
-      <img class="logo__img" src="/assets/img/logo.webp?v=2" width="52" height="52" alt="Всем-Потолок — натяжные потолки" fetchpriority="high">
-      <div class="logo__text-wrap">
-        <span class="logo__brand-top">ВСЕМ</span>
-        <span class="logo__brand-bottom">ПОТОЛОК</span>
-      </div>
+      <img class="logo__img" src="/public/logo.png?v=2" width="160" height="78" alt="Всем-Потолок — натяжные потолки" fetchpriority="high">
     </a>
     <nav class="nav" aria-label="Основное меню"><a href="/catalog/">Каталог</a><a href="/works/">Наши работы</a><a href="/prices/">Цены</a><a href="/reviews/">Отзывы</a><a href="/contacts/">Контакты</a></nav>
     <div class="header__actions">
@@ -542,10 +538,10 @@
     </div>
     <div class="ba-slider">
       <div class="ba-slider__before">
-        <img src="/assets/img/ceiling-before.jpg?v=3" width="1600" height="900" alt="До монтажа: черновой бетонный потолок, трещины, швы плит и времянка">
+        <img src="/assets/img/ceiling-before.webp?v=3" width="1600" height="900" alt="До монтажа: черновой бетонный потолок, трещины, швы плит и времянка">
       </div>
       <div class="ba-slider__after">
-        <img src="/assets/img/ceiling-after.jpg?v=3" width="1600" height="900" alt="После монтажа: идеально ровный теневой потолок EuroKRAAB, трековый свет и скрытый карниз">
+        <img src="/assets/img/ceiling-after.webp?v=3" width="1600" height="900" alt="После монтажа: идеально ровный теневой потолок EuroKRAAB, трековый свет и скрытый карниз">
       </div>
       <span class="ba-slider__badge ba-slider__badge--before">До монтажа</span>
       <span class="ba-slider__badge ba-slider__badge--after">После монтажа</span>
@@ -577,7 +573,7 @@
       <!-- Card 1: EuroKRAAB Living -->
       <article class="work reveal">
         <div class="work__media">
-          <img src="/assets/img/work-eurokraab-living.jpg" width="1200" height="750" loading="lazy" alt="Гостиная с теневым потолком EuroKRAAB и магнитными треками">
+          <img src="/assets/img/work-eurokraab-living.webp" width="1200" height="750" loading="lazy" alt="Гостиная с теневым потолком EuroKRAAB и магнитными треками">
           <span class="work__badge">Теневой EuroKRAAB</span>
         </div>
         <div class="work__body">
@@ -601,7 +597,7 @@
       <!-- Card 2: Light Lines Kitchen -->
       <article class="work reveal">
         <div class="work__media">
-          <img src="/assets/img/work-light-lines-kitchen.jpg" width="1200" height="750" loading="lazy" alt="Кухня со световыми линиями 50 мм">
+          <img src="/assets/img/work-light-lines-kitchen.webp" width="1200" height="750" loading="lazy" alt="Кухня со световыми линиями 50 мм">
           <span class="work__badge">Световые линии</span>
         </div>
         <div class="work__body">
@@ -625,7 +621,7 @@
       <!-- Card 3: Floating Bedroom -->
       <article class="work reveal">
         <div class="work__media">
-          <img src="/assets/img/work-floating-bedroom.jpg" width="1200" height="750" loading="lazy" alt="Спальня с парящим потолком и скрытым карнизом">
+          <img src="/assets/img/work-floating-bedroom.webp" width="1200" height="750" loading="lazy" alt="Спальня с парящим потолком и скрытым карнизом">
           <span class="work__badge">Парящий с подсветкой</span>
         </div>
         <div class="work__body">
@@ -649,7 +645,7 @@
       <!-- Card 4: Track Studio -->
       <article class="work reveal">
         <div class="work__media">
-          <img src="/assets/img/work-track-studio.jpg" width="1200" height="750" loading="lazy" alt="Студия с дизайнерским освещением">
+          <img src="/assets/img/work-track-studio.webp" width="1200" height="750" loading="lazy" alt="Студия с дизайнерским освещением">
           <span class="work__badge">Квартира под ключ</span>
         </div>
         <div class="work__body">
@@ -681,7 +677,7 @@
     </div>
     <div class="cards"><article class="card reveal" data-card data-type="pvx" data-texture="matte" data-color="white,color" data-room="living,bedroom,kids,office" data-price="200" data-pop="95" data-search="Матовые натяжные потолки Ровная поверхность без бликов — универсальный выбор для любого интерьера. пвх матовый мат">
   <div class="card__img"><span class="card__tag">ПВХ</span>
-    <img src="/assets/img/cat-matte-kazan.jpg" width="560" height="350" alt="Матовые натяжные потолки в Пензе — ЖК «Весна»" loading="lazy">
+    <img src="/assets/img/cat-matte-kazan.webp" width="560" height="350" alt="Матовые натяжные потолки в Пензе — ЖК «Весна»" loading="lazy">
   </div>
   <div class="card__body">
     <h3 class="card__title"><a href="/catalog/matovye/">Матовые натяжные потолки</a></h3>
@@ -693,7 +689,7 @@
   </div>
 </article><article class="card reveal" data-card data-type="pvx" data-texture="gloss" data-color="white,color" data-room="living,kitchen,bath,office" data-price="200" data-pop="88" data-search="Глянцевые натяжные потолки Зеркальный блеск, который визуально поднимает потолок и добавляет света. пвх глянцевый глянец">
   <div class="card__img"><span class="card__tag">ПВХ</span>
-    <img src="/assets/img/cat-gloss-kazan.jpg" width="560" height="350" alt="Глянцевые натяжные потолки в Пензе — ЖК «Столичный»" loading="lazy">
+    <img src="/assets/img/cat-gloss-kazan.webp" width="560" height="350" alt="Глянцевые натяжные потолки в Пензе — ЖК «Столичный»" loading="lazy">
   </div>
   <div class="card__body">
     <h3 class="card__title"><a href="/catalog/glyantsevye/">Глянцевые натяжные потолки</a></h3>
@@ -705,7 +701,7 @@
   </div>
 </article><article class="card reveal" data-card data-type="tkan" data-texture="fabric" data-color="white" data-room="bedroom,living,office" data-price="800" data-pop="72" data-search="Тканевые натяжные потолки Бесшовное полотно с фактурой текстиля — дышащее и благородное. тканевый ткань тканевый ткань">
   <div class="card__img"><span class="card__tag">Ткань</span>
-    <img src="/assets/img/cat-fabric-kazan.jpg" width="560" height="350" alt="Тканевые натяжные потолки в Пензе — ЖК «Мой Ритм»" loading="lazy">
+    <img src="/assets/img/cat-fabric-kazan.webp" width="560" height="350" alt="Тканевые натяжные потолки в Пензе — ЖК «Мой Ритм»" loading="lazy">
   </div>
   <div class="card__body">
     <h3 class="card__title"><a href="/catalog/tkanevye/">Тканевые натяжные потолки</a></h3>
@@ -717,7 +713,7 @@
   </div>
 </article><article class="card reveal" data-card data-type="lvl2" data-texture="matte" data-color="white,color" data-room="living,office,kitchen" data-price="950" data-pop="65" data-search="Двухуровневые натяжные потолки Геометрия, зонирование и скрытая подсветка между уровнями. двухуровневый два уровня матовый мат глянцевый глянец">
   <div class="card__img"><span class="card__tag">Конструкция</span>
-    <img src="/assets/img/cat-levels-kazan.jpg" width="560" height="350" alt="Двухуровневые натяжные потолки в Пензе — ЖК «Салават Купере»" loading="lazy">
+    <img src="/assets/img/cat-levels-kazan.webp" width="560" height="350" alt="Двухуровневые натяжные потолки в Пензе — ЖК «Салават Купере»" loading="lazy">
   </div>
   <div class="card__body">
     <h3 class="card__title"><a href="/catalog/dvuhurovnevye/">Двухуровневые натяжные потолки</a></h3>
@@ -1045,9 +1041,8 @@
   <div class="container">
     <div class="footer__main">
       <a class="footer__logo" href="/" aria-label="Всем-Потолок — на главную">
-        <img src="/assets/img/logo.webp?v=2" width="46" height="46" alt="Всем-Потолок">
+        <img src="/public/logo.png?v=2" width="130" height="63" loading="lazy" decoding="async" alt="Всем-Потолок">
         <div class="footer__brand-text">
-          <span class="footer__brand-name">ВСЕМ ПОТОЛОК</span>
           <span class="footer__brand-tag">г. Пенза, ул. Свердлова, 2 к4 · 8 (937) 434-89-99</span>
         </div>
       </a>
