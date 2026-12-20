@@ -164,8 +164,10 @@ exports.handler = async function (event) {
     toastText = 'Возвращено в новые';
   }
 
-  // Strip previous manager line (👨‍💼 ...) if already updated once
-  const cleanedRest = restLines.filter((l) => !l.startsWith('👨‍💼 '));
+  // Strip previous manager line (👨‍💼 ...) and keep phone 1-tap copyable via <code>
+  const cleanedRest = restLines
+    .filter((l) => !l.startsWith('👨‍💼 '))
+    .map((l) => l.replace(/(\+7[\d\s()-]{10,18})/g, '<code>$1</code>'));
   const newText = statusHeader + '\n' + cleanedRest.join('\n');
   const messengerRow = extractMessengerRow(msg.reply_markup);
   const newMarkup = buildStatusKeyboard(action, tsMin, cityCode, attempt, messengerRow);

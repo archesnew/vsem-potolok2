@@ -253,7 +253,7 @@ async function handleLead(req, res) {
 
   const clientParts = [];
   if (name) clientParts.push(`<b>${esc(name)}</b>`);
-  if (phone) clientParts.push(esc(phone));
+  if (phone) clientParts.push(`<code>${esc(phone)}</code>`);
   if (clientParts.length) lines.push('👤 ' + clientParts.join(' — '));
 
   const details = [];
@@ -338,7 +338,10 @@ async function handleWebhook(req, res, urlObj) {
   const origLines = msg.text.split('\n');
   const idMatch = (origLines[0] || '').match(/#\d+/);
   const idTag = idMatch ? `  <code>${idMatch[0]}</code>` : '';
-  const cleanedRest = origLines.slice(1).map((l) => esc(l)).filter((l) => !l.startsWith('👨‍💼 '));
+  const cleanedRest = origLines.slice(1)
+    .map((l) => esc(l))
+    .filter((l) => !l.startsWith('👨‍💼 '))
+    .map((l) => l.replace(/(\+7[\d\s()-]{10,18})/g, '<code>$1</code>'));
 
   let statusHeader = '';
   let toastText = '';

@@ -149,10 +149,10 @@ exports.handler = async function (event) {
     ''
   ];
 
-  // Client contact block (scannable & 1-tap dialable)
+  // Client contact block (1-tap copyable phone via <code>)
   const clientParts = [];
   if (name) clientParts.push(`<b>${esc(name)}</b>`);
-  if (phone) clientParts.push(esc(phone));
+  if (phone) clientParts.push(`<code>${esc(phone)}</code>`);
   if (clientParts.length) {
     lines.push('👤 ' + clientParts.join(' — '));
   }
