@@ -52,10 +52,7 @@ function buildInitialKeyboard(phoneDigits, tsMin, cityCode, callBaseUrl) {
     ]);
   }
   rows.push([
-    { text: '✅ Позвонил', callback_data: `st:called:${tsMin}:${cityCode}` },
-    { text: '📏 Замер', callback_data: `st:measured:${tsMin}:${cityCode}` }
-  ]);
-  rows.push([
+    { text: '📏 Замер', callback_data: `st:measured:${tsMin}:${cityCode}` },
     { text: '🗑 Отказ', callback_data: `st:rejected:${tsMin}:${cityCode}` }
   ]);
   return { inline_keyboard: rows };

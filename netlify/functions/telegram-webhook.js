@@ -31,24 +31,13 @@ function extractUrlRows(replyMarkup) {
 function buildStatusKeyboard(status, tsMin, cityCode, urlRows) {
   const rows = [...(urlRows || [])];
 
-  if (status === 'called') {
-    rows.push([
-      { text: '📏 Назначил замер', callback_data: `st:measured:${tsMin}:${cityCode}` },
-      { text: '🗑 Отказ', callback_data: `st:rejected:${tsMin}:${cityCode}` }
-    ]);
-    rows.push([
-      { text: '↩️ Вернуть в новые', callback_data: `st:reset:${tsMin}:${cityCode}` }
-    ]);
-  } else if (status === 'measured' || status === 'rejected') {
+  if (status === 'measured' || status === 'rejected') {
     rows.push([
       { text: '↩️ Вернуть в новые', callback_data: `st:reset:${tsMin}:${cityCode}` }
     ]);
   } else {
     rows.push([
-      { text: '✅ Позвонил', callback_data: `st:called:${tsMin}:${cityCode}` },
-      { text: '📏 Замер', callback_data: `st:measured:${tsMin}:${cityCode}` }
-    ]);
-    rows.push([
+      { text: '📏 Замер', callback_data: `st:measured:${tsMin}:${cityCode}` },
       { text: '🗑 Отказ', callback_data: `st:rejected:${tsMin}:${cityCode}` }
     ]);
   }
