@@ -3892,7 +3892,7 @@ html body .logo__brand-top, html body .logo__brand-bottom {
   }
 }
 
-/* Floating minimalist mobile CTA bar (frosted glass + breathing arrow + soft glass sheen) */
+/* Floating minimalist mobile CTA bar (translucent yellow + live dot + rotating micro-copy + scroll depth) */
 .mobile-bar {
   background: transparent !important;
   backdrop-filter: none !important;
@@ -3920,72 +3920,105 @@ html body .logo__brand-top, html body .logo__brand-bottom {
   min-height: calc(56px + env(safe-area-inset-bottom)) !important;
   padding: 0 20px env(safe-area-inset-bottom) !important;
   border-radius: 0 !important;
-  background: rgba(255, 214, 0, 0.78) !important;
+  background: rgba(255, 214, 0, 0.84) !important;
   backdrop-filter: blur(18px) saturate(145%) !important;
   -webkit-backdrop-filter: blur(18px) saturate(145%) !important;
   color: #062619 !important;
-  font-size: 16px !important;
+  font-size: 15.5px !important;
   font-weight: 800 !important;
   letter-spacing: -0.01em !important;
   border: 0 !important;
-  border-top: 1px solid rgba(255, 255, 255, 0.4) !important;
-  box-shadow: 0 -8px 28px rgba(4, 20, 13, 0.18) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.42) !important;
+  box-shadow: 0 -8px 28px rgba(4, 20, 13, 0.16) !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
   gap: 10px !important;
-  transition: background-color 0.2s ease !important;
+  transition: background-color 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+              min-height 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 0.32s ease !important;
+}
+/* 4. Scroll reaction: slightly sleeker & more transparent while scrolling */
+.mobile-bar .mb-calc.is-scrolling {
+  background: rgba(255, 214, 0, 0.56) !important;
+  min-height: calc(46px + env(safe-area-inset-bottom)) !important;
+  opacity: 0.88 !important;
 }
 .mobile-bar .mb-calc svg {
   color: #062619 !important;
   flex-shrink: 0 !important;
   will-change: transform !important;
-  animation: mbArrowBreathe 2.8s cubic-bezier(0.4, 0, 0.2, 1) infinite !important;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
-.mobile-bar .mb-calc::after {
+.mobile-bar .mb-calc.is-settled svg {
+  animation: mbArrowNudge 0.65s cubic-bezier(0.22, 1, 0.36, 1) 1 !important;
+}
+/* 3. Live pulsing indicator dot */
+.mb-calc__dot {
+  position: relative !important;
+  width: 7px !important;
+  height: 7px !important;
+  border-radius: 50% !important;
+  background: #0B3021 !important;
+  flex-shrink: 0 !important;
+}
+.mb-calc__dot::after {
   content: "" !important;
   position: absolute !important;
-  inset: 0 !important;
-  background: linear-gradient(
-    105deg,
-    transparent 32%,
-    rgba(255, 255, 255, 0.48) 50%,
-    transparent 68%
-  ) !important;
-  transform: translateX(-115%) !important;
-  pointer-events: none !important;
-  animation: mbGlassSheen 4.2s cubic-bezier(0.4, 0, 0.2, 1) infinite !important;
+  inset: -4px !important;
+  border-radius: 50% !important;
+  border: 1.5px solid rgba(6, 38, 25, 0.55) !important;
+  animation: mbDotPulse 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite !important;
 }
-@keyframes mbArrowBreathe {
+/* 3. Smooth crossfading micro-copy */
+.mb-calc__label {
+  position: relative !important;
+  display: inline-grid !important;
+  place-items: center !important;
+  height: 22px !important;
+  overflow: hidden !important;
+}
+.mb-calc__label > span {
+  grid-area: 1 / 1 !important;
+  white-space: nowrap !important;
+  opacity: 0 !important;
+  transform: translateY(8px) !important;
+  transition: opacity 0.38s ease, transform 0.38s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+.mb-calc__label > span.is-on {
+  opacity: 1 !important;
+  transform: translateY(0) !important;
+}
+@keyframes mbDotPulse {
+  0% {
+    transform: scale(0.7);
+    opacity: 0.75;
+  }
+  70% {
+    transform: scale(1.75);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.75);
+    opacity: 0;
+  }
+}
+@keyframes mbArrowNudge {
   0%, 100% {
     transform: translateX(0);
   }
   45% {
     transform: translateX(5px);
   }
-  65% {
-    transform: translateX(0);
-  }
-}
-@keyframes mbGlassSheen {
-  0%, 62% {
-    transform: translateX(-115%);
-  }
-  100% {
-    transform: translateX(115%);
-  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .mobile-bar .mb-calc svg,
-  .mobile-bar .mb-calc::after {
+  .mb-calc__dot::after,
+  .mobile-bar .mb-calc.is-settled svg {
     animation: none !important;
-  }
-  .mobile-bar .mb-calc::after {
-    display: none !important;
   }
 }
 .mobile-bar .mb-calc:active {
-  background: rgba(240, 200, 0, 0.92) !important;
+  background: rgba(240, 200, 0, 0.94) !important;
 }
 
 /* === Fix Calculator Extra Pills Overflow (Светильники / Ниша / Свет. линия / Обход труб) === */
