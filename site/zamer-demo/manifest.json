@@ -1,0 +1,11 @@
+{
+  "name": "Замер · Всем потолок",
+  "short_name": "Замер",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#062619",
+  "theme_color": "#062619",
+  "icons": [
+    { "src": "assets/logo.webp", "sizes": "512x512", "type": "image/webp" }
+  ]
+}

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#062619">
+<title>Замер · Всем потолок</title>
+<link rel="icon" href="assets/logo.webp">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="app" id="app">
+  <aside class="side">
+    <a class="brand" href="#today">
+      <span class="brand__top">ВСЕМ</span><span class="brand__bottom">ПОТОЛОК</span>
+      <span class="brand__tag">замер</span>
+    </a>
+    <nav class="nav" id="nav">
+      <a href="#today" data-nav="today"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Сегодня</span></a>
+      <a href="#price" data-nav="price"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Прайс</span></a>
+      <a href="#boss" data-nav="boss"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Контроль</span></a>
+    </nav>
+    <div class="role-sw" id="roleSw" role="group" aria-label="Роль">
+      <button data-role="measurer" aria-pressed="true">Замер</button>
+      <button data-role="manager" aria-pressed="false">Менеджер</button>
+      <button data-role="boss" aria-pressed="false">Директор</button>
+      <button data-role="installer" aria-pressed="false">Монтаж</button>
+    </div>
+    <div class="side__user" id="sideUser">
+      <span class="avatar">АГ</span>
+      <span><b>Айдар Г.</b><small>замерщик · Казань</small></span>
+    </div>
+  </aside>
+  <main class="main" id="view" tabindex="-1"></main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
+</html>

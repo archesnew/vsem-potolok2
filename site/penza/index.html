@@ -100,6 +100,40 @@
 <noscript><div><img src="https://mc.yandex.ru/watch/115012721" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
 <!-- /Yandex.Metrika counter -->
 </head><body id="top" data-city-page="penza">
+<div class="vp-loader" id="vpLoader" aria-hidden="true">
+  <style>
+    .vp-loader{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#041A11;overflow:hidden;will-change:transform;transition:transform .68s cubic-bezier(.76,0,.24,1)}
+    .vp-loader.is-done{transform:translateY(-102%);pointer-events:none}
+    .vp-loader__beam{position:absolute;top:0;left:50%;width:680px;height:420px;transform:translateX(-50%) scaleY(0);transform-origin:top;background:radial-gradient(ellipse at top,rgba(255,214,0,.22),rgba(255,190,115,.07) 42%,transparent 72%);animation:vpBeam .7s cubic-bezier(.16,1,.3,1) forwards}
+    .vp-loader__stage{position:relative;display:grid;place-items:center;padding:8px 16px;z-index:2;animation:vpLogoIn .65s cubic-bezier(.34,1.56,.64,1) both}
+    .vp-loader__ring{position:absolute;width:130px;height:130px;border-radius:50%;border:1.5px solid rgba(255,214,0,.45);transform:scale(.55);opacity:0;animation:vpRing 1.05s cubic-bezier(.16,1,.3,1) .12s forwards}
+    .vp-loader__logo{display:block;height:88px;width:auto;filter:drop-shadow(0 18px 36px rgba(0,0,0,.55)) drop-shadow(0 0 28px rgba(255,214,0,.22))}
+    .vp-loader__shine{position:absolute;inset:8px 16px;pointer-events:none;-webkit-mask-image:url('/public/logo.png?v=2');mask-image:url('/public/logo.png?v=2');-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;overflow:hidden}
+    .vp-loader__shine::after{content:"";position:absolute;inset:-20% -60%;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.9) 50%,rgba(255,214,0,.55) 56%,transparent 68%);transform:translateX(-120%);animation:vpShine .85s cubic-bezier(.4,0,.2,1) .22s forwards}
+    .vp-loader.is-done .vp-loader__stage{opacity:0;transform:translateY(-28px) scale(1.06);transition:opacity .32s ease,transform .45s cubic-bezier(.76,0,.24,1)}
+    @keyframes vpBeam{to{transform:translateX(-50%) scaleY(1)}}
+    @keyframes vpLogoIn{0%{opacity:0;transform:translateY(26px) scale(.74) rotate(-4deg)}100%{opacity:1;transform:translateY(0) scale(1) rotate(0deg)}}
+    @keyframes vpRing{0%{transform:scale(.55);opacity:.85}100%{transform:scale(2.2);opacity:0}}
+    @keyframes vpShine{from{transform:translateX(-120%)}to{transform:translateX(130%)}}
+    @media (max-width:600px){.vp-loader__logo{height:68px}}
+    @media (prefers-reduced-motion:reduce){.vp-loader,.vp-loader *{animation:none!important;transition:none!important}}
+  </style>
+  <div class="vp-loader__beam"></div>
+  <div class="vp-loader__stage">
+    <div class="vp-loader__ring"></div>
+    <img class="vp-loader__logo" src="/public/logo.png?v=2" alt="Всем-Потолок">
+    <div class="vp-loader__shine"></div>
+  </div>
+  <script>
+    (function(){
+      var el=document.getElementById('vpLoader'),t0=Date.now(),done=false;
+      function close(){if(done)return;done=true;var w=Math.max(0,820-(Date.now()-t0));setTimeout(function(){el.classList.add('is-done');setTimeout(function(){el.remove();},720);},w);}
+      window.addEventListener('load',close,{once:true});
+      setTimeout(close,1350);
+    })();
+  </script>
+</div>
+
 <a class="skip-link" href="#main">К содержимому</a>
 <header class="header">
   <div class="container header__in">
@@ -151,10 +185,10 @@
   <div class="container">
     <div class="hero-banner__content">
       <h1 class="hero-banner__title">
-        <span class="hero-banner__title-white">Натяжные потолки, которые меняют пространство</span>
+        <span class="hero-banner__title-white">Натяжные потолки</span>
         <span class="hero-banner__title-gold">в Пензе</span>
       </h1>
-      <p class="hero-banner__subtitle">Премиальные полотна, теневые профили и дизайнерский свет. Рассчитайте прозрачную смету онлайн за 1 минуту.</p>
+      <p class="hero-banner__subtitle">Поставим за 1 день без пыли и запаха — со светом и скрытым карнизом. Цена фиксируется в договоре и не растёт на монтаже.</p>
       <div class="hero-banner__standard-price">Спальня до 14 м² под ключ — от 6 900 ₽</div>
       
       <div class="hero-banner__actions">
@@ -350,15 +384,15 @@
 <section class="section section--ba" id="before-after">
   <div class="container">
     <div class="section-head reveal">
-      <div><span class="eyebrow">До и после монтажа</span><h2>Потолки, которые меняют комнату</h2><p>Фактуры, свет и детали — посмотрите, как это выглядит в готовом интерьере.</p></div>
+      <div><span class="eyebrow">До и после монтажа</span><h2>Результат за один день</h2><p>Фактуры, свет и детали — посмотрите, как это выглядит в готовом интерьере.</p></div>
       <a class="link-arrow" href="/works/">Смотреть все работы <svg width="15" height="10" viewBox="0 0 15 10" fill="none" aria-hidden="true"><path d="M1 5h12M9.5 1.5 13 5l-3.5 3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
     </div>
     <div class="ba-slider">
       <div class="ba-slider__before">
-        <img src="/assets/img/ceiling-before.jpg" width="1600" height="900" alt="До монтажа: черновой бетонный потолок, трещины, швы плит и времянка">
+        <img src="/assets/img/ceiling-before.jpg?v=3" width="1600" height="900" alt="До монтажа: черновой бетонный потолок, трещины, швы плит и времянка">
       </div>
       <div class="ba-slider__after">
-        <img src="/assets/img/ceiling-after.jpg" width="1600" height="900" alt="После монтажа: идеально ровный теневой потолок EuroKRAAB, трековый свет и скрытый карниз">
+        <img src="/assets/img/ceiling-after.jpg?v=3" width="1600" height="900" alt="После монтажа: идеально ровный теневой потолок EuroKRAAB, трековый свет и скрытый карниз">
       </div>
       <span class="ba-slider__badge ba-slider__badge--before">До монтажа</span>
       <span class="ba-slider__badge ba-slider__badge--after">После монтажа</span>
@@ -370,7 +404,7 @@
 
     <!-- Assurance proof points -->
     <div class="ba-benefits">
-      <span class="ba-benefit-chip"><b class="check-ico">✓</b> Идеально ровная плоскость без швов</span>
+      <span class="ba-benefit-chip"><b class="check-ico">✓</b> Ровная плоскость без швов</span>
       <span class="ba-benefit-chip"><b class="check-ico">✓</b> Скрытый карниз ПК-5 и трек 48V</span>
       <span class="ba-benefit-chip"><b class="check-ico">✓</b> Чистый монтаж за 1 день без пыли</span>
     </div>
@@ -383,12 +417,12 @@
   <div class="container">
     <div class="section-head reveal">
       <div><span class="eyebrow">Готовые решения</span><h2>Пакеты «под ключ» по комнатам</h2></div>
-      <p>Всё включено: замер, полотно, профиль, чистый монтаж и освещение. Фиксированная прозрачная смета при указанной площади.</p>
+      <p>Всё включено: замер, полотно, профиль, чистый монтаж и освещение. Цена фиксируется в договоре и не растёт на монтаже.</p>
     </div>
     <div class="packages-grid">
       <div class="package-card">
         <h3>Пакет «Стандарт»</h3>
-        <p class="pkg-desc">Идеально для спальни, детской или кухни до 14 м²</p>
+        <p class="pkg-desc">Для спальни, детской или кухни до 14 м²</p>
         <div class="pkg-price">от 6 900 ₽</div>
         <div class="pkg-installment">В рассрочку: от 1 150 ₽/мес</div>
         <ul>
@@ -417,14 +451,14 @@
       </div>
       <div class="package-card">
         <h3>Пакет «EuroKRAAB Теневой»</h3>
-        <p class="pkg-desc">Дизайнерский интерьер с теневым зазором 6 мм</p>
+        <p class="pkg-desc">Теневой зазор 6 мм по периметру без плинтусов</p>
         <div class="pkg-price">от 26 500 ₽</div>
         <div class="pkg-installment">В рассрочку: от 4 410 ₽/мес</div>
         <ul>
           <li><svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor"><path d="M16.7 5.3 7.8 14.2 3.3 9.7l1.4-1.4 3.1 3.1 7.5-7.5 1.4 1.4Z"/></svg> Оригинальный теневой профиль EuroKRAAB</li>
-          <li><svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor"><path d="M16.7 5.3 7.8 14.2 3.3 9.7l1.4-1.4 3.1 3.1 7.5-7.5 1.4 1.4Z"/></svg> Идеальный тёмный теневой зазор без плинтусов</li>
-          <li><svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor"><path d="M16.7 5.3 7.8 14.2 3.3 9.7l1.4-1.4 3.1 3.1 7.5-7.5 1.4 1.4Z"/></svg> Световая линия 2.5 метра с нейтральным светом</li>
-          <li><svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor"><path d="M16.7 5.3 7.8 14.2 3.3 9.7l1.4-1.4 3.1 3.1 7.5-7.5 1.4 1.4Z"/></svg> Премиум-полотно холодной натяжки Descor / Cerutti</li>
+          <li><svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor"><path d="M16.7 5.3 7.8 14.2 3.3 9.7l1.4-1.4 3.1 3.1 7.5-7.5 1.4 1.4Z"/></svg> Чёткий тёмный зазор 6 мм без маскировочной ленты</li>
+          <li><svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor"><path d="M16.7 5.3 7.8 14.2 3.3 9.7l1.4-1.4 3.1 3.1 7.5-7.5 1.4 1.4Z"/></svg> Световая линия 2,5 метра с нейтральным светом</li>
+          <li><svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor"><path d="M16.7 5.3 7.8 14.2 3.3 9.7l1.4-1.4 3.1 3.1 7.5-7.5 1.4 1.4Z"/></svg> Тканевое полотно холодной натяжки Descor / Cerutti</li>
           <li><svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor"><path d="M16.7 5.3 7.8 14.2 3.3 9.7l1.4-1.4 3.1 3.1 7.5-7.5 1.4 1.4Z"/></svg> Гарантия по договору</li>
         </ul>
         <a href="#calc" class="btn btn--primary btn--block" data-calc-set-product="Пакет «Стандарт» под ключ">Узнать цену</a>
@@ -874,8 +908,8 @@
   <div class="container">
     <div class="cta-final reveal">
       <div class="cta-final__info">
-        <span class="eyebrow eyebrow--gold">🔥 АКЦИЯ В КАЗАНИ · ДО КОНЦА НЕДЕЛИ</span>
-        <h2 class="cta-final__title">Зафиксируйте скидку до 20% и выберите подарок к монтажу</h2>
+        <span class="eyebrow eyebrow--gold">БЕСПЛАТНЫЙ ЗАМЕР В ПЕНЗЕ</span>
+        <h2 class="cta-final__title">Запишитесь на замер и выберите подарок к монтажу</h2>
         <p class="cta-final__subtitle">Инженер бесплатно приедет в любой район Пензы и Заречного с лазерным нивелиром и чемоданом из 120+ образцов полотен (Германия, Франция). Точная смета за 20 минут с фиксацией цены в договоре на 14 дней.</p>
         
         <div class="cta-final__benefits">
@@ -910,11 +944,11 @@
       </div>
 
       <div class="form-card cta-final__form-card">
-        <div class="gift-picker__title">🎁 Выберите ваш подарок к заказу:</div>
+        <div class="gift-picker__title">Выберите подарок к заказу:</div>
         <div class="gift-picker" data-gift-picker>
-          <button type="button" class="gift-chip active" data-gift="Скрытый карниз ПК-5">🎁 Скрытый карниз ПК-5</button>
-          <button type="button" class="gift-chip" data-gift="4 спота GX53 в подарок">💡 4 спота GX53</button>
-          <button type="button" class="gift-chip" data-gift="Скидка 10% на полотно">⚡ Скидка 10%</button>
+          <button type="button" class="gift-chip active" data-gift="Скрытый карниз ПК-5">Скрытый карниз ПК-5</button>
+          <button type="button" class="gift-chip" data-gift="4 спота GX53 в подарок">4 спота GX53</button>
+          <button type="button" class="gift-chip" data-gift="Скидка 10% на полотно">Скидка 10%</button>
         </div>
         <div class="gift-selected-note" data-gift-note>✓ Выбран подарок: <strong>Скрытый карниз ПК-5</strong></div>
 
