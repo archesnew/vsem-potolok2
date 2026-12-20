@@ -3938,11 +3938,11 @@ html body .logo__brand-top, html body .logo__brand-bottom {
               min-height 0.32s cubic-bezier(0.22, 1, 0.36, 1),
               opacity 0.32s ease !important;
 }
-/* 4. Scroll reaction: slightly sleeker & more transparent while scrolling */
+/* 4. Scroll reaction: airy frosted glass while scrolling */
 .mobile-bar .mb-calc.is-scrolling {
-  background: rgba(255, 214, 0, 0.56) !important;
+  background: rgba(255, 214, 0, 0.36) !important;
   min-height: calc(46px + env(safe-area-inset-bottom)) !important;
-  opacity: 0.88 !important;
+  opacity: 0.72 !important;
 }
 .mobile-bar .mb-calc svg {
   display: block !important;
