@@ -3945,6 +3945,7 @@ html body .logo__brand-top, html body .logo__brand-bottom {
   opacity: 0.88 !important;
 }
 .mobile-bar .mb-calc svg {
+  display: block !important;
   color: #062619 !important;
   flex-shrink: 0 !important;
   will-change: transform !important;
@@ -3955,6 +3956,7 @@ html body .logo__brand-top, html body .logo__brand-bottom {
 }
 /* 3. Live pulsing indicator dot */
 .mb-calc__dot {
+  display: block !important;
   position: relative !important;
   width: 7px !important;
   height: 7px !important;
@@ -3970,16 +3972,22 @@ html body .logo__brand-top, html body .logo__brand-bottom {
   border: 1.5px solid rgba(6, 38, 25, 0.55) !important;
   animation: mbDotPulse 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite !important;
 }
-/* 3. Smooth crossfading micro-copy */
+/* 3. Smooth crossfading micro-copy (pixel-centered on one optical line) */
 .mb-calc__label {
   position: relative !important;
   display: inline-grid !important;
-  place-items: center !important;
+  align-items: center !important;
+  justify-items: center !important;
   height: 22px !important;
+  line-height: 1 !important;
   overflow: hidden !important;
 }
 .mb-calc__label > span {
   grid-area: 1 / 1 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  height: 22px !important;
+  line-height: 1 !important;
   white-space: nowrap !important;
   opacity: 0 !important;
   transform: translateY(8px) !important;
