@@ -3807,13 +3807,26 @@ main .section:nth-of-type(even):not(.section--cta-final):not(.section--dark) {
   border-radius: 14px !important;
   transition: background-color 0.18s ease, transform 0.16s cubic-bezier(0.16, 1, 0.3, 1) !important;
 }
-.btn--primary:hover {
-  background: #FFE140 !important;
-  transform: translateY(-1px) !important;
+.btn--primary:hover,
+.work__cta-btn:hover,
+.package-card .btn--primary:hover,
+.cta-final .btn--primary:hover,
+.btn--cta-glow:hover,
+.magnetic-glow:hover {
+  background: #F5CE00 !important;
+  transform: none !important;
+  filter: none !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 6px 18px rgba(6, 38, 25, 0.18) !important;
 }
-.btn--primary:active {
-  background: #F0C800 !important;
-  transform: translateY(0) scale(0.985) !important;
+.btn--primary:active,
+.work__cta-btn:active,
+.package-card .btn--primary:active,
+.cta-final .btn--primary:active,
+.btn--cta-glow:active,
+.magnetic-glow:active {
+  background: #E8C000 !important;
+  transform: scale(0.985) !important;
+  box-shadow: inset 0 2px 4px rgba(6, 38, 25, 0.14) !important;
 }
 .gift-chip.active {
   background: #FFD600 !important;
