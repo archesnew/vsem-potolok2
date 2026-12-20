@@ -1,4 +1,65 @@
-exports.handler = async function(event, context) {
+const TOKEN = process.env.TELEGRAM_BOT_TOKEN || '9239538519:AAF6BkSselHXNd4LKe4DUm6E82ucg0Lamow';
+const CHAT_ID = process.env.TELEGRAM_CHAT_ID || '-5142591306';
+
+const esc = (s) => String(s || '')
+  .replace(/&/g, '&amp;')
+  .replace(/</g, '&lt;')
+  .replace(/>/g, '&gt;');
+
+function normalizePhoneDigits(phone) {
+  let d = String(phone || '').replace(/\D/g, '');
+  if (d.length === 10 && d.startsWith('9')) d = '7' + d;
+  if (d.length === 11 && d.startsWith('8')) d = '7' + d.slice(1);
+  return d;
+}
+
+function formatMskTime(date) {
+  return new Intl.DateTimeFormat('ru-RU', {
+    timeZone: 'Europe/Moscow',
+    hour: '2-digit',
+    minute: '2-digit'
+  }).format(date);
+}
+
+function humanizeCalc(raw) {
+  if (!raw) return '';
+  return raw
+    .replace(/\bpvx\b/gi, 'ПВХ')
+    .replace(/\btkan\b/gi, 'Ткань')
+    .replace(/\blvl2\b/gi, 'Двухуровневый')
+    .replace(/\brez\b/gi, 'Резной');
+}
+
+function humanizeForm(form, hasCalc) {
+  const f = String(form || '').toLowerCase();
+  if (hasCalc || f.includes('calc')) return 'Калькулятор';
+  if (f.includes('measure') || f.includes('замер')) return 'Запись на замер';
+  if (f.includes('call') || f.includes('звонок')) return 'Обратный звонок';
+  if (f.includes('gift') || f.includes('подарок') || f.includes('cta')) return 'Форма с подарком';
+  if (f.includes('order') || f.includes('каталог')) return 'Заявка из каталога';
+  return form || 'Заявка с сайта';
+}
+
+function buildInitialKeyboard(phoneDigits, tsMin, cityCode) {
+  const rows = [];
+  if (phoneDigits.length >= 11) {
+    rows.push([
+      { text: '💬 WhatsApp', url: 'https://wa.me/' + phoneDigits },
+      { text: '✈️ Telegram', url: 'https://t.me/+' + phoneDigits }
+    ]);
+  }
+  rows.push([
+    { text: '✅ Позвонил', callback_data: `st:called:${tsMin}:${cityCode}` },
+    { text: '📏 Замер', callback_data: `st:measured:${tsMin}:${cityCode}` }
+  ]);
+  rows.push([
+    { text: '📵 Недозвон', callback_data: `st:noanswer:${tsMin}:${cityCode}:1` },
+    { text: '🗑 Отказ', callback_data: `st:rejected:${tsMin}:${cityCode}` }
+  ]);
+  return { inline_keyboard: rows };
+}
+
+exports.handler = async function (event) {
   const headers = {
     'Access-Control-Allow-Origin': '*',
     'Access-Control-Allow-Headers': 'Content-Type, Accept',
@@ -10,7 +71,6 @@ exports.handler = async function(event, context) {
     return { statusCode: 204, headers, body: '' };
   }
 
-  // Only allow POST requests; ignore GET/HEAD crawlers & scanners without triggering Telegram
   if (event.httpMethod !== 'POST') {
     return {
       statusCode: 405,
@@ -19,67 +79,51 @@ exports.handler = async function(event, context) {
     };
   }
 
-  const TOKEN = '9239538519:AAF6BkSselHXNd4LKe4DUm6E82ucg0Lamow';
-  const CHAT_ID = '-5142591306';
-
   let rawBody = event.body || '';
   if (event.isBase64Encoded && rawBody) {
     rawBody = Buffer.from(rawBody, 'base64').toString('utf8');
   }
 
   let d = {};
-  const contentType = (event.headers && (event.headers['content-type'] || event.headers['Content-Type']) || '').toLowerCase();
+  const contentType = ((event.headers && (event.headers['content-type'] || event.headers['Content-Type'])) || '').toLowerCase();
 
   if (rawBody.trim()) {
     if (contentType.includes('application/x-www-form-urlencoded') && !rawBody.trim().startsWith('{')) {
-      const params = new URLSearchParams(rawBody);
-      for (const [k, v] of params.entries()) {
-        d[k] = v;
-      }
+      for (const [k, v] of new URLSearchParams(rawBody).entries()) d[k] = v;
     } else {
       try {
         d = JSON.parse(rawBody);
       } catch (e) {
-        // Fallback for URL-encoded native form submissions when Content-Type header is omitted/custom
-        const params = new URLSearchParams(rawBody);
-        for (const [k, v] of params.entries()) {
-          d[k] = v;
-        }
+        for (const [k, v] of new URLSearchParams(rawBody).entries()) d[k] = v;
       }
     }
   }
 
-  if (!d || typeof d !== 'object') {
-    d = {};
-  }
-
+  if (!d || typeof d !== 'object') d = {};
   const clean = (v) => (typeof v === 'string' ? v.trim() : (v != null ? String(v).trim() : ''));
 
   // Honeypot anti-spam check
   if (clean(d.company_url)) {
-    return {
-      statusCode: 200,
-      headers,
-      body: JSON.stringify({ status: 'ok' })
-    };
+    return { statusCode: 200, headers, body: JSON.stringify({ status: 'ok' }) };
   }
 
   const name = clean(d.name);
   const phone = clean(d.phone);
   const gift = clean(d.gift);
   const slot = clean(d.slot);
-  const calc = clean(d.calc);
+  const calc = humanizeCalc(clean(d.calc));
   const lightScheme = clean(d.light_scheme);
   const comment = clean(d.comment || d.message);
   const time = clean(d.time);
   const contactVia = clean(d.contact_via);
+  const interest = clean(d.interest || d.product);
   const form = clean(d.form || d.form_type);
   const page = clean(d.page);
   const rawCity = clean(d.city).toLowerCase();
   const isPenza = rawCity === 'penza' || rawCity === 'пенза' || page.startsWith('/penza');
   const cityLabel = isPenza ? 'Пенза' : 'Казань';
+  const cityCode = isPenza ? 'p' : 'k';
 
-  // Reject empty payloads so blank notifications never reach Telegram
   if (!phone && !name && !calc && !comment && !lightScheme) {
     return {
       statusCode: 400,
@@ -88,36 +132,69 @@ exports.handler = async function(event, context) {
     };
   }
 
+  const now = new Date();
+  const tsMin = Math.floor(now.getTime() / 60000);
+  const leadNum = String(now.getTime()).slice(-4);
+  const mskTime = formatMskTime(now);
+  const sourceLabel = humanizeForm(form, !!calc);
+  const phoneDigits = normalizePhoneDigits(phone);
+
+  const headerLine = isPenza
+    ? `🔴 <b>НОВАЯ ЗАЯВКА · Пенза</b>  <code>#${leadNum}</code>`
+    : `🟢 <b>НОВАЯ ЗАЯВКА · Казань</b>  <code>#${leadNum}</code>`;
+
   const lines = [
-    isPenza
-      ? '🔴🔴🔴 <b>ПЕНЗА · НОВАЯ ЗАЯВКА</b> 🔴🔴🔴'
-      : '🟢🟢🟢 <b>КАЗАНЬ · НОВАЯ ЗАЯВКА</b> 🟢🟢🟢',
-    '🏙 <b>Город:</b> ' + cityLabel
+    headerLine,
+    `⏱ ${mskTime} · ${esc(sourceLabel)}`,
+    ''
   ];
-  const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  if (name) lines.push('👤 Имя: ' + esc(name));
-  if (phone) lines.push('📞 Тел: <b>' + esc(phone) + '</b>');
-  if (gift) lines.push('🎁 Подарок: ' + esc(gift));
-  if (slot) lines.push('📅 Время замера: ' + esc(slot));
-  if (calc) lines.push('💰 Расчёт: ' + esc(calc));
-  if (lightScheme) lines.push('💡 Схема света: ' + esc(lightScheme));
-  if (comment) lines.push('💬 Комментарий: ' + esc(comment));
-  if (time) lines.push('⏰ Время: ' + esc(time));
-  if (contactVia) lines.push('📲 Способ связи: ' + esc(contactVia));
-  if (form) lines.push('📋 Форма: ' + esc(form));
-  if (page) lines.push('🌐 Страница: ' + esc(page));
+
+  // Client contact block (scannable & 1-tap dialable)
+  const clientParts = [];
+  if (name) clientParts.push(`<b>${esc(name)}</b>`);
+  if (phone) clientParts.push(esc(phone));
+  if (clientParts.length) {
+    lines.push('👤 ' + clientParts.join(' — '));
+  }
+
+  // Structured details inside blockquote
+  const details = [];
+  if (interest && (!calc || !calc.includes(interest))) details.push(`<b>Вариант:</b> ${esc(interest)}`);
+  if (calc) details.push(`<b>Смета:</b> ${esc(calc)}`);
+  if (gift) details.push(`<b>Подарок:</b> ${esc(gift)}`);
+  if (slot) details.push(`<b>Удобно:</b> ${esc(slot)}`);
+  if (time && time !== slot) details.push(`<b>Время:</b> ${esc(time)}`);
+  if (lightScheme) details.push(`<b>Схема света:</b> ${esc(lightScheme)}`);
+  if (contactVia && contactVia.toLowerCase() !== 'позвонить') details.push(`<b>Связь:</b> ${esc(contactVia)}`);
+  if (comment) details.push(`<b>Комментарий:</b> ${esc(comment)}`);
+
+  if (details.length) {
+    lines.push('<blockquote>' + details.join('\n') + '</blockquote>');
+  }
+
+  if (page && page !== '/' && page !== '/penza/') {
+    lines.push(`<i>Страница: ${esc(page)}</i>`);
+  }
+
   const text = lines.join('\n');
+  const replyMarkup = buildInitialKeyboard(phoneDigits, tsMin, cityCode);
 
   try {
     const tgUrl = 'https://api.telegram.org/bot' + TOKEN + '/sendMessage';
     const response = await fetch(tgUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ chat_id: CHAT_ID, text: text, parse_mode: 'HTML' })
+      body: JSON.stringify({
+        chat_id: CHAT_ID,
+        text,
+        parse_mode: 'HTML',
+        disable_web_page_preview: true,
+        reply_markup: replyMarkup
+      })
     });
     const tgData = await response.json();
 
-    const accept = (event.headers && (event.headers['accept'] || event.headers['Accept']) || '').toLowerCase();
+    const accept = ((event.headers && (event.headers.accept || event.headers.Accept)) || '').toLowerCase();
     if (accept.includes('text/html') && !accept.includes('application/json')) {
       return {
         statusCode: 200,
@@ -128,13 +205,13 @@ exports.handler = async function(event, context) {
 
     return {
       statusCode: 200,
-      headers: headers,
+      headers,
       body: JSON.stringify({ status: 'ok', telegram: tgData })
     };
   } catch (err) {
     return {
       statusCode: 500,
-      headers: headers,
+      headers,
       body: JSON.stringify({ status: 'error', message: err.message })
     };
   }
