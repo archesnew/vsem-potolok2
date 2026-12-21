@@ -1,5 +1,8 @@
 const TOKEN = process.env.TELEGRAM_BOT_TOKEN || '9239538519:AAF6BkSselHXNd4LKe4DUm6E82ucg0Lamow';
 const CHAT_ID = process.env.TELEGRAM_CHAT_ID || '-5142591306';
+const GREEN_API_URL = (process.env.GREEN_API_URL || 'https://api.green-api.com').replace(/\/$/, '');
+const GREEN_API_ID = process.env.GREEN_API_ID || '';
+const GREEN_API_TOKEN = process.env.GREEN_API_TOKEN || '';
 
 const esc = (s) => String(s || '')
   .replace(/&/g, '&amp;')
@@ -40,15 +43,56 @@ function humanizeForm(form, hasCalc) {
   return form || 'Заявка с сайта';
 }
 
-function buildInitialKeyboard(phoneDigits, tsMin, cityCode, callBaseUrl) {
+function buildClientMessage({ name, cityLabel, calc, gift, slot }) {
+  const hi = name ? `${name}, добрый день!` : 'Добрый день!';
+  const intro = `${hi} Это «Всем-Потолок» (${cityLabel}).`;
+  if (calc) {
+    return [
+      intro,
+      `Получили ваш расчёт с сайта: ${calc}.`,
+      '',
+      'Привезём образцы полотен и светильников на бесплатный замер и посчитаем точную смету с фиксацией цены в договоре.',
+      'Подскажите, когда удобнее замер — сегодня или завтра?'
+    ].join('\n');
+  }
+  const extra = gift ? ` и закрепили подарок (${gift})` : '';
+  const when = slot ? ` Вы указали удобное время: ${slot}.` : '';
+  return [
+    intro,
+    `Получили вашу заявку на бесплатный замер${extra}.${when}`,
+    '',
+    'Наберём вам в ближайшие 5 минут. Если сейчас неудобно говорить — просто напишите сюда, в какой день и время лучше подъехать.'
+  ].join('\n');
+}
+
+async function sendGreenApiWhatsApp(phoneDigits, message) {
+  if (!GREEN_API_ID || !GREEN_API_TOKEN || phoneDigits.length < 11) {
+    return { configured: false, ok: false };
+  }
+  try {
+    const url = `${GREEN_API_URL}/waInstance${GREEN_API_ID}/sendMessage/${GREEN_API_TOKEN}`;
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chatId: `${phoneDigits}@c.us`, message })
+    });
+    const data = await res.json().catch(() => ({}));
+    return { configured: true, ok: res.ok && !!data.idMessage, status: res.status, data };
+  } catch (err) {
+    return { configured: true, ok: false, error: err.message };
+  }
+}
+
+function buildInitialKeyboard(phoneDigits, tsMin, cityCode, callBaseUrl, clientMsg) {
   const rows = [];
   if (phoneDigits.length >= 11) {
+    const enc = encodeURIComponent(clientMsg || '');
     rows.push([
       { text: '📞 Позвонить', url: `${callBaseUrl}?call=${phoneDigits}` }
     ]);
     rows.push([
-      { text: '💬 WhatsApp', url: 'https://wa.me/' + phoneDigits },
-      { text: '✈️ Telegram', url: 'https://t.me/+' + phoneDigits }
+      { text: '💬 WhatsApp', url: `https://wa.me/${phoneDigits}?text=${enc}` },
+      { text: '✈️ Telegram', url: `https://t.me/+${phoneDigits}?text=${enc}` }
     ]);
   }
   rows.push([
@@ -190,10 +234,19 @@ exports.handler = async function (event) {
     lines.push(`<i>Страница: ${esc(page)}</i>`);
   }
 
+  const clientMsg = buildClientMessage({ name, cityLabel, calc, gift, slot });
+  const waRes = await sendGreenApiWhatsApp(phoneDigits, clientMsg);
+
+  if (waRes.configured) {
+    lines.push(waRes.ok
+      ? '✉️ <i>Авто-WhatsApp клиенту: отправлено ✓</i>'
+      : '✉️ <i>Авто-WhatsApp: не отправлено (лимит или нет WA) — напишите кнопкой ниже</i>');
+  }
+
   const host = (event.headers && (event.headers['x-forwarded-host'] || event.headers.host)) || 'vsempotolok.netlify.app';
   const callBaseUrl = `https://${host}/.netlify/functions/send-lead`;
   const text = lines.join('\n');
-  const replyMarkup = buildInitialKeyboard(phoneDigits, tsMin, cityCode, callBaseUrl);
+  const replyMarkup = buildInitialKeyboard(phoneDigits, tsMin, cityCode, callBaseUrl, clientMsg);
 
   try {
     const tgUrl = 'https://api.telegram.org/bot' + TOKEN + '/sendMessage';
