@@ -18,7 +18,7 @@ const PRICE = {
     msd_classic: { t: 'MSD Classic (матовый)', p: 650 },
     bauf:        { t: 'BAUF / MSD Evolution', p: 745 },
     lumfer:      { t: 'LumFer / Премиум', p: 845 },
-    pongs:       { t: 'Немецкое полотно Pongs', p: 950 },
+    pongs:       { t: 'Немецкое полотно Pongs', p: 946 },
     descor:      { t: 'Тканевое полотно Descor', p: 1945 },
   },
   profile: {
@@ -80,12 +80,89 @@ const ROLES = {
 let activeRole = 'measurer';
 let showNewModal = false;
 let pipeBrush = 27;
+let cornicePreset = 'full'; // 'full' | 1.5 | 2.0 | 2.5 | 3.0
 let buySelected = null; // Set<visitId> (null = автовыбор активных договоров)
 let boughtSet = new Set();
 let crmTab = 'thinking'; // 'thinking' | 'new' | 'all'
+let activeDistrict = 'all';
 let showStaffModal = false;
 let showRoleMenu = false;
 let roomTab = 'sketch'; // 'sketch' | 'opts' (на мобильном <1000px)
+
+const CRM_OBJECTIONS = ['Дорого', 'Сравнивает с конкурентами', 'Советуется с супругом(ой)', 'Ещё идёт ремонт'];
+const GIFT_PRESETS = ['Монтаж люстры в подарок', 'Укрывная плёнка в подарок', 'Обход 1 трубы в подарок'];
+const PSU_LOCS = ['В нише ПК-14/15', 'В электрощите', 'За съёмным светильником'];
+const INST_EXTRAS = [
+  { title: 'Скрытый керамогранит (сверление)', price: 2500 },
+  { title: 'Доп. обход трубы', price: 550 },
+  { title: 'Доп. угол на месте', price: 350 },
+  { title: 'Ложный выезд / объект не готов', price: 1500 },
+];
+const ROOM_TEMPLATES = [
+  { id: 'rect43', label: 'Прямоугольник 4×3', name: 'Комната', shape: 'rect', dims: { a: 400, b: 300, c: 0, d: 0 } },
+  { id: 'lkit', label: 'Кухня Г-образная', name: 'Кухня', shape: 'l', dims: { a: 380, b: 320, c: 110, d: 90 } },
+  { id: 'bath', label: 'Санузел (керамогранит)', name: 'Санузел', shape: 'rect', dims: { a: 220, b: 170, c: 0, d: 0 }, tile: true },
+  { id: 'bay', label: 'Эркер (5 углов)', name: 'Гостиная (эркер)', shape: 'free', pts: [[140,80],[460,80],[510,210],[390,320],[140,320]] },
+];
+let sunMode = false;
+function applyPriceOverrides() {
+  const ov = S && S.priceOverrides;
+  if (!ov) return;
+  Object.entries(ov).forEach(([path, val]) => {
+    const [g, k] = path.split('.');
+    if (k && PRICE[g] && PRICE[g][k]) PRICE[g][k].p = val;
+    else if (!k && PRICE[g]) PRICE[g].p = val;
+  });
+}
+function slaInfo(v) {
+  if (!v.createdAt) return null;
+  const sec = Math.max(0, Math.floor((Date.now() - v.createdAt) / 1000));
+  const m = Math.floor(sec / 60), s = sec % 60;
+  const cls = sec < 120 ? 'sla-tag--ok' : sec < 300 ? 'sla-tag--warn' : 'sla-tag--bad';
+  return { txt: `SLA ${m}:${String(s).padStart(2, '0')}`, cls };
+}
+function buildFollowupText(v, tplKey) {
+  const sum = v.rooms.length ? rub(visitTotal(v)) : 'по смете';
+  const name = (v.client || 'Добрый день').split(' ')[0];
+  if (tplKey === '24h') return `${name}, добрый день! Это «Всем потолок». Удалось посмотреть смету по адресу ${v.addr} (${sum})? Подскажите, остались ли вопросы по материалам или свету?`;
+  if (tplKey === 'comp') return `${name}, добрый день! Если сравниваете расчёты — скиньте смету конкурента, проверим, учли ли там все углы, алюминиевый профиль и обход труб, и сделаем честный перерасчёт.`;
+  if (tplKey === 'budget') return `${name}, добрый день! Можем пересчитать ваш замер (${v.addr}) под более комфортный бюджет без повторного выезда: заменим часть опций, сохранив гарантию 15 лет на полотно.`;
+  return `${name}, добрый день! Освободилась бригада в районе ${v.district || 'вашего ЖК'} на ближайшие дни — если зафиксируем монтаж сегодня, закрепим цену и подарок (установка люстры).`;
+}
+
+function calcCrewPay(v) {
+  const area = visitArea(v);
+  const perim = v.rooms.reduce((s, r) => s + roomCalc(r).perim, 0);
+  const shadowPerim = v.rooms.filter(r => r.profile === 'shadow').reduce((s, r) => s + roomCalc(r).perim, 0);
+  const stdPerim = Math.max(0, perim - shadowPerim);
+  const lights = visitTotalLights(v);
+  const cornM = v.rooms.reduce((s, r) => s + (r.cornices || []).reduce((a, c) => a + (c.len || 0), 0), 0);
+  const tags = v.techTags || [];
+  const hasTile = tags.includes('Керамогранит');
+  const hasHigh = tags.some(t => /высот|3\s*м/i.test(t));
+  const baseCanvas = Math.round(area * 180);
+  const baseProfile = Math.round(stdPerim * 110 + shadowPerim * 520);
+  const tileBonus = hasTile ? Math.round(baseProfile * 0.5) : 0;
+  const baseLights = lights * 220 + Math.round(cornM * 450);
+  const instExtraBonus = (v.instExtras || []).filter(x => x.status === 'approved').reduce((s, x) => s + (x.price || 0), 0);
+  let total = baseCanvas + baseProfile + tileBonus + baseLights + instExtraBonus;
+  const highBonus = hasHigh ? Math.round(total * 0.1) : 0;
+  total += highBonus;
+  return { area, perim, shadowPerim, lights, cornM, hasTile, hasHigh, baseCanvas, baseProfile, tileBonus, baseLights, instExtraBonus, highBonus, total };
+}
+
+function diagCheck(r, dg) {
+  const p = poly(r);
+  if (!dg || !p || p.length < 4) return null;
+  const [i, j] = dg.k.split('-').map(Number);
+  if (isNaN(i) || isNaN(j) || !p[i] || !p[j]) return null;
+  const ideal = Math.round(Math.hypot(p[j][0] - p[i][0], p[j][1] - p[i][1]));
+  const val = Number(dg.val);
+  if (!val) return null;
+  const diff = Math.abs(val - ideal);
+  if (diff > 25) return { min: Math.max(20, ideal - 25), max: ideal + 25, ideal, diff };
+  return null;
+}
 
 /* ---------- Демо-данные ---------- */
 function seed() {
@@ -132,7 +209,17 @@ function seed() {
 }
 let S;
 try { S = JSON.parse(localStorage.getItem(KEY)) || seed(); } catch { S = seed(); }
-const save = () => localStorage.setItem(KEY, JSON.stringify(S));
+applyPriceOverrides();
+const save = () => { localStorage.setItem(KEY, JSON.stringify(S)); updateSyncUI(); };
+function updateSyncUI() {
+  const dot = document.getElementById('syncDot');
+  const txt = document.getElementById('syncText');
+  const btn = document.getElementById('sunToggle');
+  if (dot) dot.style.background = navigator.onLine ? '#4ADE80' : '#FFD600';
+  if (txt) txt.textContent = (navigator.onLine ? 'Локально · онлайн' : 'Офлайн-режим') + (sunMode ? ' · Солнце: вкл' : ' · Солнце: выкл');
+  if (btn) btn.setAttribute('aria-pressed', String(sunMode));
+  document.body.classList.toggle('is-sun', sunMode);
+}
 const V = id => S.visits.find(v => v.id === id);
 
 /* ---------- Геометрия и диагонали ---------- */
@@ -400,6 +487,7 @@ function drawing(r, { mini = false, idAttr = 'sketch' } = {}) {
     }
     out += `<path d="${minor}" stroke="#EEF1EF" stroke-width="1"/>`;
     out += `<path d="${major}" stroke="#DDE3E0" stroke-width="1.2"/>`;
+    out += `<rect x="10" y="10" width="164" height="22" rx="6" fill="rgba(11,48,33,.9)"/><text x="20" y="25" font-family="Manrope" font-weight="700" font-size="11" fill="#FFD600">Вид СНИЗУ (с пола)</text>`;
     out += `<text x="${VB.w - 10}" y="${VB.h - 10}" text-anchor="end" font-family="Manrope" font-weight="700" font-size="11" fill="#718078">1 клетка = 50 см · жирная линия = 1 м</text>`;
   }
   if (pp.length) {
@@ -416,32 +504,18 @@ function drawing(r, { mini = false, idAttr = 'sketch' } = {}) {
     }
   }
 
-  // все карнизы на стенах (видны на чертеже, в PDF и у монтажника)
-  if (isC && r.cornices && r.cornices.length) {
-    let sgnC = 0; for (let i = 0; i < p.length; i++) { const [x1,y1] = p[i], [x2,y2] = p[(i+1)%p.length]; sgnC += x1*y2 - x2*y1; }
-    const k = sgnC >= 0 ? -1 : 1;
-    r.cornices.forEach(cn => {
-      if (!cn.type || cn.type === 'none' || cn.edge == null || !pp[cn.edge]) return;
-      const ci = cn.edge, a = pp[ci], b = pp[(ci + 1) % pp.length];
-      const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1;
-      const ix = (dy / l) * k * 9, iy = (-dx / l) * k * 9;
-      const x1 = a[0] + ix, y1 = a[1] + iy, x2 = b[0] + ix, y2 = b[1] + iy;
-      const mx = (x1 + x2) / 2 + ix * 1.6, my = (y1 + y2) / 2 + iy * 1.6;
-      const cname = { bp40: 'БП-40', pk15: 'ПК-15', pk14: 'ПК-14', pk14_led: 'ПК-14 LED' }[cn.type] || 'Карниз';
-      out += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#194B37" stroke-width="5" stroke-dasharray="10 5" stroke-linecap="round"/>`;
-      out += `<g font-family="Manrope" font-weight="800" font-size="11" text-anchor="middle"><rect x="${(mx-44).toFixed(1)}" y="${(my-10).toFixed(1)}" width="88" height="20" rx="10" fill="#194B37"/><text x="${mx.toFixed(1)}" y="${(my+4).toFixed(1)}" fill="#FFD600">${cname} · ${String(cn.len || 0).replace('.', ',')} м</text></g>`;
-    });
-  }
-
-  // анти-наложение подписей (стены + диагонали)
+  // анти-наложение подписей (стены, диагонали, карнизы, светильники, трубы, люстры)
   const placed = [];
   const placeBox = (tx, ty, w, h, nx = 0, ny = 0) => {
-    const hits = (x, y) => placed.some(b => Math.abs(x - b.x) < (w + b.w) / 2 + 4 && Math.abs(y - b.y) < (h + b.h) / 2 + 4);
-    let x = tx, y = ty;
+    const hits = (x, y) => placed.some(b => Math.abs(x - b.x) < (w + b.w) / 2 + 5 && Math.abs(y - b.y) < (h + b.h) / 2 + 5);
+    let x = Math.max(w/2 + 6, Math.min(VB.w - w/2 - 6, tx));
+    let y = Math.max(h/2 + 6, Math.min(VB.h - h/2 - 18, ty));
     if (hits(x, y)) {
       const tries = [
-        [nx * 24, ny * 24], [0, -28], [0, 28], [46, 0], [-46, 0],
-        [nx * 44, ny * 44], [36, -26], [-36, -26], [36, 26], [-36, 26],
+        [nx * 26, ny * 26], [0, -28], [0, 28], [nx * 48, ny * 48],
+        [-52, 0], [52, 0], [0, -52], [0, 52],
+        [-44, -28], [44, -28], [-44, 28], [44, 28],
+        [-74, -28], [74, -28], [-74, 28], [74, 28],
       ];
       for (const [ox, oy] of tries) {
         const cx = Math.max(w/2 + 6, Math.min(VB.w - w/2 - 6, tx + ox));
@@ -453,8 +527,58 @@ function drawing(r, { mini = false, idAttr = 'sketch' } = {}) {
     return [x, y];
   };
 
-  // резервируем позиции люстр, чтобы диагонали на них не наползали
-  (r.chandeliers || []).forEach(ch => { const [x, y] = P(ch); placed.push({ x, y, w: 46, h: 40 }); });
+  // резервируем позиции люстр, светильников и труб, чтобы подписи на них не наползали
+  (r.chandeliers || []).forEach(ch => { const [x, y] = P(ch); placed.push({ x, y, w: 48, h: 42 }); });
+  (r.lights || []).forEach(lg => { const [x, y] = P(lg); placed.push({ x, y, w: 22, h: 22 }); });
+  (r.pipePts || []).forEach(pp2 => { const [x, y] = P([pp2.x, pp2.y]); placed.push({ x, y, w: 26, h: 26 }); });
+
+  // все карнизы на стенах (линии рисуем сразу, а плашки — поверх всех остальных с анти-наложением)
+  const cornicePills = [];
+  if (isC && r.cornices && r.cornices.length) {
+    let sgnC = 0; for (let i = 0; i < p.length; i++) { const [x1,y1] = p[i], [x2,y2] = p[(i+1)%p.length]; sgnC += x1*y2 - x2*y1; }
+    const k = sgnC >= 0 ? -1 : 1;
+    r.cornices.forEach((cn, cIdx) => {
+      if (!cn.type || cn.type === 'none' || cn.edge == null || !pp[cn.edge]) return;
+      const ci = cn.edge, a = pp[ci], b = pp[(ci + 1) % pp.length];
+      const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1;
+      const wallM = edgeLen(r, ci) / 100 || 1;
+      const frac = Math.min(1, Math.max(0.08, (cn.len || wallM) / wallM));
+      const align = cn.align || 'center';
+      let t0 = 0, t1 = 1;
+      if (frac < 0.98) {
+        if (align === 'left') { t0 = 0; t1 = frac; }
+        else if (align === 'right') { t0 = 1 - frac; t1 = 1; }
+        else { t0 = (1 - frac) / 2; t1 = 1 - t0; }
+      }
+      const p0x = a[0] + dx * t0, p0y = a[1] + dy * t0;
+      const p1x = a[0] + dx * t1, p1y = a[1] + dy * t1;
+      const nx = (dy / l) * k, ny = (-dx / l) * k;
+      const ix = nx * 9, iy = ny * 9;
+      const x1 = p0x + ix, y1 = p0y + iy, x2 = p1x + ix, y2 = p1y + iy;
+      const cname = { bp40: 'БП-40', pk15: 'ПК-15', pk14: 'ПК-14', pk14_led: 'ПК-14 LED' }[cn.type] || 'Карниз';
+      if (cn.type === 'pk14_led') {
+        out += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="rgba(255,214,0,.55)" stroke-width="12" stroke-linecap="round"/>`;
+        out += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#0B3021" stroke-width="6" stroke-linecap="butt"/>`;
+        out += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#FFD600" stroke-width="2.2" stroke-linecap="round"/>`;
+      } else if (cn.type === 'pk14') {
+        out += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#0B3021" stroke-width="7" stroke-linecap="butt"/>`;
+        out += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#E7F0EB" stroke-width="2" stroke-linecap="butt"/>`;
+      } else if (cn.type === 'bp40') {
+        out += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#194B37" stroke-width="3" stroke-dasharray="7 4" stroke-linecap="round"/>`;
+        out += `<line x1="${(x1 + nx * 4).toFixed(1)}" y1="${(y1 + ny * 4).toFixed(1)}" x2="${(x2 + nx * 4).toFixed(1)}" y2="${(y2 + ny * 4).toFixed(1)}" stroke="#194B37" stroke-width="1.5" stroke-linecap="round"/>`;
+      } else {
+        out += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#194B37" stroke-width="5.5" stroke-dasharray="12 4" stroke-linecap="round"/>`;
+      }
+      if (frac < 0.98) {
+        out += `<line x1="${(x1 - nx * 6).toFixed(1)}" y1="${(y1 - ny * 6).toFixed(1)}" x2="${(x1 + nx * 6).toFixed(1)}" y2="${(y1 + ny * 6).toFixed(1)}" stroke="#0B3021" stroke-width="2.6" stroke-linecap="round"/>`;
+        out += `<line x1="${(x2 - nx * 6).toFixed(1)}" y1="${(y2 - ny * 6).toFixed(1)}" x2="${(x2 + nx * 6).toFixed(1)}" y2="${(y2 + ny * 6).toFixed(1)}" stroke="#0B3021" stroke-width="2.6" stroke-linecap="round"/>`;
+      }
+      const lblTxt = `${cname} · ${String(cn.len || 0).replace('.', ',')} м`;
+      const pillW = idAttr ? 112 : 96;
+      const inDist = Math.abs(nx) > Math.abs(ny) ? (pillW / 2 + 12) : 22;
+      cornicePills.push({ mx0: (x1 + x2) / 2 + nx * inDist, my0: (y1 + y2) / 2 + ny * inDist, nx, ny, pillW, lblTxt, cn, cIdx });
+    });
+  }
 
   // диагонали (пунктир) с разнесением подписей вдоль линии
   const dList = roomDiagonals(r);
@@ -477,11 +601,18 @@ function drawing(r, { mini = false, idAttr = 'sketch' } = {}) {
     if (len < 1) continue;
     const mx = (a[0]+b[0])/2, my = (a[1]+b[1])/2, dx = b[0]-a[0], dy = b[1]-a[1], l = Math.hypot(dx,dy) || 1;
     const k = sgn >= 0 ? 1 : -1, nx = (dy/l)*k, ny = (-dx/l)*k;
-    const [tx, ty] = placeBox(mx + nx*24, my + ny*24, 80, 26, nx, ny);
+    const outDist = Math.abs(nx) > 0.5 ? 48 : 26;
+    const [tx, ty] = placeBox(mx + nx*outDist, my + ny*outDist, 80, 26, nx, ny);
     const label = String.fromCharCode(65 + i) + '  ' + m(len);
     const act = activePick && activePick.kind === 'edge' && activePick.idx === i;
     out += `<g class="${idAttr ? 'edge-pill' : ''} ${act ? 'is-act' : ''}" data-edge="${i}" font-family="Manrope" font-weight="800" font-size="14" text-anchor="middle"><rect x="${(tx-40).toFixed(1)}" y="${(ty-13).toFixed(1)}" width="80" height="26" rx="13" fill="#fff" stroke="#E5E9E7"/><text x="${tx.toFixed(1)}" y="${(ty+5).toFixed(1)}" fill="#15251D" style="font-variant-numeric:tabular-nums">${label}</text></g>`;
   }
+
+  // плашки карнизов рисуем поверх стен/диагоналей с учётом placeBox (чтобы крестик ✕ всегда был виден)
+  cornicePills.forEach(({ mx0, my0, nx, ny, pillW, lblTxt, cn, cIdx }) => {
+    const [mx, my] = placeBox(mx0, my0, pillW, 22, nx, ny);
+    out += `<g font-family="Manrope" font-weight="800" font-size="11" text-anchor="middle"><rect x="${(mx - pillW/2).toFixed(1)}" y="${(my-10).toFixed(1)}" width="${pillW}" height="20" rx="10" fill="${cn.type === 'pk14_led' ? '#062619' : '#194B37'}" stroke="${cn.type === 'pk14_led' ? '#FFD600' : 'none'}" stroke-width="1.2"/><text x="${(mx - (idAttr ? 8 : 0)).toFixed(1)}" y="${(my+4).toFixed(1)}" fill="#FFD600">${lblTxt}</text>${idAttr ? `<g data-del-cornice="${cIdx}" style="cursor:pointer"><circle cx="${(mx + pillW/2 - 11).toFixed(1)}" cy="${my.toFixed(1)}" r="8" fill="rgba(255,255,255,.18)"/><text x="${(mx + pillW/2 - 11).toFixed(1)}" y="${(my+3.5).toFixed(1)}" font-size="10" fill="#fff">✕</text></g>` : ''}</g>`;
+  });
   pp.forEach((q, i) => {
     const isDrag = idAttr && editMode === 'contour';
     const isStart = i === 0 && !isC && r.shape === 'free';
@@ -577,7 +708,9 @@ function newVisitModal() {
 }
 function vToday() {
   const isStaff = activeRole === 'boss' || activeRole === 'manager';
-  const list = isStaff ? S.visits : S.visits.filter(v => (v.measurer || 'Айдар Г.') === 'Айдар Г.');
+  const baseList = isStaff ? S.visits : S.visits.filter(v => (v.measurer || 'Айдар Г.') === 'Айдар Г.');
+  const districts = [...new Set(baseList.map(v => v.district).filter(Boolean))];
+  const list = (isStaff && activeDistrict !== 'all') ? baseList.filter(v => v.district === activeDistrict) : baseList;
   const done = list.filter(v => v.status === 'done'), contracts = done.filter(v => v.outcome === 'contract');
   const sum = contracts.reduce((s, v) => s + visitTotal(v), 0);
   const now = list.find(v => v.status === 'on_site') || list.find(v => v.status === 'planned');
@@ -586,21 +719,29 @@ function vToday() {
   ${roleMobBar()}
   <div class="ph"><div><div class="eyebrow">${esc(date)}</div><h1>${isStaff ? 'Все замеры' : 'Мои замеры'}</h1></div>
     <button class="btn btn--y" data-act="openmodal">${I.plus}Новый замер</button></div>
+  ${isStaff && districts.length > 1 ? `<div class="dist-bar" role="group" aria-label="Фильтр по районам">
+    <button data-act="dist" data-k="all" aria-pressed="${activeDistrict === 'all'}">Все районы (${baseList.length})</button>
+    ${districts.map(d => `<button data-act="dist" data-k="${esc(d)}" aria-pressed="${activeDistrict === d}">${esc(d)} (${baseList.filter(v => v.district === d).length})</button>`).join('')}
+  </div>` : ''}
   <div class="daybar">
     <div class="stat"><b>${done.length}/${list.length}</b><span>замеров</span></div>
     <div class="stat"><b>${contracts.length}</b><span>договоров</span></div>
     <div class="stat stat--dark"><b class="num">${rub(sum)}</b><span>сумма за день</span></div>
   </div>
   <div class="visits">
-  ${list.map(v => `
+  ${list.map(v => {
+    const clash = isStaff && baseList.some(o => o.id !== v.id && o.time === v.time && (o.measurer || 'Айдар Г.') === (v.measurer || 'Айдар Г.'));
+    return `
     <div class="card visit ${v === now ? 'is-now' : ''} ${v.status === 'done' ? 'is-done' : ''}" style="position:relative">
       <a href="#visit/${v.id}" class="visit__time">${v.time}<small>${v.status === 'on_site' ? mins(Date.now() - v.checkin.at) + '\u00a0мин' : v.status === 'done' && v.outcome === 'contract' ? rub(visitTotal(v)) : ''}</small></a>
       <a href="#visit/${v.id}" class="grow"><div class="visit__addr">${fullAddr(v)}</div><div class="visit__meta">${esc(v.client)} · ${esc(v.district)} · ${esc(v.source)}</div></a>
       <div class="row visit__right" style="gap:8px;flex-wrap:wrap;justify-content:flex-end">
+        ${clash ? '<span class="chip chip--r">Накладка слота</span>' : ''}
         ${isStaff ? `<select class="select" style="min-height:44px;padding:0 12px;font-size:16px;width:auto" aria-label="Замерщик" data-assign="${v.id}">${MEASURERS.map(n => `<option ${(v.measurer || 'Айдар Г.') === n ? 'selected' : ''}>${n}</option>`).join('')}</select>` : ''}
         ${statusChip(v)}
       </div>
-    </div>`).join('')}
+    </div>`;
+  }).join('')}
   </div>
   ${newVisitModal()}`;
 }
@@ -634,7 +775,8 @@ function vCrm() {
             <div style="font-weight:800;font-size:17px">${fullAddr(v)} · <span class="num" style="color:var(--secondary)">${v.rooms.length ? rub(visitTotal(v)) : 'без расчёта'}</span></div>
             <div class="muted" style="font-size:14px;margin-top:2px">${esc(v.client)} · ${esc(v.phone)} · Замерщик: <b>${esc(v.measurer || 'Айдар Г.')}</b> · ${esc(v.source)}</div>
           </div>
-          <div class="row" style="gap:6px">
+          <div class="row" style="gap:6px;flex-wrap:wrap">
+            ${(() => { const sl = slaInfo(v); return sl && v.status === 'planned' ? `<span class="sla-tag ${sl.cls}">${sl.txt}</span>` : ''; })()}
             ${v.callbackAt ? `<span class="chip chip--y">Перезвонить: ${esc(v.callbackAt)}</span>` : ''}
             ${statusChip(v)}
           </div>
@@ -643,9 +785,29 @@ function vCrm() {
           <input class="input grow" style="min-height:44px;font-size:16px" aria-label="Заметка менеджера" data-mgrnote="${v.id}" value="${esc(v.mgrNote || '')}" placeholder="Заметка менеджера: о чём договорились, когда перезвонить…">
           <select class="select" style="min-height:44px;font-size:16px;width:auto" aria-label="Замерщик" data-assign="${v.id}">${MEASURERS.map(n => `<option ${(v.measurer || 'Айдар Г.') === n ? 'selected' : ''}>${n}</option>`).join('')}</select>
         </div>
+        ${v.outcome === 'thinking' ? `
+        ${v.rooms.length ? `<div class="recount-bar">
+          <span style="font-size:13px;font-weight:700;color:var(--muted)">Пересчёт без выезда:</span>
+          <div class="seg">${TIERS.map(t => `<button style="min-height:34px;padding:0 12px;font-size:13px" data-act="crmtier" data-id="${v.id}" data-k="${t.id}" aria-pressed="${v.tier === t.id}">${t.t} · ${rub(visitTotal(v, t.id))}</button>`).join('')}</div>
+        </div>` : ''}
+        <div class="reasons" aria-label="Возражение клиента">
+          ${CRM_OBJECTIONS.map(o => `<button style="min-height:36px;padding:0 12px;font-size:13px" data-act="crmobj" data-id="${v.id}" data-k="${esc(o)}" aria-pressed="${v.objection === o}">${esc(o)}</button>`).join('')}
+        </div>
+        ${v.objection === 'Сравнивает с конкурентами' ? `<div class="row" style="gap:8px;flex-wrap:wrap">
+          <span style="font-size:13px;font-weight:700;color:var(--muted)">Цена конкурента, ₽:</span>
+          <input class="inline-num" inputmode="numeric" data-compprice="${v.id}" value="${v.compPrice || ''}" placeholder="0">
+          ${v.compPrice && v.rooms.length ? `<span class="num" style="font-size:13px;font-weight:700;color:${visitTotal(v) <= v.compPrice ? 'var(--secondary)' : 'var(--danger)'}">${visitTotal(v) <= v.compPrice ? 'Мы дешевле на ' + rub(v.compPrice - visitTotal(v)) : 'Разница +' + rub(visitTotal(v) - v.compPrice)}</span>` : ''}
+        </div>` : ''}
+        <div class="tpl-bar">
+          <button class="tpl-btn" data-act="crmtpl" data-id="${v.id}" data-k="24h">WA: 24ч мягко</button>
+          <button class="tpl-btn" data-act="crmtpl" data-id="${v.id}" data-k="comp">WA: проверка конкурента</button>
+          <button class="tpl-btn" data-act="crmtpl" data-id="${v.id}" data-k="budget">WA: пересчёт под бюджет</button>
+          <button class="tpl-btn" data-act="crmtpl" data-id="${v.id}" data-k="slot">WA: свободная бригада</button>
+        </div>` : ''}
         <div class="row" style="flex-wrap:wrap;gap:8px">
           <a class="btn btn--g" style="min-height:42px;padding:0 14px;font-size:14px" href="tel:${v.phone.replace(/[^+\d]/g, '')}">${I.phone}Позвонить</a>
           <a class="btn btn--o" style="min-height:42px;padding:0 14px;font-size:14px" href="https://wa.me/${v.phone.replace(/\D/g, '')}" target="_blank" rel="noopener">${I.msg}WhatsApp</a>
+          ${v.status === 'planned' ? `<button class="btn ${v.confirmedT2 ? 'btn--g' : 'btn--o'}" style="min-height:42px;padding:0 14px;font-size:13px" data-act="t2confirm" data-id="${v.id}">${v.confirmedT2 ? '✓ Подтверждён T-2ч' : 'Подтвердить T-2ч'}</button>` : ''}
           ${v.rooms.length ? `<a class="btn btn--o" style="min-height:42px;padding:0 14px;font-size:14px" href="#sheet/${v.id}">${I.doc}КП / Лист</a>` : `<a class="btn btn--o" style="min-height:42px;padding:0 14px;font-size:14px" href="#visit/${v.id}">Карточка</a>`}
           ${v.outcome !== 'contract' ? `<button class="btn btn--y" style="min-height:42px;padding:0 16px;font-size:14px;margin-left:auto" data-act="crmwin" data-id="${v.id}">✓ Дожал в договор</button>` : ''}
           ${v.outcome === 'thinking' ? `<button class="btn btn--o" style="min-height:42px;padding:0 12px;font-size:13px;color:var(--danger)" data-act="crmlose" data-id="${v.id}">В отказ</button>` : ''}
@@ -672,12 +834,50 @@ function vInstalls() {
 function vInstall(id) {
   const v = V(id); if (!v) return vInstalls();
   const lm = PRICE.lampModel[v.lampModel || 'none'];
+  const tags = v.techTags || [];
+  const noToua = tags.some(t => /керамогранит|гипсокартон|гкл|газобетон/i.test(t));
+  const pay = calcCrewPay(v);
+  const ic = v.instChecks || {};
   return `
   ${roleMobBar()}
   ${back('#installs', 'К монтажам')}
   <div class="ph"><div><div class="eyebrow">Техзадание для монтажников</div><h1>${fullAddr(v)}</h1>
     <div class="muted" style="margin-top:6px">${esc(v.client)} · ${esc(v.phone)}</div></div>
     <button class="btn ${v.installed ? 'btn--o' : 'btn--y'}" data-act="toggleinst" data-id="${v.id}">${v.installed ? '✓ Смонтировано' : 'Отметить: смонтировано'}</button></div>
+  ${noToua ? `<div class="alert-banner" style="margin-bottom:16px"><div><b>БЕЗ ПИСТОЛЕТА TOUA — хрупкое основание (${esc(tags.filter(t => /керамогранит|гипсокартон|гкл|газобетон/i.test(t)).join(', '))})</b>Взять алмазные коронки с охлаждением / спецдюбели. Проверить скрытую проводку детектором до сверления.</div></div>` : ''}
+  <div class="card pad stack payroll-card" style="margin-bottom:16px">
+    <div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px">
+      <div><h2 style="color:#fff">Сдельная ведомость бригады</h2><div class="muted" style="font-size:13px;margin-top:2px">Внутренние ставки — не зависят от скидки клиенту</div></div>
+      <div class="row" style="gap:6px">
+        ${pay.hasTile ? '<span class="chip chip--r">Керамогранит ×1.5</span>' : ''}
+        ${pay.hasHigh ? '<span class="chip chip--y">Высота >3 м ×1.1</span>' : ''}
+      </div>
+    </div>
+    <div class="payroll-grid">
+      <div class="payroll-stat"><span>К выплате бригаде</span><b>${rub(pay.total)}</b></div>
+      <div class="payroll-stat"><span>Натяжка (${m(pay.area*100, 1)} м²)</span><b>${rub(pay.baseCanvas)}</b></div>
+      <div class="payroll-stat"><span>Профиль (${m(pay.perim*100, 1)} м)</span><b>${rub(pay.baseProfile + pay.tileBonus)}</b></div>
+      <div class="payroll-stat"><span>Свет и карнизы</span><b>${rub(pay.baseLights)}</b></div>
+    </div>
+    <div class="opt-chips" style="margin-top:4px">
+      <button class="opt-chip" style="background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.2)" data-act="instchk" data-id="${v.id}" data-k="kit" aria-pressed="${!!ic.kit}">${ic.kit ? '✓' : '☐'} Комплект принят на складе</button>
+      <button class="opt-chip" style="background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.2)" data-act="instchk" data-id="${v.id}" data-k="hidden" aria-pressed="${!!ic.hidden}">${ic.hidden ? '✓' : '☐'} Фото скрытых работ (до натяжки)</button>
+      <button class="opt-chip" style="background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.2)" data-act="instchk" data-id="${v.id}" data-k="act" aria-pressed="${!!ic.act}">${ic.act ? '✓' : '☐'} Фото сдачи и акта приёмки</button>
+    </div>
+  </div>
+  <div class="card pad stack" style="margin-bottom:16px">
+    <div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px">
+      <h2>Допработы и простой на месте</h2>
+      <span class="muted" style="font-size:13px;font-weight:600">Уходит директору на согласование до выполнения</span>
+    </div>
+    <div class="tpl-bar">
+      ${INST_EXTRAS.map((ex, i) => `<button class="tpl-btn" data-act="addinstex" data-id="${v.id}" data-i="${i}">+ ${esc(ex.title)} (${rub(ex.price)})</button>`).join('')}
+    </div>
+    ${(v.instExtras || []).length ? `<div class="stack" style="gap:6px">${v.instExtras.map(x => `<div class="row" style="justify-content:space-between;padding:8px 0;border-top:1px solid var(--border)">
+      <span><b>${esc(x.title)}</b> · <span class="num">${rub(x.price)}</span></span>
+      <span class="chip ${x.status === 'approved' ? 'chip--g' : x.status === 'rejected' ? 'chip--r' : 'chip--y'}">${x.status === 'approved' ? 'Согласовано' : x.status === 'rejected' ? 'Отклонено' : 'На согласовании'}</span>
+    </div>`).join('')}</div>` : ''}
+  </div>
   <div class="card pad stack" style="margin-bottom:16px">
     <div class="row" style="flex-wrap:wrap;gap:8px">
       ${(v.techTags || []).map(t => `<span class="chip chip--d">${esc(t)}</span>`).join('')}
@@ -695,7 +895,7 @@ function vInstall(id) {
       return `<div class="card pad stack">
         <div class="row" style="justify-content:space-between"><h2>${esc(r.name)}</h2><span class="chip chip--g num">${m(g.area*100, 1)} м² · периметр ${m(g.perim*100, 1)} м</span></div>
         <div class="muted" style="font-size:14px;font-weight:600">
-          ${PRICE.material[r.material].t} · ${PRICE.profile[r.profile].t}${r.insert && r.insert !== 'none' ? ' · ' + PRICE.insert[r.insert].t : ''}${r.film ? ' · Укрывная плёнка' : ''}
+          ${PRICE.material[r.material].t} · ${PRICE.profile[r.profile].t}${r.insert && r.insert !== 'none' ? ' · ' + PRICE.insert[r.insert].t : ''}${r.film ? ' · Укрывная плёнка' : ''}${r.psuLoc ? ' · БП: ' + esc(r.psuLoc) : ''}
           ${corn ? '<br>' + corn : ''}${pipes || cPipes ? '<br>' + pipes + cPipes : ''}
         </div>
         <div class="canvas" style="border-radius:var(--r-md)">${drawing(r, { idAttr: '' })}</div>
@@ -769,12 +969,20 @@ function vRooms(id) {
     <div class="muted num" style="font-weight:700">Итого ${m(visitArea(v)*100, 1)} м²</div></div>
   <div class="rooms">
     ${v.rooms.map(r => { const g = roomCalc(r); const pipes = (r.pipes || []).length ? ` · ${r.pipes.length} тр.` : ''; return `
-      <a class="card room" href="#room/${v.id}/${r.id}"><span class="room__mini">${drawing(r, { mini: true })}</span>
-        <span class="grow"><b style="display:block">${esc(r.name)}</b><span class="muted num" style="font-size:14px">${m(g.area*100, 1)} м² · периметр ${m(g.perim*100, 1)} м · ${r.lights.length} св.${pipes}</span></span>${I.arrow}</a>`; }).join('')}
+      <div class="card room" style="padding-right:12px"><a class="row grow" style="gap:14px" href="#room/${v.id}/${r.id}"><span class="room__mini">${drawing(r, { mini: true })}</span>
+        <span class="grow"><b style="display:block">${esc(r.name)}</b><span class="muted num" style="font-size:14px">${m(g.area*100, 1)} м² · периметр ${m(g.perim*100, 1)} м · ${r.lights.length} св.${pipes}</span></span></a>
+        <button class="btn btn--o" style="min-height:38px;padding:0 12px;font-size:13px" data-act="duproom" data-id="${v.id}" data-r="${r.id}">Дубль</button>
+      </div>`; }).join('')}
   </div>
-  <div class="card pad" style="margin-top:16px">
-    <div class="label">Добавить комнату</div>
-    <div class="reasons">${ROOM_NAMES.map(n => `<button data-act="addroom" data-id="${v.id}" data-name="${n}">${I.plus.replace('<svg', '<svg width="16" height="16" style="display:inline;vertical-align:-3px;margin-right:4px" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"')}${n}</button>`).join('')}</div>
+  <div class="card pad stack" style="margin-top:16px">
+    <div>
+      <div class="label">Быстрый шаблон комнаты</div>
+      <div class="preset-grid">${ROOM_TEMPLATES.map(t => `<button class="pick-btn" data-act="addtpl" data-id="${v.id}" data-k="${t.id}"><b>${t.label}</b><small>${t.tile ? '+ тег Керамогранит' : 'готовый контур'}</small></button>`).join('')}</div>
+    </div>
+    <div>
+      <div class="label">Или добавить по названию</div>
+      <div class="reasons">${ROOM_NAMES.map(n => `<button data-act="addroom" data-id="${v.id}" data-name="${n}">${I.plus.replace('<svg', '<svg width="16" height="16" style="display:inline;vertical-align:-3px;margin-right:4px" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"')}${n}</button>`).join('')}</div>
+    </div>
   </div>`;
 }
 
@@ -807,11 +1015,13 @@ function vRoom(vid, rid) {
     const curVal = isEdge ? edgeLen(r, activePick.idx) : ((diags.find(d => d.k === activePick.k) || {}).val || 0);
     const lbl = isEdge ? 'Стена ' + String.fromCharCode(65 + activePick.idx) + ', см' : 'Диагональ ' + ((diags.find(d => d.k === activePick.k) || {}).label || '') + ', см';
     const opp = r.shape === 'rect' ? String.fromCharCode(65 + ((activePick.idx + 2) % 4)) : '';
+    const totalEdges = poly(r).length;
+    const isLastEdge = isEdge && ((r.shape === 'rect' && linkPar && activePick.idx === 1) || activePick.idx >= totalEdges - 1);
     qbar = `<div class="qbar">
       <span class="qbar__lbl">${lbl}</span>
       <input class="qbar__inp" id="qInp" inputmode="numeric" aria-label="${lbl}" value="${curVal}">
       ${isEdge && r.shape === 'rect' ? `<button class="qbar__link" data-act="togglepar" aria-pressed="${linkPar}">⇄ Параллельная ${opp}</button>` : ''}
-      <button class="btn btn--y" data-act="qnext">${isEdge ? 'Далее →' : 'Применить'}</button>
+      <button class="btn ${isEdge && !isLastEdge ? 'btn--y' : 'btn--g'}" data-act="qnext">${isEdge && !isLastEdge ? 'Далее →' : 'Готово ✓'}</button>
       <button class="btn btn--o" style="min-width:44px;padding:0" data-act="qclose" aria-label="Закрыть">✕</button>
     </div>`;
   }
@@ -862,7 +1072,9 @@ function vRoom(vid, rid) {
     ` : lightTool === 'chand' ? `
       <span>Тапните внутри комнаты · люстр: <b class="num">${(r.chandeliers || []).length}</b> (${PRICE.chand.p} ₽/шт)</span>
     ` : `
-      <span>Тапните по любой стене · карнизов: <b class="num">${(r.cornices || []).length}</b></span>
+      <span>Длина при тапе:</span>
+      ${[['full','Вся стена'],[1.5,'1,5 м'],[2.0,'2,0 м'],[2.5,'2,5 м'],[3.0,'3,0 м']].map(([val, lbl]) => `<button data-act="cpreset" data-v="${val}" style="${String(cornicePreset) === String(val) ? 'background:var(--primary);color:var(--yellow);border-color:var(--primary)' : ''}">${lbl}</button>`).join('')}
+      <input class="inline-num" style="width:68px;min-height:32px;font-size:13px;text-align:center" inputmode="decimal" data-cpreset-inp value="${cornicePreset === 'full' ? '' : String(cornicePreset).replace('.', ',')}" placeholder="свой, м" aria-label="Своя длина карниза, м">
       ${(r.cornices || []).length ? `<button data-act="clearcornice" style="margin-left:auto">Убрать все</button>` : ''}
     `}
   </div>`;
@@ -906,7 +1118,10 @@ function vRoom(vid, rid) {
       ${r.shape === 'rect' ? `<div class="dims">${dimInput('a','Сторона A')}${dimInput('b','Сторона B')}</div>` : ''}
       ${r.shape === 'l' ? `<div class="dims">${dimInput('a','Ширина A')}${dimInput('b','Глубина F')}${dimInput('c','Вырез, ширина')}${dimInput('d','Вырез, глубина')}</div>` : ''}
       ${r.shape === 'free' ? `<div class="row"><button class="btn btn--o grow" data-act="undo">Отменить точку</button><button class="btn btn--o grow" data-act="resetpts">Сбросить</button></div>` : ''}
-      ${diags.length ? `<div><span class="label">Диагонали, см</span><div class="diags">${diags.map(dg => `<label class="diag-row"><b>${dg.label}</b><input class="input num" inputmode="numeric" data-diag="${dg.k}" value="${dg.val}"></label>`).join('')}</div></div>` : ''}
+      ${diags.length ? `<div><span class="label">Диагонали, см</span><div class="diags">${diags.map(dg => {
+        const err = diagCheck(r, dg);
+        return `<label class="diag-row ${err ? 'is-err' : ''}"><b>${dg.label}</b><input class="input num" inputmode="numeric" data-diag="${dg.k}" value="${dg.val}">${err ? `<span class="diag-hint">Ожидается ${err.min}–${err.max} см</span>` : ''}</label>`;
+      }).join('')}</div></div>` : ''}
 
       <div><span class="label">Марка полотна</span>
         <div class="pick-grid">
@@ -918,6 +1133,7 @@ function vRoom(vid, rid) {
           ${[['std','Стандарт','в цене'],['shadow','Теневой','1 100 ₽/м'],['float','Парящий','1 300 ₽/м']].map(([k,t,p]) => `<button class="pick-btn" data-act="rsel" data-k="profile" data-v="${k}" aria-pressed="${r.profile === k}"><b>${t}</b><small>${p}</small></button>`).join('')}
         </div>
       </div>
+      ${v.rooms.length > 1 ? `<button class="btn btn--o clone-btn" data-act="cloneopts" data-id="${v.id}">Применить полотно и профиль ко всем комнатам (${v.rooms.length})</button>` : ''}
 
       <div>
         <span class="label">Добавить в комнату</span>
@@ -941,7 +1157,16 @@ function vRoom(vid, rid) {
             <div class="pick-grid">
               ${[['bp40','БП-40 + гардина','1 750 ₽/м'],['pk15','ПК-15','2 900 ₽/м'],['pk14','ПК-14','3 300 ₽/м'],['pk14_led','ПК-14 с подсв.','3 300 + LED']].map(([k,t,p]) => `<button class="pick-btn" data-act="csel" data-i="${idx}" data-v="${k}" aria-pressed="${cn.type === k}"><b>${t}</b><small>${p}</small></button>`).join('')}
             </div>
-            <div class="counter"><span><b style="display:block">Длина</b><small class="muted">${cn.edge != null && cn.autoLen !== false ? 'авто по стене ' + String.fromCharCode(65 + cn.edge) : (cn.edge != null ? `<button style="border:0;background:none;padding:0;color:var(--secondary);font-weight:800;text-decoration:underline;font-size:12px" data-act="cauto" data-i="${idx}">по стене (${(Math.round(edgeLen(r, cn.edge)/10)/10).toFixed(1).replace('.', ',')}\u00a0м)</button>` : 'м.п.')}</small></span><span class="counter__ctl"><button data-act="ccnt" data-i="${idx}" data-k="len" data-d="-0.1" aria-label="Уменьшить длину">−</button><output class="num">${String(cn.len).replace('.', ',')}</output><button data-act="ccnt" data-i="${idx}" data-k="len" data-d="0.1" aria-label="Увеличить длину">+</button></span></div>
+            <div class="counter"><span><b style="display:block">Длина, м</b><small class="muted">${cn.edge != null && cn.autoLen !== false ? 'вся стена ' + String.fromCharCode(65 + cn.edge) : (cn.edge != null ? `<button style="border:0;background:none;padding:0;color:var(--secondary);font-weight:800;text-decoration:underline;font-size:12px" data-act="cauto" data-i="${idx}">на всю стену (${(Math.round(edgeLen(r, cn.edge)/10)/10).toFixed(1).replace('.', ',')}\u00a0м)</button>` : 'м.п.')}</small></span><span class="counter__ctl"><button data-act="ccnt" data-i="${idx}" data-k="len" data-d="-0.1" aria-label="Уменьшить длину">−</button><input class="inline-num" style="width:66px;text-align:center;min-height:42px" inputmode="decimal" data-clen="${idx}" value="${String(cn.len).replace('.', ',')}" aria-label="Длина карниза, м"><button data-act="ccnt" data-i="${idx}" data-k="len" data-d="0.1" aria-label="Увеличить длину">+</button></span></div>
+            <div class="gift-row">
+              ${[1.5, 2.0, 2.5, 3.0].map(val => `<button data-act="clen" data-i="${idx}" data-v="${val}" aria-pressed="${cn.autoLen === false && Number(cn.len) === val}">${String(val).replace('.', ',')} м</button>`).join('')}
+              ${cn.edge != null ? `<button data-act="cauto" data-i="${idx}" aria-pressed="${cn.autoLen !== false}">Вся стена</button>` : ''}
+            </div>
+            ${cn.edge != null && cn.len < (edgeLen(r, cn.edge) / 100 - 0.05) ? `<div class="seg" style="width:100%;justify-content:space-between" role="group" aria-label="Положение короткого карниза">
+              <button style="flex:1;min-height:36px;padding:0 8px;font-size:12.5px" data-act="calign" data-i="${idx}" data-v="left" aria-pressed="${cn.align === 'left'}">← От ${String.fromCharCode(65 + cn.edge)}</button>
+              <button style="flex:1;min-height:36px;padding:0 8px;font-size:12.5px" data-act="calign" data-i="${idx}" data-v="center" aria-pressed="${(cn.align || 'center') === 'center'}">По центру</button>
+              <button style="flex:1;min-height:36px;padding:0 8px;font-size:12.5px" data-act="calign" data-i="${idx}" data-v="right" aria-pressed="${cn.align === 'right'}">От ${String.fromCharCode(65 + ((cn.edge + 1) % poly(r).length))} →</button>
+            </div>` : ''}
             ${(cn.type === 'pk14' || cn.type === 'pk14_led') ? `<div class="counter"><span><b style="display:block">Заглушки ПК-14</b><small class="muted">шт · 1\u00a0000\u00a0₽</small></span><span class="counter__ctl"><button data-act="ccnt" data-i="${idx}" data-k="plugs" data-d="-1" aria-label="Уменьшить заглушки">−</button><output class="num">${cn.plugs || 0}</output><button data-act="ccnt" data-i="${idx}" data-k="plugs" data-d="1" aria-label="Увеличить заглушки">+</button></span></div>` : ''}
             ${cn.type === 'pk14_led' ? `<div class="counter"><span><b style="display:block">Подсветка (5\u00a0м + блок)</b><small class="muted">шт · 4\u00a0800\u00a0₽</small></span><span class="counter__ctl"><button data-act="ccnt" data-i="${idx}" data-k="ledPacks" data-d="-1" aria-label="Уменьшить комплекты подсветки">−</button><output class="num">${cn.ledPacks || 1}</output><button data-act="ccnt" data-i="${idx}" data-k="ledPacks" data-d="1" aria-label="Увеличить комплекты подсветки">+</button></span></div>` : ''}
           </div>`).join('')}
@@ -977,6 +1202,10 @@ function vRoom(vid, rid) {
       <div class="hr" style="margin:2px 0"></div>
       <div class="counter"><span><b style="display:block">Светильники</b><small class="muted">на чертеже · ${PRICE.light.p} ₽</small></span><span class="counter__ctl"><output class="num">${r.lights.length}</output></span></div>
       ${roomLineMeters(r) > 0 ? `<div class="counter"><span><b style="display:block">Световые линии</b><small class="muted">${fmt(PRICE.line.p)} ₽/м.п.</small></span><span class="counter__ctl"><output class="num">${roomLineMeters(r).toFixed(2).replace('.', ',')} м</output></span></div>` : ''}
+      ${(roomLineMeters(r) > 0 || r.profile === 'float' || (r.cornices || []).some(c => c.type === 'pk14_led')) ? `<div class="opt-box">
+        <span class="label" style="margin:0">Точка блока питания LED (доступная зона)</span>
+        <div class="gift-row">${PSU_LOCS.map(loc => `<button data-act="rsel" data-k="psuLoc" data-v="${esc(loc)}" aria-pressed="${r.psuLoc === loc}">${esc(loc)}</button>`).join('')}</div>
+      </div>` : ''}
       ${counter('chand', 'Люстры', 1, 'шт · 550 ₽')}
 
       <div class="room-bar">
@@ -1048,6 +1277,8 @@ function vEstimate(id) {
         <h2>Варианты для клиента</h2>
         <div class="tiers">${TIERS.map(t => `<button class="tier" data-act="tier" data-k="${t.id}" aria-pressed="${v.tier === t.id}"><span style="font-weight:800">${t.t}</span><small>${t.d}</small><b>${rub(visitTotal(v, t.id))}</b></button>`).join('')}</div>
         <div><span class="label">Скидка на работы</span><div class="seg">${[0, 5, 10, 15].map(d => `<button data-act="disc" data-k="${d}" aria-pressed="${(v.discount || 0) === d}">${d ? '−' + d + '%' : 'нет'}</button>`).join('')}</div></div>
+        ${(v.discount || 0) > 5 ? `<div class="alert-banner alert-banner--warn" style="padding:10px 12px;font-size:13px"><div><b>Скидка −${v.discount}% ${v.discApproved ? 'согласована РОП ✓' : 'требует согласования РОП'}</b>Альтернатива без потери маржи: закрепите подарок клиенту ниже.</div></div>` : ''}
+        <div><span class="label">Подарок вместо скидки</span><div class="gift-row">${GIFT_PRESETS.map(g => `<button data-act="gift" data-id="${v.id}" data-k="${esc(g)}" aria-pressed="${v.gift === g}">${esc(g)}</button>`).join('')}</div></div>
         <div class="hr" style="margin:0"></div>
         <div class="total"><span class="muted" style="font-weight:700">Итого</span><b>${rub(visitTotal(v))}</b></div>
         ${lm.p > 0 && totalLights ? `<small class="muted num">Включая ${lm.t} (${totalLights} шт): ${rub(lampSum)}</small>` : ''}
@@ -1100,6 +1331,15 @@ function vSheet(id) {
           <span>Итого к оплате:</span>
           <b>${rub(visitTotal(v))}</b>
         </div>
+        <div class="trust-box">
+          <b>Фиксация цены и гарантии:</b> итоговая стоимость «под ключ» (включая базовые 4 угла и стеновой профиль — 0 ₽ скрытых доплат${v.gift ? `; подарок: ${esc(v.gift)}` : ''}) зафиксирована и не меняется в процессе монтажа. Гарантия: <b>15 лет</b> на полотно и <b>3 года</b> на монтажные работы.<br>
+          <b>Подготовка комнаты:</b> достаточно освободить 1–1,5 м вдоль стен, выносить мебель целиком не нужно — мы укроем её плёнкой.
+        </div>
+        ${(() => {
+          const st = v.installed ? 4 : v.outcome === 'contract' ? 2 : 0;
+          const labels = [['1. Замер','выполнен'],['2. Раскрой','в цехе'],['3. Бригада','назначена'],['4. Монтаж','на объекте'],['5. Приёмка','и гарантия']];
+          return `<div class="tracker no-print">${labels.map(([a, b], i) => `<div class="tracker__step ${i < st ? 'is-done' : i === st ? 'is-cur' : ''}"><b>${a}</b>${b}</div>`).join('')}</div>`;
+        })()}
         <div class="sheet__sketches">
           ${v.rooms.map(r => {
             const g = roomCalc(r);
@@ -1131,6 +1371,11 @@ function vResult(id) {
       ${v.outcome === 'contract' ? `
         <div class="card pad stack">
           <label><span class="label">Предоплата, ₽</span><input class="input num" inputmode="numeric" data-prepay value="${v.prepay || ''}" placeholder="0"></label>
+          <div class="trust-checks">
+            <label class="trust-check"><input type="checkbox" checked><span>Бренд полотна и чертёж с проекцией проверены</span></label>
+            <label class="trust-check"><input type="checkbox" checked><span>Итоговая цена «под ключ» зафиксирована, скрытых доплат нет</span></label>
+            <label class="trust-check"><input type="checkbox" checked><span>Памятка по подготовке комнаты (1–1,5 м вдоль стен) получена</span></label>
+          </div>
           <div><span class="label">Подпись клиента${v.signature ? ' · сохранена ✓' : ''}</span><div class="sign"><canvas id="sign"></canvas><span>Распишитесь пальцем</span></div></div>
           <div class="row"><button class="btn btn--o grow" data-act="clearsign">Очистить</button><a class="btn btn--g grow" href="#sheet/${v.id}">${I.doc}Замерный лист PDF</a></div>
         </div>` : ''}
@@ -1145,19 +1390,21 @@ function vResult(id) {
 }
 
 function vPrice() {
+  const isBoss = activeRole === 'boss';
   const sections = [
-    ['Полотна (цена зависит от марки)', Object.values(PRICE.material).map(x => ({ ...x, u: 'м²' }))],
-    ['Профили и вставка по периметру', [...Object.values(PRICE.profile).filter(x => x.p > 0), ...Object.values(PRICE.insert).filter(x => x.p > 0), PRICE.film].map(x => ({ ...x, u: 'м.п.' }))],
-    ['Карнизы и ниши', [...Object.values(PRICE.cornice).filter(x => x.p > 0).map(x => ({ ...x, u: 'м.п.' })), PRICE.gardina, PRICE.pkPlug, PRICE.pkLedPack]],
-    ['Треки и световые линии', [PRICE.line, ...Object.values(PRICE.trackType).filter(x => x.p > 0).map(x => ({ ...x, u: 'м.п.' }))]],
-    ['Работы', [PRICE.light, PRICE.chand, PRICE.pipe, PRICE.pipeComplex, PRICE.corner]],
-    ['Светильники и лампы (товар)', Object.values(PRICE.lampModel).filter(x => x.p > 0).map(x => ({ ...x, u: 'шт' }))],
+    ['Полотна (цена зависит от марки)', Object.entries(PRICE.material).map(([k, x]) => ({ ...x, u: 'м²', pk: 'material.' + k }))],
+    ['Профили и вставка по периметру', [...Object.entries(PRICE.profile).filter(([, x]) => x.p > 0).map(([k, x]) => ({ ...x, pk: 'profile.' + k })), ...Object.entries(PRICE.insert).filter(([, x]) => x.p > 0).map(([k, x]) => ({ ...x, pk: 'insert.' + k })), { ...PRICE.film, pk: 'film' }].map(x => ({ ...x, u: 'м.п.' }))],
+    ['Карнизы и ниши', [...Object.entries(PRICE.cornice).filter(([, x]) => x.p > 0).map(([k, x]) => ({ ...x, u: 'м.п.', pk: 'cornice.' + k })), { ...PRICE.gardina, pk: 'gardina' }, { ...PRICE.pkPlug, pk: 'pkPlug' }, { ...PRICE.pkLedPack, pk: 'pkLedPack' }]],
+    ['Треки и световые линии', [{ ...PRICE.line, pk: 'line' }, ...Object.entries(PRICE.trackType).filter(([, x]) => x.p > 0).map(([k, x]) => ({ ...x, u: 'м.п.', pk: 'trackType.' + k }))]],
+    ['Работы', [{ ...PRICE.light, pk: 'light' }, { ...PRICE.chand, pk: 'chand' }, { ...PRICE.pipe, pk: 'pipe' }, { ...PRICE.pipeComplex, pk: 'pipeComplex' }, { ...PRICE.corner, pk: 'corner' }]],
+    ['Светильники и лампы (товар)', Object.entries(PRICE.lampModel).filter(([, x]) => x.p > 0).map(([k, x]) => ({ ...x, u: 'шт', pk: 'lampModel.' + k }))],
   ];
   return `
-  <div class="ph"><div><div class="eyebrow">Справочник по вашим бланкам</div><h1>Прайс</h1></div></div>
-  <div class="card pad"><div class="demo-note" style="margin-bottom:14px">Базовые цены взяты из ваших замерных листов. В рабочей версии руководитель правит их в админке, а у замерщиков они обновляются сами.</div>
+  ${roleMobBar()}
+  <div class="ph"><div><div class="eyebrow">${isBoss ? 'Режим директора · цены обновляются сразу во всех сметах' : 'Справочник по вашим бланкам'}</div><h1>Прайс</h1></div></div>
+  <div class="card pad">
   <div class="scroll-x"><table class="table"><thead><tr><th>Позиция</th><th class="r">Ед.</th><th class="r">Цена</th></tr></thead><tbody>
-  ${sections.map(([title, items]) => `<tr class="room-h"><td colspan="3">${title}</td></tr>` + items.map(x => `<tr><td>${x.t}</td><td class="r">${x.u}</td><td class="r">${rub(x.p)}</td></tr>`).join('')).join('')}
+  ${sections.map(([title, items]) => `<tr class="room-h"><td colspan="3">${title}</td></tr>` + items.map(x => `<tr><td>${x.t}</td><td class="r">${x.u}</td><td class="r">${isBoss ? `<input class="inline-num" inputmode="numeric" data-pricekey="${x.pk}" value="${x.p}" aria-label="${esc(x.t)}">` : rub(x.p)}</td></tr>`).join('')).join('')}
   </tbody></table></div></div>`;
 }
 
@@ -1183,11 +1430,17 @@ function vBoss() {
   ${roleMobBar()}
   <div class="ph"><div><div class="eyebrow">Руководитель · эта неделя</div><h1>Контроль замеров</h1></div>
     <button class="btn btn--o" data-act="reset">Сбросить демо</button></div>
-  <div class="kpis">
+  <div class="kpis--5">
     <div class="card kpi"><span class="muted" style="font-weight:700;font-size:13px">Замеров</span><b>38</b><small class="up">+12% к прошлой</small></div>
     <div class="card kpi"><span class="muted" style="font-weight:700;font-size:13px">Конверсия в договор</span><b>45%</b><small class="up">+4 п.п.</small></div>
     <div class="card kpi"><span class="muted" style="font-weight:700;font-size:13px">Средний чек</span><b class="num">${rub(41200)}</b><small class="down">−3%</small></div>
+    <div class="card kpi"><span class="muted" style="font-weight:700;font-size:13px">Валовая маржа</span><b>41%</b><small class="up">цель ≥ 38%</small></div>
     <div class="card kpi" style="background:var(--primary);border-color:var(--primary);color:#fff"><span style="font-weight:700;font-size:13px;color:#B5C4BC">Договоров на сумму</span><b class="num" style="color:var(--yellow)">${rub(700400)}</b><small style="color:#B5C4BC">17 договоров</small></div>
+  </div>
+  <div class="redflags">
+    <div class="redflag"><span>GPS-аномалия: Ильнар С. отметился в 2,4 км от адреса (ул. Амирхана, 21) и закрыл визит за 14 мин</span><span class="chip chip--r">Разобрать</span></div>
+    ${S.visits.filter(v => (v.discount || 0) > 5 && !v.discApproved).map(v => `<div class="redflag"><span>Скидка −${v.discount}% по адресу ${esc(v.addr)} (${esc(v.measurer || 'Айдар Г.')}) — выше лимита 5%</span><span class="row" style="gap:6px"><button class="btn btn--g" style="min-height:36px;padding:0 12px;font-size:13px" data-act="appdisc" data-id="${v.id}">Согласовать</button><button class="btn btn--o" style="min-height:36px;padding:0 12px;font-size:13px" data-act="rejdisc" data-id="${v.id}">Сбросить на 5%</button></span></div>`).join('')}
+    ${S.visits.flatMap(v => (v.instExtras || []).filter(x => x.status === 'pending').map(x => `<div class="redflag"><span>Допработа бригады (${esc(v.addr)}): ${esc(x.title)} · ${rub(x.price)}</span><span class="row" style="gap:6px"><button class="btn btn--g" style="min-height:36px;padding:0 12px;font-size:13px" data-act="appinstex" data-id="${v.id}" data-eid="${x.id}">Согласовать</button><button class="btn btn--o" style="min-height:36px;padding:0 12px;font-size:13px" data-act="rejinstex" data-id="${v.id}" data-eid="${x.id}">Отклонить</button></span></div>`)).join('')}
   </div>
   <div class="card pad" style="margin-bottom:16px"><h2 style="margin-bottom:12px">Замерщики</h2>
     <div class="scroll-x"><table class="table"><thead><tr><th>Сотрудник</th><th class="r">Замеры</th><th class="r">Договоры</th><th class="r">Конверсия</th><th class="r">Ср. чек</th><th class="r">На объекте</th><th class="r">Опоздания</th></tr></thead><tbody>
@@ -1234,6 +1487,7 @@ function buildProcurement(visits) {
           add('cornice', 'Гардина 2-рядная к БП-40', cn.len, 'м.п.');
         } else {
           add('cornice', 'Карниз ' + (cn.type === 'pk14_led' ? 'ПК-14' : PRICE.cornice[cn.type].t), cn.len, 'м.п.');
+          add('cornice', 'Монтажные уголки и бегунки к ПК', Math.ceil(cn.len * 3), 'шт');
         }
         if ((cn.type === 'pk14' || cn.type === 'pk14_led') && cn.plugs > 0) add('cornice', 'Торцевые заглушки ПК-14', cn.plugs, 'шт');
         if (cn.type === 'pk14_led') add('cornice', 'Комплект подсветки 5 м + блок питания', cn.ledPacks > 0 ? cn.ledPacks : Math.ceil(cn.len / 5), 'шт');
@@ -1241,16 +1495,21 @@ function buildProcurement(visits) {
       if (r.lights.length) add('light', 'Платформа + термокольцо GX53', r.lights.length, 'шт');
       if (r.chand > 0) add('light', 'Закладная под люстру', r.chand, 'шт');
       const lm2 = roomLineMeters(r);
-      if (lm2 > 0) add('light', 'Световая линия (профиль + рассеиватель + лента)', lm2, 'м.п.');
+      if (lm2 > 0) {
+        add('light', 'Световая линия (профиль + рассеиватель + лента)', lm2, 'м.п.');
+        add('light', 'Блок питания LED 24V (запас мощности +20%)', Math.max(1, Math.ceil(lm2 / 5)), 'шт');
+      }
+      if (r.profile === 'float') add('light', 'Блок питания LED 24V для парящего (запас +20%)', Math.max(1, Math.ceil(g.perim / 10)), 'шт');
       if (r.trackType && r.trackType !== 'none' && r.track > 0) add('light', PRICE.trackType[r.trackType].t, r.track, 'м.п.');
       (r.pipes || []).forEach(d => add('pipes', `Обвод трубы ${d}Ø`, 1, 'шт'));
       if (r.complexPipes > 0) add('pipes', 'Сложный обвод трубы (комплект)', r.complexPipes, 'шт');
     });
   });
+  const wideRoom = visits.some(v => v.rooms.some(r => Math.min(r.dims?.a || 0, r.dims?.b || 0) > 320));
   return [
-    ['Полотна (с указанием площади)', Object.entries(groups.canvas).map(([t, x]) => ({ t, qty: x.qty, u: x.u, note: `к заказу с раскроем ≈ ${(x.qty * 1.1).toFixed(1).replace('.', ',')} м²` }))],
-    ['Профили, вставка, плёнка', Object.entries(groups.profile).map(([t, x]) => ({ t, qty: x.qty, u: x.u, note: t.includes('Багет') || t.includes('Профиль') || t.includes('Теневой') || t.includes('Парящий') ? `${Math.ceil(x.qty / 2.5)} хлыстов по 2,5 м` : '' }))],
-    ['Карнизы и комплектующие', Object.entries(groups.cornice).map(([t, x]) => ({ t, qty: x.qty, u: x.u, note: '' }))],
+    ['Полотна (с учётом усадки 7–9%)', Object.entries(groups.canvas).map(([t, x]) => ({ t, qty: x.qty, u: x.u, note: `раскрой с усадкой ≈ ${(x.qty * 0.92).toFixed(1).replace('.', ',')} м²${wideRoom ? ' · есть ширина >3,2 м (рулон 3,6/5,0 м)' : ''}` }))],
+    ['Профили, вставка, плёнка (хлысты 2,5 м +7% подрезка)', Object.entries(groups.profile).map(([t, x]) => ({ t, qty: x.qty, u: x.u, note: t.includes('Багет') || t.includes('Профиль') || t.includes('Теневой') || t.includes('Парящий') ? `${Math.ceil(x.qty * 1.07 / 2.5)} хлыстов по 2,5 м` : '' }))],
+    ['Карнизы и комплектующие (ПК в хлыстах 3,2 м)', Object.entries(groups.cornice).map(([t, x]) => ({ t, qty: x.qty, u: x.u, note: t.includes('ПК-') ? `${Math.ceil(x.qty * 1.05 / 3.2)} хлыстов по 3,2 м` : '' }))],
     ['Освещение, линии, треки', Object.entries(groups.light).map(([t, x]) => ({ t, qty: x.qty, u: x.u, note: '' }))],
     ['Обводы труб', Object.entries(groups.pipes).map(([t, x]) => ({ t, qty: x.qty, u: x.u, note: '' }))],
   ].filter(([, items]) => items.length > 0);
@@ -1305,15 +1564,19 @@ function vBuy() {
     <div class="card kpi" style="background:var(--primary);border-color:var(--primary);color:#fff"><span style="font-weight:700;font-size:13px;color:#B5C4BC">Сумма договоров</span><b class="num" style="color:var(--yellow)">${rub(totalRev)}</b><small style="color:#B5C4BC">выручка по выборке</small></div>
   </div>
   ${sections.length ? `<div class="card pad"><div class="scroll-x"><table class="table">
-    <thead><tr><th class="no-print" style="width:36px"></th><th>Позиция для закупа</th><th>Примечание</th><th class="r">Кол-во</th></tr></thead>
+    <thead><tr><th class="no-print" style="width:36px"></th><th>Позиция для закупа</th><th>Примечание</th><th class="r">Нужно</th><th class="r no-print">На складе</th><th class="r">К заказу</th></tr></thead>
     <tbody>
-      ${sections.map(([title, items]) => `<tr class="room-h"><td colspan="4">${title}</td></tr>` + items.map(it => {
+      ${sections.map(([title, items]) => `<tr class="room-h"><td colspan="6">${title}</td></tr>` + items.map(it => {
         const ok = boughtSet.has(it.t);
+        const stock = (S.stock && S.stock[it.t]) || 0;
+        const need = Math.max(0, Math.round((it.qty - stock) * 100) / 100);
         return `<tr style="${ok ? 'opacity:.5;text-decoration:line-through' : ''}">
           <td class="no-print"><label class="chk-hit"><input type="checkbox" data-buychk="${esc(it.t)}" aria-label="Отметить купленным: ${esc(it.t)}" ${ok ? 'checked' : ''}></label></td>
           <td style="font-weight:700">${esc(it.t)}</td>
           <td class="muted" style="font-size:13px">${esc(it.note)}</td>
-          <td class="r" style="font-weight:800">${String(it.qty).replace('.', ',')}\u00a0${it.u}</td>
+          <td class="r">${String(it.qty).replace('.', ',')}\u00a0${it.u}</td>
+          <td class="r no-print"><input class="inline-num" style="width:72px" inputmode="decimal" data-stock="${esc(it.t)}" value="${stock || ''}" placeholder="0"></td>
+          <td class="r" style="font-weight:800;color:${need === 0 ? 'var(--secondary)' : 'inherit'}">${String(need).replace('.', ',')}\u00a0${it.u}</td>
         </tr>`;
       }).join('')).join('')}
     </tbody>
@@ -1525,6 +1788,70 @@ $view.addEventListener('click', e => {
   const act = el.dataset.act, v = V(el.dataset.id || current.a), r = curRoom();
   switch (act) {
     case 'role': setRole(el.dataset.k); return;
+    case 'dist': activeDistrict = el.dataset.k; render(false); return;
+    case 't2confirm': v.confirmedT2 = !v.confirmedT2; toast(v.confirmedT2 ? 'Выезд подтверждён за 2 часа (T-2ч)' : 'Отметка T-2ч снята'); break;
+    case 'crmobj': v.objection = v.objection === el.dataset.k ? null : el.dataset.k; toast(v.objection ? `Возражение: ${v.objection}` : 'Возражение снято'); break;
+    case 'crmtpl': {
+      const txt = buildFollowupText(v, el.dataset.k);
+      if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
+      window.open(`https://wa.me/${v.phone.replace(/\D/g, '')}?text=${encodeURIComponent(txt)}`, '_blank', 'noopener');
+      toast('Шаблон дожима открыт в WhatsApp и скопирован');
+      return;
+    }
+    case 'cloneopts': {
+      if (!v || !r) return;
+      v.rooms.forEach(rm => { rm.material = r.material; rm.profile = r.profile; rm.insert = r.insert; });
+      toast(`Полотно и профиль применены ко всем комнатам (${v.rooms.length})`);
+      break;
+    }
+    case 'instchk': {
+      v.instChecks = v.instChecks || {};
+      v.instChecks[el.dataset.k] = !v.instChecks[el.dataset.k];
+      toast(v.instChecks[el.dataset.k] ? 'Пункт отмечен' : 'Отметка снята');
+      break;
+    }
+    case 'crmtier': v.tier = el.dataset.k; toast('Тариф обновлён: ' + rub(visitTotal(v))); break;
+    case 'gift': v.gift = v.gift === el.dataset.k ? '' : el.dataset.k; toast(v.gift ? 'Подарок закреплён: ' + v.gift : 'Подарок снят'); break;
+    case 'appdisc': v.discApproved = true; toast('Скидка согласована'); break;
+    case 'rejdisc': v.discount = 5; v.discApproved = true; toast('Скидка ограничена до 5%'); break;
+    case 'addinstex': {
+      const tpl = INST_EXTRAS[+el.dataset.i];
+      if (tpl) {
+        v.instExtras = v.instExtras || [];
+        v.instExtras.push({ id: uid(), title: tpl.title, price: tpl.price, status: 'pending' });
+        toast('Отправлено директору на согласование');
+      }
+      break;
+    }
+    case 'appinstex': {
+      const ex = (v.instExtras || []).find(x => x.id === el.dataset.eid);
+      if (ex) { ex.status = 'approved'; toast('Допработа согласована и добавлена в ведомость'); }
+      break;
+    }
+    case 'rejinstex': {
+      const ex = (v.instExtras || []).find(x => x.id === el.dataset.eid);
+      if (ex) { ex.status = 'rejected'; toast('Допработа отклонена'); }
+      break;
+    }
+    case 'duproom': {
+      const src = v.rooms.find(x => x.id === el.dataset.r);
+      if (src) {
+        const copy = JSON.parse(JSON.stringify(src));
+        copy.id = uid(); copy.name = src.name + ' (копия)'; copy.photos = 0; copy.videos = 0;
+        v.rooms.push(copy); toast('Комната продублирована');
+      }
+      break;
+    }
+    case 'addtpl': {
+      const tpl = ROOM_TEMPLATES.find(t => t.id === el.dataset.k);
+      if (tpl) {
+        const prev = v.rooms[v.rooms.length - 1];
+        const nr = { id: uid(), name: tpl.name, shape: tpl.shape, dims: tpl.dims ? { ...tpl.dims } : { a: 400, b: 300, c: 0, d: 0 }, linkParallel: true, rot: 0, pts: tpl.pts ? tpl.pts.map(q => [...q]) : [], closed: !!tpl.pts, diags: {}, showDiags: false, lights: [], lightLines: [], chandeliers: [], chand: 0, trackType: 'none', track: 0, cornices: [], insert: prev ? prev.insert : 'none', film: prev ? !!prev.film : false, pipes: [], pipePts: [], complexPipes: 0, material: prev ? prev.material : 'bauf', profile: prev ? prev.profile : 'std', photos: 0, videos: 0 };
+        if (tpl.tile) { v.techTags = v.techTags || []; if (!v.techTags.includes('Керамогранит')) v.techTags.push('Керамогранит'); }
+        v.rooms.push(nr); save(); activePick = { kind: 'edge', idx: 0 }; location.hash = `#room/${v.id}/${nr.id}`; return;
+      }
+      break;
+    }
     case 'rtab': roomTab = el.dataset.k; render(false); window.scrollTo({ top: 0 }); return;
     case 'crmtab': crmTab = el.dataset.k; render(false); return;
     case 'crmwin': v.outcome = 'contract'; v.status = 'done'; buySelected = null; toast('Заявка дожата в договор! Попала в Закуп и Монтаж'); break;
@@ -1588,6 +1915,22 @@ $view.addEventListener('click', e => {
       break;
     }
     case 'pbrush': pipeBrush = +el.dataset.d; break;
+    case 'cpreset': cornicePreset = el.dataset.v === 'full' ? 'full' : parseFloat(el.dataset.v); break;
+    case 'clen': {
+      const cn = r.cornices[+el.dataset.i];
+      if (cn) {
+        const maxM = cn.edge != null ? Math.round(edgeLen(r, cn.edge) / 10) / 10 : 10;
+        cn.len = Math.min(maxM, parseFloat(el.dataset.v));
+        cn.autoLen = false;
+        cn.align = cn.align || 'center';
+      }
+      break;
+    }
+    case 'calign': {
+      const cn = r.cornices[+el.dataset.i];
+      if (cn) cn.align = el.dataset.v;
+      break;
+    }
     case 'clearcornice': r.cornices = []; break;
     case 'addcornice': {
       r.cornices = r.cornices || [];
@@ -1741,8 +2084,13 @@ $view.addEventListener('click', e => {
       if (activePick && activePick.kind === 'edge') {
         if (val >= 10) applyEdgeLen(r, activePick.idx, val);
         const total = poly(r).length;
-        const nextIdx = (activePick.idx + 1) % total;
-        activePick = (r.shape === 'rect' && r.linkParallel !== false && activePick.idx === 1) ? null : { kind: 'edge', idx: nextIdx };
+        const isLast = (r.shape === 'rect' && r.linkParallel !== false && activePick.idx === 1) || activePick.idx >= total - 1;
+        if (isLast) {
+          activePick = null;
+          toast('Размеры стен сохранены');
+        } else {
+          activePick = { kind: 'edge', idx: activePick.idx + 1 };
+        }
       } else if (activePick && activePick.kind === 'diag') {
         if (val >= 10) { r.diags = r.diags || {}; r.diags[activePick.k] = val; }
         activePick = null;
@@ -1796,6 +2144,38 @@ $view.addEventListener('change', e => {
   const r = curRoom(), t = e.target;
   if (t.dataset.assign) { const vv = V(t.dataset.assign); if (vv) { vv.measurer = t.value; save(); toast('Назначен: ' + t.value); } return; }
   if (t.dataset.mgrnote) { const vv = V(t.dataset.mgrnote); if (vv) { vv.mgrNote = t.value; save(); toast('Заметка сохранена'); } return; }
+  if (t.dataset.compprice) { const vv = V(t.dataset.compprice); if (vv) { vv.compPrice = parseInt(t.value.replace(/\D/g, '')) || 0; save(); render(false); } return; }
+  if (t.dataset.pricekey) {
+    const val = Math.max(0, parseInt(t.value.replace(/\D/g, '')) || 0);
+    S.priceOverrides = S.priceOverrides || {};
+    S.priceOverrides[t.dataset.pricekey] = val;
+    applyPriceOverrides(); save(); render(false); toast('Прайс обновлён'); return;
+  }
+  if (t.dataset.stock) {
+    const val = Math.max(0, parseFloat(t.value.replace(',', '.')) || 0);
+    S.stock = S.stock || {};
+    S.stock[t.dataset.stock] = val;
+    save(); render(false); return;
+  }
+  if (t.dataset.clen != null && r) {
+    const cn = r.cornices && r.cornices[+t.dataset.clen];
+    if (cn) {
+      const parsed = parseFloat(t.value.replace(',', '.'));
+      if (!isNaN(parsed) && parsed > 0) {
+        const maxM = cn.edge != null ? Math.round(edgeLen(r, cn.edge) / 10) / 10 : 30;
+        cn.len = Math.max(0.2, Math.min(maxM, Math.round(parsed * 100) / 100));
+        cn.autoLen = false;
+        cn.align = cn.align || 'center';
+      }
+      save(); render(false);
+    }
+    return;
+  }
+  if (t.hasAttribute('data-cpreset-inp')) {
+    const parsed = parseFloat(t.value.replace(',', '.'));
+    cornicePreset = (!isNaN(parsed) && parsed >= 0.2) ? Math.round(parsed * 100) / 100 : 'full';
+    render(false); return;
+  }
   if (t.dataset.buychk != null) { if (t.checked) boughtSet.add(t.dataset.buychk); else boughtSet.delete(t.dataset.buychk); render(false); return; }
   if (t.dataset.dim && r) { const val = Math.max(10, Math.min(3000, parseInt(t.value.replace(/\D/g, '')) || 0)); r.dims[t.dataset.dim] = val; if (r.shape === 'l') { r.dims.c = Math.min(r.dims.c, r.dims.a - 10); r.dims.d = Math.min(r.dims.d, r.dims.b - 10); } r.lights = r.lights.filter(l => inside(l, poly(r))); syncCornices(r); save(); render(false); }
   if (t.dataset.diag && r) { r.diags = r.diags || {}; r.diags[t.dataset.diag] = Math.max(10, parseInt(t.value.replace(/\D/g, '')) || 0); save(); render(false); }
@@ -1886,6 +2266,13 @@ function bindSketch() {
 
   svg.addEventListener('pointerdown', e => {
     const r = curRoom();
+    const dc = e.target.closest('[data-del-cornice]');
+    if (dc && r && r.cornices) {
+      e.stopPropagation();
+      r.cornices.splice(+dc.dataset.delCornice, 1);
+      save(); render(false); toast('Карниз удалён');
+      return;
+    }
     const ep = e.target.closest('[data-edge]');
     if (ep) { activePick = { kind: 'edge', idx: +ep.dataset.edge }; render(false); return; }
     const dp = e.target.closest('[data-dpill]');
@@ -1916,9 +2303,19 @@ function bindSketch() {
           r.cornices.splice(ex, 1);
           toast('Карниз убран со стены ' + String.fromCharCode(65 + i));
         } else {
-          const lenM = Math.max(0.5, Math.round(edgeLen(r, i) / 10) / 10);
-          r.cornices.push({ id: uid(), type: 'pk15', len: lenM, edge: i, autoLen: true, plugs: 0, ledPacks: 0 });
-          toast('Добавлен карниз на стену ' + String.fromCharCode(65 + i));
+          const wallM = Math.max(0.5, Math.round(edgeLen(r, i) / 10) / 10);
+          const isShort = cornicePreset !== 'full' && Number(cornicePreset) < wallM;
+          const lenM = isShort ? Number(cornicePreset) : wallM;
+          let align = 'center';
+          if (isShort) {
+            const [wx, wy] = toWorld(e);
+            const ps = poly(r), a = ps[i], b = ps[(i + 1) % ps.length];
+            const dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy || 1;
+            const proj = ((wx - a[0]) * dx + (wy - a[1]) * dy) / l2;
+            align = proj < 0.33 ? 'left' : proj > 0.67 ? 'right' : 'center';
+          }
+          r.cornices.push({ id: uid(), type: 'pk15', len: lenM, edge: i, autoLen: !isShort, align, plugs: 0, ledPacks: 0 });
+          toast(isShort ? `Короткий карниз ${String(lenM).replace('.', ',')} м на стене ${String.fromCharCode(65 + i)}` : `Карниз на всю стену ${String.fromCharCode(65 + i)}`);
         }
         save(); render(false);
         return;
@@ -2042,8 +2439,33 @@ function initSign() {
   };
 }
 
-/* ---------- Таймер на объекте ---------- */
+/* ---------- Таймер на объекте, Полевой режим и синхронизация заявок ---------- */
 setInterval(() => document.querySelectorAll('[data-timer]').forEach(el => { el.textContent = clock(Date.now() - +el.dataset.timer); }), 1000);
+
+const $sunToggle = document.getElementById('sunToggle');
+if ($sunToggle) $sunToggle.addEventListener('click', () => { sunMode = !sunMode; updateSyncUI(); toast(sunMode ? 'Включён высококонтрастный режим «Солнце»' : 'Обычный режим интерфейса'); });
+window.addEventListener('online', updateSyncUI);
+window.addEventListener('offline', updateSyncUI);
+updateSyncUI();
+
+fetch('/api/crm/leads').then(r => r.ok ? r.json() : null).then(data => {
+  if (!data || !Array.isArray(data.leads) || !data.leads.length) return;
+  let added = 0;
+  data.leads.forEach(l => {
+    if (!S.visits.some(v => v.id === l.id)) {
+      S.visits.unshift({
+        id: l.id, createdAt: l.createdAt || Date.now(), time: l.time || '18:00', measurer: 'Айдар Г.',
+        addr: l.city ? `${l.city} · новая заявка` : 'Уточнить адрес', flat: '', district: l.city || 'Казань',
+        client: l.client || 'Клиент с сайта', phone: l.phone || '', source: l.source || 'Сайт',
+        note: l.note || '', status: 'planned', checkin: null, checkout: null, outcome: null, reason: null,
+        callbackAt: '', mgrNote: '', prepay: 0, tier: 'opt', discount: 0, installed: false,
+        techTags: [], lampModel: 'none', extras: [], rooms: []
+      });
+      added++;
+    }
+  });
+  if (added) { save(); render(false); toast(`Новых заявок с сайта: ${added}`); }
+}).catch(() => {});
 
 render();
 })();

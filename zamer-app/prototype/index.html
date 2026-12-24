@@ -1,12 +1,17 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="ru">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#062619">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="assets/logo.webp">
 <title>Замер · Всем потолок</title>
 <link rel="icon" href="assets/logo.webp">
-<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="app.css?v=7">
 </head>
 <body>
 <div class="app" id="app">
@@ -27,6 +32,10 @@
       <button data-role="boss" aria-pressed="false">Директор</button>
       <button data-role="installer" aria-pressed="false">Монтаж</button>
     </div>
+    <div class="side__meta">
+      <button type="button" class="sync-pill" id="sunToggle" aria-pressed="false"><span class="sync-pill__dot" id="syncDot"></span><span id="syncText">Офлайн готов · Солнце: выкл</span></button>
+      <a class="side__home" href="/">← Вернуться на сайт</a>
+    </div>
     <div class="side__user" id="sideUser">
       <span class="avatar">АГ</span>
       <span><b>Айдар Г.</b><small>замерщик · Казань</small></span>
@@ -35,6 +44,6 @@
   <main class="main" id="view" tabindex="-1"></main>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="app.js"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>

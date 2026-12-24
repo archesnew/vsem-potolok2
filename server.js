@@ -6,6 +6,8 @@ const path = require('path');
 
 const PORT = Number(process.env.PORT) || 3000;
 const SITE_ROOT = path.join(__dirname, 'site');
+const CRM_LEADS_LIMIT = 50;
+const crmLeads = [];
 const TOKEN = process.env.TELEGRAM_BOT_TOKEN || '9239538519:AAF6BkSselHXNd4LKe4DUm6E82ucg0Lamow';
 const CHAT_ID = process.env.TELEGRAM_CHAT_ID || '-5142591306';
 const GREEN_API_URL = (process.env.GREEN_API_URL || 'https://api.green-api.com').replace(/\/$/, '');
@@ -310,6 +312,19 @@ async function handleLead(req, res) {
 
   const host = req.headers['x-forwarded-host'] || req.headers.host || 'localhost';
   const callBaseUrl = `https://${host}/api/lead`;
+
+  crmLeads.unshift({
+    id: 'lead_' + leadNum + '_' + tsMin,
+    createdAt: now.getTime(),
+    time: mskTime,
+    client: name || 'Клиент с сайта',
+    phone: phone || '',
+    city: cityLabel,
+    source: sourceLabel,
+    calc: calc || '',
+    note: [calc, interest, gift ? `Подарок: ${gift}` : '', slot ? `Удобно: ${slot}` : '', comment].filter(Boolean).join(' · ') || 'Заявка с сайта'
+  });
+  if (crmLeads.length > CRM_LEADS_LIMIT) crmLeads.length = CRM_LEADS_LIMIT;
   try {
     const tgData = await tgCall('sendMessage', {
       chat_id: CHAT_ID,
@@ -469,7 +484,7 @@ function serveStatic(req, res, pathname) {
     const isAsset = ['.woff2', '.woff', '.webp', '.png', '.jpg', '.jpeg', '.svg', '.ico'].includes(ext);
     res.writeHead(200, {
       'Content-Type': MIME[ext] || 'application/octet-stream',
-      'Cache-Control': isAsset ? 'public, max-age=2592000' : 'public, max-age=300'
+      'Cache-Control': isAsset ? 'public, max-age=2592000' : 'no-cache, no-store, must-revalidate'
     });
     res.end(content);
   });
@@ -485,6 +500,10 @@ const server = http.createServer((req, res) => {
   }
   if (p === '/api/lead' || p === '/backend/forms.php') {
     handleLead(req, res);
+    return;
+  }
+  if (p === '/api/crm/leads') {
+    sendJson(res, 200, { ok: true, leads: crmLeads });
     return;
   }
   if (p === '/api/telegram-webhook') {
