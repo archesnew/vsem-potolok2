@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<yml_catalog date="2026-12-12 09:48">
+<yml_catalog date="2026-12-25 10:05">
   <shop>
     <name>Всем-Потолок</name>
     <company>Всем-Потолок — Натяжные потолки в Казани</company>
@@ -26,8 +26,8 @@
         <param name="Регион">Казань</param>
         <param name="Годы опыта">10</param>
         <param name="Конверсия">100</param>
-        <param name="Рейтинг">4.9</param>
-        <param name="Число отзывов">48</param>
+        <param name="Рейтинг">4.7</param>
+        <param name="Число отзывов">55</param>
         <param name="Организация">true</param>
         <param name="Гарантия">15 лет</param>
       </offer>
@@ -42,8 +42,8 @@
         <param name="Регион">Казань</param>
         <param name="Годы опыта">10</param>
         <param name="Конверсия">100</param>
-        <param name="Рейтинг">4.9</param>
-        <param name="Число отзывов">48</param>
+        <param name="Рейтинг">4.7</param>
+        <param name="Число отзывов">55</param>
         <param name="Организация">true</param>
       </offer>
       <offer id="103" available="true">
@@ -57,8 +57,8 @@
         <param name="Регион">Казань</param>
         <param name="Годы опыта">10</param>
         <param name="Конверсия">100</param>
-        <param name="Рейтинг">4.9</param>
-        <param name="Число отзывов">48</param>
+        <param name="Рейтинг">4.7</param>
+        <param name="Число отзывов">55</param>
         <param name="Организация">true</param>
       </offer>
       <offer id="104" available="true">
@@ -72,8 +72,8 @@
         <param name="Регион">Казань</param>
         <param name="Годы опыта">10</param>
         <param name="Конверсия">100</param>
-        <param name="Рейтинг">4.9</param>
-        <param name="Число отзывов">48</param>
+        <param name="Рейтинг">4.7</param>
+        <param name="Число отзывов">55</param>
         <param name="Организация">true</param>
       </offer>
       <offer id="201" available="true">
@@ -87,8 +87,8 @@
         <param name="Регион">Казань</param>
         <param name="Годы опыта">10</param>
         <param name="Конверсия">100</param>
-        <param name="Рейтинг">4.9</param>
-        <param name="Число отзывов">48</param>
+        <param name="Рейтинг">4.7</param>
+        <param name="Число отзывов">55</param>
         <param name="Организация">true</param>
         <param name="Профиль">EuroKRAAB</param>
       </offer>
@@ -103,8 +103,8 @@
         <param name="Регион">Казань</param>
         <param name="Годы опыта">10</param>
         <param name="Конверсия">100</param>
-        <param name="Рейтинг">4.9</param>
-        <param name="Число отзывов">48</param>
+        <param name="Рейтинг">4.7</param>
+        <param name="Число отзывов">55</param>
         <param name="Организация">true</param>
       </offer>
       <offer id="203" available="true">
@@ -118,8 +118,8 @@
         <param name="Регион">Казань</param>
         <param name="Годы опыта">10</param>
         <param name="Конверсия">100</param>
-        <param name="Рейтинг">4.9</param>
-        <param name="Число отзывов">48</param>
+        <param name="Рейтинг">4.7</param>
+        <param name="Число отзывов">55</param>
         <param name="Организация">true</param>
       </offer>
       <offer id="204" available="true">
@@ -133,8 +133,8 @@
         <param name="Регион">Казань</param>
         <param name="Годы опыта">10</param>
         <param name="Конверсия">100</param>
-        <param name="Рейтинг">4.9</param>
-        <param name="Число отзывов">48</param>
+        <param name="Рейтинг">4.7</param>
+        <param name="Число отзывов">55</param>
         <param name="Организация">true</param>
       </offer>
       <offer id="205" available="true">
@@ -148,8 +148,8 @@
         <param name="Регион">Казань</param>
         <param name="Годы опыта">10</param>
         <param name="Конверсия">100</param>
-        <param name="Рейтинг">4.9</param>
-        <param name="Число отзывов">48</param>
+        <param name="Рейтинг">4.7</param>
+        <param name="Число отзывов">55</param>
         <param name="Организация">true</param>
       </offer>
       <offer id="301" available="true">
@@ -163,8 +163,8 @@
         <param name="Регион">Казань</param>
         <param name="Годы опыта">10</param>
         <param name="Конверсия">100</param>
-        <param name="Рейтинг">4.9</param>
-        <param name="Число отзывов">48</param>
+        <param name="Рейтинг">4.7</param>
+        <param name="Число отзывов">55</param>
         <param name="Организация">true</param>
       </offer>
       <offer id="302" available="true">
@@ -178,8 +178,8 @@
         <param name="Регион">Казань</param>
         <param name="Годы опыта">10</param>
         <param name="Конверсия">100</param>
-        <param name="Рейтинг">4.9</param>
-        <param name="Число отзывов">48</param>
+        <param name="Рейтинг">4.7</param>
+        <param name="Число отзывов">55</param>
         <param name="Организация">true</param>
       </offer>
       <offer id="303" available="true">
@@ -193,8 +193,8 @@
         <param name="Регион">Казань</param>
         <param name="Годы опыта">10</param>
         <param name="Конверсия">100</param>
-        <param name="Рейтинг">4.9</param>
-        <param name="Число отзывов">48</param>
+        <param name="Рейтинг">4.7</param>
+        <param name="Число отзывов">55</param>
         <param name="Организация">true</param>
       </offer>
       <offer id="401" available="true">
@@ -208,8 +208,8 @@
         <param name="Регион">Казань</param>
         <param name="Годы опыта">10</param>
         <param name="Конверсия">100</param>
-        <param name="Рейтинг">4.9</param>
-        <param name="Число отзывов">48</param>
+        <param name="Рейтинг">4.7</param>
+        <param name="Число отзывов">55</param>
         <param name="Организация">true</param>
       </offer>
       <offer id="501" available="true">
@@ -223,8 +223,8 @@
         <param name="Регион">Казань</param>
         <param name="Годы опыта">10</param>
         <param name="Конверсия">100</param>
-        <param name="Рейтинг">4.9</param>
-        <param name="Число отзывов">48</param>
+        <param name="Рейтинг">4.7</param>
+        <param name="Число отзывов">55</param>
         <param name="Организация">true</param>
       </offer>
       <offer id="502" available="true">
@@ -238,8 +238,8 @@
         <param name="Регион">Казань</param>
         <param name="Годы опыта">10</param>
         <param name="Конверсия">100</param>
-        <param name="Рейтинг">4.9</param>
-        <param name="Число отзывов">48</param>
+        <param name="Рейтинг">4.7</param>
+        <param name="Число отзывов">55</param>
         <param name="Организация">true</param>
       </offer>
       <offer id="503" available="true">
@@ -253,8 +253,8 @@
         <param name="Регион">Казань</param>
         <param name="Годы опыта">10</param>
         <param name="Конверсия">100</param>
-        <param name="Рейтинг">4.9</param>
-        <param name="Число отзывов">48</param>
+        <param name="Рейтинг">4.7</param>
+        <param name="Число отзывов">55</param>
         <param name="Организация">true</param>
       </offer>
     </offers>
