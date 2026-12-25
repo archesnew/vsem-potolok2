@@ -5361,16 +5361,17 @@ a.trust-bar__item:hover {
 }
 .vp-joint-diagram {
   background: #062619;
-  border-radius: 14px;
-  padding: 20px;
-  display: grid;
-  place-items: center;
-  min-height: 220px;
+  border-radius: 16px;
+  padding: 0;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  border: 1px solid rgba(6, 38, 25, 0.14);
+  box-shadow: 0 10px 28px rgba(6, 38, 25, 0.14);
 }
-.vp-joint-diagram svg {
+.vp-joint-diagram img {
   width: 100%;
-  max-width: 380px;
-  height: auto;
+  height: 100%;
+  object-fit: cover;
   display: block;
 }
 .vp-joint-info h3 {
