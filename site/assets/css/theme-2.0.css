@@ -5446,13 +5446,13 @@ a.trust-bar__item:hover {
 .vp-shield-card h3 {
   margin: 0;
   font-size: 19px;
-  color: #FFFFFF;
+  color: #FFFFFF !important;
   line-height: 1.3;
 }
 .vp-shield-card p {
   margin: 0;
   font-size: 14.5px;
-  color: rgba(255, 255, 255, 0.80);
+  color: rgba(255, 255, 255, 0.86) !important;
   line-height: 1.55;
 }
 .vp-shield-card ul {
@@ -5462,7 +5462,10 @@ a.trust-bar__item:hover {
   display: grid;
   gap: 6px;
   font-size: 13.5px;
-  color: #D1F5DF;
+  color: #D1F5DF !important;
+}
+.vp-shield-card strong {
+  color: #FFFFFF !important;
 }
 
 @media (max-width: 900px) {
