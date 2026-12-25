@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<yml_catalog date="2026-12-25 10:05">
+<yml_catalog date="2026-12-25 11:12">
   <shop>
     <name>Всем-Потолок</name>
     <company>Всем-Потолок — Натяжные потолки в Казани</company>
@@ -13,6 +13,7 @@
       <category id="3" parentId="1">Дизайнерские системы и освещение</category>
       <category id="4" parentId="1">Готовые решения по помещениям</category>
       <category id="5" parentId="1">Сервис и дополнительные услуги</category>
+          <category id="6" parentId="1">Натяжные потолки в Пензе</category>
     </categories>
     <offers>
       <offer id="101" available="true">
@@ -224,6 +225,48 @@
         <param name="Годы опыта">10</param>
         <param name="Конверсия">100</param>
         <param name="Организация">true</param>
+      </offer>
+          <offer id="601" available="true">
+        <name>Матовый натяжной потолок под ключ в Пензе (за м²)</name>
+        <url>https://xn----ctbjveepabgsr.xn--p1ai/penza/#calc</url>
+        <price>450</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>6</categoryId>
+        <picture>https://xn----ctbjveepabgsr.xn--p1ai/assets/img/cat-matte-sm.webp</picture>
+        <description>Белый матовый натяжной потолок под ключ в Пензе и Заречном: полотно, профиль по периметру, вставка и чистый монтаж с пылесосом. Гарантия 15 лет.</description>
+        <param name="Регион">Пенза</param>
+        <param name="Годы опыта">10</param>
+        <param name="Конверсия">100</param>
+        <param name="Организация">true</param>
+        <param name="Гарантия">15 лет</param>
+      </offer>
+      <offer id="602" available="true">
+        <name>Тканевый натяжной потолок Descor под ключ в Пензе (за м²)</name>
+        <url>https://xn----ctbjveepabgsr.xn--p1ai/penza/#calc</url>
+        <price>1350</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>6</categoryId>
+        <picture>https://xn----ctbjveepabgsr.xn--p1ai/assets/img/cat-fabric-sm.webp</picture>
+        <description>Дышащий тканевый потолок Descor без нагрева тепловой пушкой в Пензе. Чистый монтаж за 1 день, бесплатный замер.</description>
+        <param name="Регион">Пенза</param>
+        <param name="Годы опыта">10</param>
+        <param name="Конверсия">100</param>
+        <param name="Организация">true</param>
+        <param name="Гарантия">15 лет</param>
+      </offer>
+      <offer id="603" available="true">
+        <name>Натяжные потолки в 1-к квартиру в новостройках Пензы под ключ</name>
+        <url>https://xn----ctbjveepabgsr.xn--p1ai/novostroyki-penzy/</url>
+        <price>15600</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>6</categoryId>
+        <picture>https://xn----ctbjveepabgsr.xn--p1ai/assets/img/work-eurokraab-living.webp</picture>
+        <description>Комплексный монтаж натяжных потолков в 1-к квартире в новостройках Пензы (Арбековская застава, Лугометрия, Город Спутник) со скидкой 10%.</description>
+        <param name="Регион">Пенза</param>
+        <param name="Годы опыта">10</param>
+        <param name="Конверсия">100</param>
+        <param name="Организация">true</param>
+        <param name="Скидка">10% от 2 комнат</param>
       </offer>
     </offers>
   </shop>
