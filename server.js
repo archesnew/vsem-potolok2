@@ -494,6 +494,12 @@ const server = http.createServer((req, res) => {
   const urlObj = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
   const p = urlObj.pathname;
 
+  if (p === '/kazan' || p === '/kazan/' || p.startsWith('/kazan/')) {
+    const rest = p.replace(/^\/kazan\/?/, '');
+    res.writeHead(301, { Location: '/' + rest });
+    res.end();
+    return;
+  }
   if (p === '/health') {
     sendJson(res, 200, { ok: true });
     return;

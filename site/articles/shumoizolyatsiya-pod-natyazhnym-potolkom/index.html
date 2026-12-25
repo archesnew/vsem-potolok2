@@ -44,7 +44,7 @@
           "name": "Всем-Потолок",
           "logo": {
             "@type": "ImageObject",
-            "url": "https://xn----ctbjveepabgsr.xn--p1ai/public/logo.png?v=2"
+            "url": "https://xn----ctbjveepabgsr.xn--p1ai/assets/img/logo.webp"
           }
         },
         "datePublished": "2026-12-24",
@@ -137,7 +137,7 @@
   <header class="header">
     <div class="container header__in">
       <a class="logo" href="/" aria-label="Всем-Потолок — на главную">
-      <img class="logo__img" src="/public/logo.png?v=2" width="160" height="78" alt="Всем-Потолок — натяжные потолки" fetchpriority="high">
+      <img class="logo__img" src="/assets/img/logo.webp" width="160" height="78" alt="Всем-Потолок — натяжные потолки" fetchpriority="high">
     </a>
       <nav class="nav" aria-label="Основное меню"><a href="/catalog/">Каталог</a><a href="/prices/">Цены</a><a href="/works/">Наши работы</a><a href="/articles/">Статьи</a><a href="/reviews/">Отзывы</a><a href="/contacts/">Контакты</a></nav>
       <div class="header__actions">
@@ -152,10 +152,36 @@
           <span class="phone-pill__ico"><svg width="17" height="17" viewBox="0 0 20 20" fill="none"><path d="M4.2 2.5h3l1.4 3.6-2 1.4a12 12 0 0 0 5.9 5.9l1.4-2 3.6 1.4v3c0 .8-.7 1.5-1.5 1.4C8.6 16.6 3.4 11.4 2.8 4c-.1-.8.6-1.5 1.4-1.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></span>
           <span class="phone-pill__num">8 (843) 503-01-01</span>
         </a>
-        <button class="btn btn--primary btn--sm" data-modal="appointment">Замер бесплатно</button>
+        <button class="btn btn--primary btn--sm" data-modal-open="measure">Замер бесплатно</button>
+      
+        <button class="burger" data-burger aria-expanded="false" aria-label="Открыть меню"><span></span></button>
       </div>
     </div>
   </header>
+
+<div class="mobile-menu" data-mobile-menu>
+  <details class="city-select city-select--mobile">
+    <summary><span>Город:</span> <b data-city-current>Казань</b></summary>
+    <div class="city-select__menu">
+      <a href="/" data-city-link="kazan" aria-current="page">Казань</a>
+      <a href="/penza/" data-city-link="penza">Пенза</a>
+    </div>
+  </details>
+  <a class="mm-link" href="/catalog/">Каталог</a>
+  <a class="mm-link" href="/prices/">Цены</a>
+  <a class="mm-link" href="/works/">Наши работы</a>
+  <a class="mm-link" href="/articles/">Статьи</a>
+  <a class="mm-link" href="/reviews/">Отзывы</a>
+  <a class="mm-link" href="/contacts/">Контакты</a>
+  <div class="mm-cta">
+    <a class="btn btn--primary btn--block" href="/calculator/">Рассчитать смету</a>
+    <button class="btn btn--ghost btn--block" type="button" data-modal-open="measure">Замер бесплатно</button>
+  </div>
+  <div class="mm-contacts">
+    <a href="tel:+78435030101">8 (843) 503-01-01</a>
+    ежедневно с 9:00 до 21:00
+  </div>
+</div>
 
   <main id="content">
     <div class="page-head city-page-head">
@@ -513,6 +539,13 @@
           <input type="tel" name="phone" class="input" placeholder="+7 (___) ___-__-__" required>
           <button type="submit" class="btn btn--primary">Вызвать замерщика</button>
         </form>
+        <div data-art-msg-cta style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid #D4E8DC;font-size:13px;color:#4A5568">
+          <span>★ <strong>4,7 в 2ГИС</strong> (55 оценок) · Без навязчивых звонков и спама</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <a href="https://wa.me/79274737177?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%9D%D1%83%D0%B6%D0%B5%D0%BD%20%D1%80%D0%B0%D1%81%D1%87%D1%91%D1%82%20%D0%BF%D0%BE%D1%82%D0%BE%D0%BB%D0%BA%D0%B0%20%D0%B2%20%D0%9A%D0%B0%D0%B7%D0%B0%D0%BD%D0%B8" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;padding:6px 12px;border-radius:8px;background:#25D366;color:#fff;font-weight:700;text-decoration:none;font-size:13px">Расчёт в WhatsApp</a>
+            <a href="https://t.me/+79274737177" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;padding:6px 12px;border-radius:8px;background:#26A5E4;color:#fff;font-weight:700;text-decoration:none;font-size:13px">Расчёт в Telegram</a>
+          </div>
+        </div>
       </div>
 
       <div style="margin-top:30px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;border-top:1px solid #E2E8F0;padding-top:20px">
@@ -524,48 +557,115 @@
 
   <footer class="footer">
   <div class="container">
-    <div class="footer__main">
-      <a class="footer__logo" href="/" aria-label="Всем-Потолок — на главную">
-        <img src="/public/logo.png?v=2" width="130" height="63" loading="lazy" decoding="async" alt="Всем-Потолок">
-        <div class="footer__brand-text">
-          <span class="footer__brand-tag">Казань · Чистый монтаж без пыли</span>
-        </div>
-      </a>
-
-      <nav class="footer__nav" aria-label="Навигация в подвале">
-        <a href="/works/">Наши работы</a>
-        <a href="/calculator/">Калькулятор</a>
-        <a href="/prices/">Цены</a>
-        <a href="/reviews/">Отзывы</a>
-        <a href="/about/">О компании</a>
-        <a href="/contacts/">Контакты</a>
-      </nav>
-
-      <div class="footer__action">
-        <a class="footer__phone" href="tel:+78435030101">8 (843) 503-01-01</a>
-        <div class="footer__messengers">
-          <a class="footer__msg-pill footer__msg-pill--wa" href="https://wa.me/79274737177" target="_blank" rel="noopener" title="WhatsApp">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 2a8 8 0 1 1-4.1 14.9l-.3-.2-2.9.8.8-2.8-.2-.3A8 8 0 0 1 12 4Zm-3 4c-.2 0-.5 0-.7.3-.3.3-.9.9-.9 2s.9 2.3 1 2.4c.1.2 1.8 2.9 4.5 3.9 2.2.9 2.7.7 3.2-.1.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.6-.3l-2-1c-.3-.1-.5-.1-.7.1l-.9 1.1c-.2.2-.3.2-.6.1a6.5 6.5 0 0 1-3.2-2.8c-.2-.4 0-.5.1-.7l.5-.6c.1-.2.2-.3.3-.5v-.5L10 8.4c-.2-.4-.4-.4-.6-.4H9Z"/></svg>
-            <span>WhatsApp</span>
-          </a>
-          <a class="footer__msg-pill footer__msg-pill--tg" href="https://t.me/+79274737177" target="_blank" rel="noopener" title="Telegram">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.75-.55 2.92-1.27 4.86-2.11 5.83-2.52 2.77-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z"/></svg>
-            <span>Telegram</span>
-          </a>
-          <a class="footer__msg-pill footer__msg-pill--max" href="https://max.ru/" target="_blank" rel="noopener" title="MAX">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.03 2 11c0 2.87 1.5 5.43 3.86 7.03V21l3.02-1.66c1 .33 2.06.51 3.12.51 5.52 0 10-4.03 10-9s-4.48-9-10-9zm3.5 12.2h-1.8l-1.7-3.8-1.7 3.8H8.5V7.8h1.8v3.9l1.4-3.2h1.6l1.4 3.2V7.8h1.8v6.4z"/></svg>
-            <span>MAX</span>
-          </a>
+    <div class="footer__top">
+      <div class="footer__brand-col">
+        <a class="footer__logo" href="/" aria-label="Всем-Потолок — на главную">
+          <img src="/assets/img/logo.webp" width="130" height="63" loading="lazy" decoding="async" alt="Всем-Потолок">
+          <div class="footer__brand-text">
+            <span class="footer__brand-tag">Казань · Чистый монтаж без пыли</span>
+          </div>
+        </a>
+        <div class="footer__nap">
+          <a class="footer__phone" href="tel:+78435030101">8 (843) 503-01-01</a>
+          <p class="footer__nap-line">Казань, ул. Гладилова, 55А</p>
+          <p class="footer__nap-line">Ежедневно с 9:00 до 21:00</p>
+          <div class="footer__cities">
+            <span>Города:</span>
+            <a href="/" aria-current="page">Казань</a>
+            <span>·</span>
+            <a href="/penza/">Пенза</a>
+          </div>
         </div>
       </div>
+
+      <nav class="footer__columns" aria-label="Навигация в подвале">
+        <div class="footer__col">
+          <h3 class="footer__col-title">Потолки и свет</h3>
+          <a href="/catalog/">Весь каталог</a>
+          <a href="/paryashchie-potolki/">Парящие потолки</a>
+          <a href="/tenevoy-profil/">Теневой профиль EuroKRAAB</a>
+          <a href="/beshchelevye-potolki/">Бесщелевые KRAAB</a>
+          <a href="/svetovye-linii/">Световые линии</a>
+          <a href="/trekovoe-osveshchenie/">Трековое освещение</a>
+          <a href="/skrytyy-karniz/">Скрытый карниз ПК-5</a>
+          <a href="/elektrokarnizy/">Электрокарнизы</a>
+          <a href="/konstructor-sveta/">Конструктор света</a>
+        </div>
+
+        <div class="footer__col">
+          <h3 class="footer__col-title">По помещениям и ЖК</h3>
+          <a href="/v-gostinuyu/">В гостиную</a>
+          <a href="/v-spalnyu/">В спальню</a>
+          <a href="/na-kuhnyu/">На кухню</a>
+          <a href="/v-vannuyu/">В ванную</a>
+          <a href="/v-detskuyu/">В детскую</a>
+          <a href="/na-balkon/">На балкон</a>
+          <a href="/v-chastnyy-dom/">В частный дом</a>
+          <a href="/novostroyki-kazani/">Новостройки Казани</a>
+          <a href="/zhk-art-city/">ЖК ART City</a>
+          <a href="/zhk-vesna/">ЖК Весна</a>
+          <a href="/zhk-salavat-kupere/">ЖК Салават Купере</a>
+        </div>
+
+        <div class="footer__col">
+          <h3 class="footer__col-title">Полотна и услуги</h3>
+          <a href="/polotna-bauf/">Полотна Bauf (Германия)</a>
+          <a href="/polotna-descor/">Ткань Descor</a>
+          <a href="/polotna-msd/">Полотна MSD Premium</a>
+          <a href="/lumfer/">Системы LumFer</a>
+          <a href="/posle-zatopleniya/">Слив воды после потопа</a>
+          <a href="/dlya-biznesa/">Для бизнеса и офисов</a>
+        </div>
+
+        <div class="footer__col">
+          <h3 class="footer__col-title">Компания и помощь</h3>
+          <a href="/prices/">Цены</a>
+          <a href="/calculator/">Калькулятор</a>
+          <a href="/aktsii/">Акции</a>
+          <a href="/rassrochka/">Рассрочка 0%</a>
+          <a href="/works/">Наши работы</a>
+          <a href="/reviews/">Отзывы</a>
+          <a href="/warranty/">Гарантия 15 лет</a>
+          <a href="/articles/">База знаний (30 статей)</a>
+          <a href="/about/">О компании</a>
+          <a href="/contacts/">Контакты</a>
+        </div>
+      </nav>
     </div>
 
     <div class="footer__bottom">
-      <span class="footer__copy">© 2026 «Всем-Потолок». Натяжные потолки в Казани. Гарантия 15 лет.</span>
+      <span class="footer__copy">© 2026 «Всем-Потолок». Натяжные потолки в Казани. Официальная гарантия 15 лет по договору.</span>
       <a class="footer__privacy-link" href="/privacy/">Политика конфиденциальности</a>
     </div>
   </div>
 </footer>
+
+  <div class="mobile-bar">
+  <a class="mb-fab" href="tel:+78435030101" aria-label="Позвонить: 8 (843) 503-01-01"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4.2 2.5h3l1.4 3.6-2 1.4a12 12 0 0 0 5.9 5.9l1.4-2 3.6 1.4v3c0 .8-.7 1.5-1.5 1.4C8.6 16.6 3.4 11.4 2.8 4c-.1-.8.6-1.5 1.4-1.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></a>
+  <div class="mb-msg-group">
+    <a class="mb-fab" style="background:#25D366;color:#fff" href="https://wa.me/79274737177?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%A5%D0%BE%D1%87%D1%83%20%D1%80%D0%B0%D1%81%D1%81%D1%87%D0%B8%D1%82%D0%B0%D1%82%D1%8C%20%D0%BF%D0%BE%D1%82%D0%BE%D0%BB%D0%BE%D0%BA%20%D0%B2%20%D0%9A%D0%B0%D0%B7%D0%B0%D0%BD%D0%B8" target="_blank" rel="noopener" aria-label="Написать в WhatsApp"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 2a8 8 0 1 1-4.1 14.9l-.3-.2-2.9.8.8-2.8-.2-.3A8 8 0 0 1 12 4Zm-3 4c-.2 0-.5 0-.7.3-.3.3-.9.9-.9 2s.9 2.3 1 2.4c.1.2 1.8 2.9 4.5 3.9 2.2.9 2.7.7 3.2-.1.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.6-.3l-2-1c-.3-.1-.5-.1-.7.1l-.9 1.1c-.2.2-.3.2-.6.1a6.5 6.5 0 0 1-3.2-2.8c-.2-.4 0-.5.1-.7l.5-.6c.1-.2.2-.3.3-.5v-.5L10 8.4c-.2-.4-.4-.4-.6-.4H9Z"/></svg></a>
+    <a class="mb-fab" style="background:#26A5E4;color:#fff" href="https://t.me/+79274737177" target="_blank" rel="noopener" aria-label="Написать в Telegram"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.75-.55 2.92-1.27 4.86-2.11 5.83-2.52 2.77-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z"/></svg></a>
+  </div>
+  <a class="mb-calc" href="/calculator/" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px">Рассчитать цену →</a>
+</div>
+
+<div class="modal" data-modal="measure" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Замер бесплатно">
+  <div class="modal__bg"></div>
+  <div class="modal__win">
+    <button class="modal__close" data-modal-close aria-label="Закрыть">✕</button>
+    <h3>Записаться на бесплатный замер</h3>
+    <p class="modal-sub">Привезём 120+ образцов полотен BAUF, MSD и Descor, сделаем лазерный замер и зафиксируем смету на 14 дней.</p>
+    <form data-form="measure" novalidate>
+      <div class="field"><label for="art-mm-name">Имя</label><input class="input" id="art-mm-name" name="name" placeholder="Как к вам обращаться" required autocomplete="name"></div>
+      <div class="field"><label for="art-mm-tel">Телефон</label><input class="input" id="art-mm-tel" name="phone" type="tel" placeholder="+7 (___) ___-__-__" required><span class="err">Введите телефон полностью</span></div>
+      <input type="text" name="company_url" class="visually-hidden" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <label class="checkbox"><input type="checkbox" name="consent" required checked> Согласен на <a href="/privacy/" target="_blank">обработку персональных данных</a></label>
+      <div class="form-msg" data-form-msg></div>
+      <button class="btn btn--loud btn--block" type="submit" style="margin-top:14px">Записаться на замер — 0 ₽</button>
+      <p style="margin:10px 0 0;font-size:12.5px;color:#5A6862;text-align:center">★ 4,7 в 2ГИС (55 оценок) · Без навязчивых звонков и спама</p>
+    </form>
+  </div>
+</div>
 
   <script src="/assets/js/config.js"></script>
   <script src="/assets/js/main.min.js?v=38"></script>

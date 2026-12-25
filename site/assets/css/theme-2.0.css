@@ -3939,9 +3939,20 @@ body.menu-open .mobile-bar {
   color: rgba(255, 255, 255, 0.92) !important;
   opacity: 1 !important;
 }
-.mobile-bar .mb-fab,
+.mobile-bar .mb-fab {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  flex-shrink: 0;
+}
 .mobile-bar .mb-msg-group {
-  display: none !important;
+  display: inline-flex !important;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
 }
 .mobile-bar .mb-calc {
   pointer-events: auto !important;
