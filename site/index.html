@@ -33,7 +33,7 @@
 <link rel="preload" href="/assets/fonts/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/unbounded-cyrillic-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/css/style.min.css?v=1795096606150">
-<link rel="stylesheet" href="/assets/css/theme-2.0.css?v=32">
+<link rel="stylesheet" href="/assets/css/theme-2.0.css?v=17">
 <link rel="stylesheet" href="/assets/css/gemini-polish.css?v=2">
 <link rel="sitemap" type="application/xml" href="/sitemap.xml">
 <script type="application/ld+json">
@@ -455,7 +455,7 @@
           <li><svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor"><path d="M16.7 5.3 7.8 14.2 3.3 9.7l1.4-1.4 3.1 3.1 7.5-7.5 1.4 1.4Z"/></svg> Чистый монтаж без пыли за 3–4 часа</li>
           <li><svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor"><path d="M16.7 5.3 7.8 14.2 3.3 9.7l1.4-1.4 3.1 3.1 7.5-7.5 1.4 1.4Z"/></svg> Гарантия 15 лет по договору</li>
         </ul>
-        <a href="#calc" class="btn btn--primary btn--block" data-calc-set-product="Пакет «Стандарт» под ключ" data-calc-preset='{"type":"pvx","area":14,"lights":1,"extras":[],"label":"Пакет «Стандарт» под ключ"}'>Выбрать пакет и рассчитать</a>
+        <a href="#calc" class="btn btn--primary btn--block" data-calc-set-product="Пакет «Стандарт» под ключ" data-calc-preset='{"type":"matte","profile":"std","area":14,"lustres":1,"spots":0,"extras":[],"label":"Пакет «Стандарт» под ключ"}'>Выбрать пакет и рассчитать</a>
       </div>
       <div class="package-card package-card--popular">
         <span class="package-card__tag">Хит выбора</span>
@@ -470,7 +470,7 @@
           <li><svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor"><path d="M16.7 5.3 7.8 14.2 3.3 9.7l1.4-1.4 3.1 3.1 7.5-7.5 1.4 1.4Z"/></svg> Прокладка проводки по нормам ГОСТ</li>
           <li><svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor"><path d="M16.7 5.3 7.8 14.2 3.3 9.7l1.4-1.4 3.1 3.1 7.5-7.5 1.4 1.4Z"/></svg> Гарантия 15 лет по договору</li>
         </ul>
-        <a href="#calc" class="btn btn--primary btn--block" data-calc-set-product="Пакет «Свет & Комфорт» под ключ" data-calc-preset='{"type":"pvx","area":19,"lights":6,"extras":["curtain"],"label":"Пакет «Свет & Комфорт» под ключ"}'>Выбрать пакет и рассчитать</a>
+        <a href="#calc" class="btn btn--primary btn--block" data-calc-set-product="Пакет «Свет & Комфорт» под ключ" data-calc-preset='{"type":"matte","profile":"std","area":19,"lustres":1,"spots":6,"extras":["curtain"],"label":"Пакет «Свет & Комфорт» под ключ"}'>Выбрать пакет и рассчитать</a>
       </div>
       <div class="package-card">
         <h3>Пакет «EuroKRAAB Теневой»</h3>
@@ -484,7 +484,7 @@
           <li><svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor"><path d="M16.7 5.3 7.8 14.2 3.3 9.7l1.4-1.4 3.1 3.1 7.5-7.5 1.4 1.4Z"/></svg> Тканевое полотно холодной натяжки Descor / Cerutti</li>
           <li><svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor"><path d="M16.7 5.3 7.8 14.2 3.3 9.7l1.4-1.4 3.1 3.1 7.5-7.5 1.4 1.4Z"/></svg> Гарантия 15 лет по договору</li>
         </ul>
-        <a href="#calc" class="btn btn--primary btn--block" data-calc-set-product="Пакет «EuroKRAAB Теневой» под ключ" data-calc-preset='{"type":"tkan","area":18,"lights":4,"extras":["line"],"label":"Пакет «EuroKRAAB Теневой» под ключ"}'>Выбрать пакет и рассчитать</a>
+        <a href="#calc" class="btn btn--primary btn--block" data-calc-set-product="Пакет «EuroKRAAB Теневой» под ключ" data-calc-preset='{"type":"matte","profile":"shadow","area":18,"lustres":0,"spots":0,"extras":["line"],"label":"Пакет «EuroKRAAB Теневой» под ключ"}'>Выбрать пакет и рассчитать</a>
       </div>
     </div>
     <div class="packages-promo" style="margin-top: 28px; text-align: center;">
@@ -499,240 +499,339 @@
 <section class="section section--calc" id="calc">
   <div class="container">
     <div class="apple-calc" data-calc-root>
-      <script type="application/json" class="prices-data">{"types":{"pvx":{"label":"ПВХ-потолок","canvas_price":200,"work_min":250,"work_max":350},"tkan":{"label":"Тканевый потолок","canvas_price":800,"work_min":1700,"work_max":2200},"lvl2":{"label":"Двухуровневый потолок","canvas_price":950,"work_min":650,"work_max":1050},"rez":{"label":"Резной потолок Apply","canvas_price":1800,"work_min":700,"work_max":1200}},"lights":{"label":"Монтаж светильника","price_min":350,"price_max":500},"extras":{"curtain":{"label":"Ниша под скрытый карниз (ПК-5 / 3м)","price_min":2700,"price_max":3900},"line":{"label":"Световая линия (2.5м под ключ)","price_min":4500,"price_max":6500},"pipes":{"label":"Обход отопительных труб (2 шт.)","price_min":500,"price_max":800}}}</script>
+  <div class="apple-calc__layout">
+    <!-- LEFT COLUMN: 3 SIMPLE STEPS + DETAILS -->
+    <div class="apple-calc__left">
+      <div class="apple-calc__head">
+        <h2 class="apple-calc__title light-reveal">Узнайте честную цену потолка под ключ за 20 секунд</h2>
+        <p class="apple-calc__subtitle">Цена считается сразу с полотном, профилем и монтажом</p>
+      </div>
 
-      <div class="apple-calc__layout">
-        <!-- LEFT COLUMN: PARAMS (65%) -->
-        <div class="apple-calc__left">
-          <div class="apple-calc__head">
-            <h2 class="apple-calc__title light-reveal">Рассчитайте стоимость потолка</h2>
-            <p class="apple-calc__subtitle">Выберите помещения и дополнительные опции — смета сохраняется автоматически</p>
+      <!-- STEP 1: QUICK PRESETS & AREA -->
+      <div class="apple-calc__group">
+        <div class="apple-calc__label-row">
+          <label class="apple-calc__label" for="cl-area">1. Примерная площадь или готовый вариант</label>
+          <span class="vp-discount-active" data-active-discount-pill hidden>✓ Скидка −10%</span>
+        </div>
+
+        <div class="apple-calc__presets" role="group" aria-label="Быстрый выбор помещения">
+          <button type="button" class="vp-preset-chip" data-quick-preset="kitchen" aria-pressed="false">Кухня · 9 м²</button>
+          <button type="button" class="vp-preset-chip" data-quick-preset="bedroom" aria-pressed="false">Спальня · 12 м²</button>
+          <button type="button" class="vp-preset-chip is-active" data-quick-preset="living" aria-pressed="true">Гостиная · 18 м²</button>
+          <button type="button" class="vp-preset-chip" data-quick-preset="flat1" aria-pressed="false">1-к квартира · 31 м² <span class="vp-preset-chip__tag">−10%</span></button>
+          <button type="button" class="vp-preset-chip" data-quick-preset="flat2" aria-pressed="false">2-к квартира · 49 м² <span class="vp-preset-chip__tag">−10%</span></button>
+        </div>
+
+        <div class="vp-area-bar">
+          <div class="vp-range-wrap">
+            <input type="range" class="vp-range" min="4" max="100" step="1" value="18" data-calc-range aria-label="Площадь потолка в квадратных метрах">
+            <div class="vp-range-scale"><span>4 м²</span><span>25 м²</span><span>50 м²</span><span>100 м²</span></div>
           </div>
-
-          <!-- 1. Material Type (Segmented control) -->
-          <div class="apple-calc__group">
-            <label class="apple-calc__label">Тип полотна</label>
-            <div class="apple-calc__types">
-              <label class="apple-type-card">
-                <input type="radio" name="ctype" value="pvx" data-calc-type checked>
-                <span class="apple-type-card__body">
-                  <span class="apple-type-card__name">ПВХ</span>
-                  <span class="apple-type-card__price">от 200 ₽/м²</span>
-                </span>
-              </label>
-              <label class="apple-type-card">
-                <input type="radio" name="ctype" value="tkan" data-calc-type>
-                <span class="apple-type-card__body">
-                  <span class="apple-type-card__name">Ткань</span>
-                  <span class="apple-type-card__price">от 800 ₽/м²</span>
-                </span>
-              </label>
-              <label class="apple-type-card">
-                <input type="radio" name="ctype" value="lvl2" data-calc-type>
-                <span class="apple-type-card__body">
-                  <span class="apple-type-card__name">Двухур.</span>
-                  <span class="apple-type-card__price">от 950 ₽/м²</span>
-                </span>
-              </label>
-              <label class="apple-type-card">
-                <input type="radio" name="ctype" value="rez" data-calc-type>
-                <span class="apple-type-card__body">
-                  <span class="apple-type-card__name">Резной</span>
-                  <span class="apple-type-card__price">от 1 800 ₽/м²</span>
-                </span>
-              </label>
+          <div class="apple-calc__area-field">
+            <input class="apple-calc__area-input" id="cl-area" type="number" min="1" max="1000" value="18" data-calc-area inputmode="numeric">
+            <span class="apple-calc__area-unit">м²</span>
+            <div class="apple-calc__area-stepper">
+              <button type="button" class="apple-calc__area-step" data-area-step="-1" aria-label="Уменьшить площадь">−</button>
+              <button type="button" class="apple-calc__area-step" data-area-step="1" aria-label="Увеличить площадь">+</button>
             </div>
           </div>
+        </div>
 
-          <!-- 2. Rooms Selection -->
-          <div class="apple-calc__group">
-            <div class="apple-calc__label-row">
-              <label class="apple-calc__label">Помещения</label>
-              <span class="apple-calc__rooms-summary" id="multiFlatResult" style="display:none !important;">
-                <span>Выбрано: <b id="multiFlatRooms">0</b></span>
-                <span>·</span>
-                <span><b id="multiFlatArea">0 м²</b></span>
+        <button type="button" class="vp-discount-nudge" data-discount-nudge hidden>
+          У вас 2 или больше комнат? Нажмите, чтобы применить скидку −10%
+        </button>
+      </div>
+
+      <!-- STEP 2: VISUAL TEXTURE CARDS (PRICE ALREADY TURNKEY) -->
+      <div class="apple-calc__group">
+        <label class="apple-calc__label">2. Какой потолок хотите? (цена уже под ключ)</label>
+        <div class="vp-textures-grid">
+          <label class="vp-texture-card">
+            <input type="radio" name="ctype" value="matte" data-calc-type checked>
+            <span class="vp-texture-card__body">
+              <span class="vp-texture-card__thumb">
+                <img src="/assets/img/cat-matte-sm.webp" alt="Белый матовый натяжной потолок" loading="lazy" width="240" height="135">
+                <span class="vp-texture-card__badge">Хит · 9 из 10</span>
               </span>
+              <span class="vp-texture-card__meta">
+                <span class="vp-texture-card__name">Матовый</span>
+                <span class="vp-texture-card__desc">Без бликов и запаха</span>
+                <span class="vp-texture-card__price">450 ₽/м² под ключ</span>
+              </span>
+            </span>
+          </label>
+          <label class="vp-texture-card">
+            <input type="radio" name="ctype" value="satin" data-calc-type>
+            <span class="vp-texture-card__body">
+              <span class="vp-texture-card__thumb">
+                <img src="/assets/img/cat-satin-sm.webp" alt="Сатиновый натяжной потолок" loading="lazy" width="240" height="135">
+              </span>
+              <span class="vp-texture-card__meta">
+                <span class="vp-texture-card__name">Сатиновый</span>
+                <span class="vp-texture-card__desc">Мягкий шёлковый свет</span>
+                <span class="vp-texture-card__price">470 ₽/м² под ключ</span>
+              </span>
+            </span>
+          </label>
+          <label class="vp-texture-card">
+            <input type="radio" name="ctype" value="gloss" data-calc-type>
+            <span class="vp-texture-card__body">
+              <span class="vp-texture-card__thumb">
+                <img src="/assets/img/cat-gloss-sm.webp" alt="Глянцевый натяжной потолок" loading="lazy" width="240" height="135">
+              </span>
+              <span class="vp-texture-card__meta">
+                <span class="vp-texture-card__name">Глянцевый</span>
+                <span class="vp-texture-card__desc">Визуально выше</span>
+                <span class="vp-texture-card__price">470 ₽/м² под ключ</span>
+              </span>
+            </span>
+          </label>
+          <label class="vp-texture-card">
+            <input type="radio" name="ctype" value="tkan" data-calc-type>
+            <span class="vp-texture-card__body">
+              <span class="vp-texture-card__thumb">
+                <img src="/assets/img/cat-fabric-sm.webp" alt="Тканевый потолок Descor" loading="lazy" width="240" height="135">
+              </span>
+              <span class="vp-texture-card__meta">
+                <span class="vp-texture-card__name">Тканевый</span>
+                <span class="vp-texture-card__desc">Дышащий Descor</span>
+                <span class="vp-texture-card__price">1 350 ₽/м² под ключ</span>
+              </span>
+            </span>
+          </label>
+        </div>
+      </div>
+
+      <!-- STEP 3: LIGHTING -->
+      <div class="apple-calc__group">
+        <label class="apple-calc__label">3. Освещение (можно пропустить)</label>
+        <div class="vp-lights-grid">
+          <div class="vp-light-card">
+            <div class="vp-light-card__info">
+              <span class="vp-light-card__name">Люстры</span>
+              <span class="vp-light-card__price">+500 ₽/шт.</span>
             </div>
-            <div class="apple-calc__rooms-grid" id="calcMultiFlat">
-              <div class="apple-room-card" data-counter="bedroom">
-                <div class="apple-room-card__info">
-                  <span class="apple-room-card__name">Спальня</span>
-                  <span class="apple-room-card__area">12 м²</span>
-                </div>
-                <div class="apple-stepper">
-                  <button type="button" class="apple-stepper__btn" data-room-counter="bedroom" data-dir="-1" aria-label="Меньше">−</button>
-                  <span class="apple-stepper__val" id="cnt-bedroom">0</span>
-                  <button type="button" class="apple-stepper__btn" data-room-counter="bedroom" data-dir="1" aria-label="Больше">+</button>
-                </div>
-              </div>
-
-              <div class="apple-room-card" data-counter="living">
-                <div class="apple-room-card__info">
-                  <span class="apple-room-card__name">Гостиная</span>
-                  <span class="apple-room-card__area">18 м²</span>
-                </div>
-                <div class="apple-stepper">
-                  <button type="button" class="apple-stepper__btn" data-room-counter="living" data-dir="-1" aria-label="Меньше">−</button>
-                  <span class="apple-stepper__val" id="cnt-living">0</span>
-                  <button type="button" class="apple-stepper__btn" data-room-counter="living" data-dir="1" aria-label="Больше">+</button>
-                </div>
-              </div>
-
-              <div class="apple-room-card" data-counter="kitchen">
-                <div class="apple-room-card__info">
-                  <span class="apple-room-card__name">Кухня</span>
-                  <span class="apple-room-card__area">9 м²</span>
-                </div>
-                <div class="apple-stepper">
-                  <button type="button" class="apple-stepper__btn" data-room-counter="kitchen" data-dir="-1" aria-label="Меньше">−</button>
-                  <span class="apple-stepper__val" id="cnt-kitchen">0</span>
-                  <button type="button" class="apple-stepper__btn" data-room-counter="kitchen" data-dir="1" aria-label="Больше">+</button>
-                </div>
-              </div>
-
-              <div class="apple-room-card" data-counter="bath">
-                <div class="apple-room-card__info">
-                  <span class="apple-room-card__name">Ванная</span>
-                  <span class="apple-room-card__area">4 м²</span>
-                </div>
-                <div class="apple-stepper">
-                  <button type="button" class="apple-stepper__btn" data-room-counter="bath" data-dir="-1" aria-label="Меньше">−</button>
-                  <span class="apple-stepper__val" id="cnt-bath">0</span>
-                  <button type="button" class="apple-stepper__btn" data-room-counter="bath" data-dir="1" aria-label="Больше">+</button>
-                </div>
-              </div>
+            <div class="apple-stepper apple-stepper--mini">
+              <button type="button" class="apple-stepper__btn" data-step-btn="lustres" data-delta="-1" aria-label="Меньше люстр">−</button>
+              <output class="apple-stepper__val" data-calc-lustres>1</output>
+              <button type="button" class="apple-stepper__btn" data-step-btn="lustres" data-delta="1" aria-label="Больше люстр">+</button>
             </div>
           </div>
-
-          <!-- 3. Area Input (Full Width 100%) -->
-          <div class="apple-calc__group apple-calc__area-group">
-            <label class="apple-calc__label" for="cl-area">Площадь потолка</label>
-            <div class="apple-calc__area-field">
-              <input class="apple-calc__area-input" id="cl-area" type="number" min="1" max="1000" value="18" data-calc-area inputmode="numeric">
-              <span class="apple-calc__area-unit">м²</span>
-              <div class="apple-calc__area-stepper">
-                <button type="button" class="apple-calc__area-step" data-area-step="-1" aria-label="Уменьшить площадь">−</button>
-                <button type="button" class="apple-calc__area-step" data-area-step="1" aria-label="Увеличить площадь">+</button>
-              </div>
+          <div class="vp-light-card">
+            <div class="vp-light-card__info">
+              <span class="vp-light-card__name">Точечные светильники</span>
+              <span class="vp-light-card__price">+400 ₽/шт.</span>
             </div>
-            <output class="visually-hidden" data-calc-rooms>1</output>
-          </div>
-
-          <!-- 4. Extras (Full Width 100%) -->
-          <div class="apple-calc__group apple-calc__extras-group">
-            <label class="apple-calc__label">Дополнительные элементы</label>
-            <div class="apple-calc__extras-grid">
-              <!-- Lights -->
-              <div class="apple-extra-pill">
-                <div class="apple-extra-pill__head">
-                  <span class="apple-extra-pill__icon"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2a4 4 0 0 0-4 4c0 1.5.8 2.8 2 3.5V11a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-1.5c1.2-.7 2-2 2-3.5a4 4 0 0 0-4-4Z" stroke="currentColor" stroke-width="1.6"/><path d="M6.5 14h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span>
-                  <span class="apple-extra-pill__name">Светильники</span>
-                </div>
-                <div class="apple-stepper apple-stepper--mini">
-                  <button type="button" class="apple-stepper__btn" data-step-btn="lights" data-delta="-1" aria-label="Меньше">−</button>
-                  <output class="apple-stepper__val" data-calc-lights>4</output>
-                  <button type="button" class="apple-stepper__btn" data-step-btn="lights" data-delta="1" aria-label="Больше">+</button>
-                </div>
-              </div>
-
-              <!-- Curtain / Nisha Toggle -->
-              <label class="apple-extra-pill apple-extra-pill--toggle">
-                <div class="apple-extra-pill__head">
-                  <span class="apple-extra-pill__icon"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 3h12M4 3v10M12 3v10M7 3c0 4-2 6-3 7M9 3c0 4 2 6 3 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
-                  <span class="apple-extra-pill__name">Ниша</span>
-                </div>
-                <span class="apple-switch">
-                  <input type="checkbox" data-calc-extra value="curtain">
-                  <span class="apple-switch__slider"></span>
-                </span>
-              </label>
-
-              <!-- Line Toggle -->
-              <label class="apple-extra-pill apple-extra-pill--toggle">
-                <div class="apple-extra-pill__head">
-                  <span class="apple-extra-pill__icon"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.5 8h11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span>
-                  <span class="apple-extra-pill__name">Свет. линия</span>
-                </div>
-                <span class="apple-switch">
-                  <input type="checkbox" data-calc-extra value="line">
-                  <span class="apple-switch__slider"></span>
-                </span>
-              </label>
-
-              <!-- Pipes Toggle -->
-              <label class="apple-extra-pill apple-extra-pill--toggle">
-                <div class="apple-extra-pill__head">
-                  <span class="apple-extra-pill__icon"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M5 2v12M11 2v12M3 4h4M9 4h4M3 12h4M9 12h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
-                  <span class="apple-extra-pill__name">Обход труб</span>
-                </div>
-                <span class="apple-switch">
-                  <input type="checkbox" data-calc-extra value="pipes">
-                  <span class="apple-switch__slider"></span>
-                </span>
-              </label>
+            <div class="apple-stepper apple-stepper--mini">
+              <button type="button" class="apple-stepper__btn" data-step-btn="spots" data-delta="-1" aria-label="Меньше светильников">−</button>
+              <output class="apple-stepper__val" data-calc-spots>0</output>
+              <button type="button" class="apple-stepper__btn" data-step-btn="spots" data-delta="1" aria-label="Больше светильников">+</button>
             </div>
           </div>
         </div>
 
-        <!-- RIGHT COLUMN: ESTIMATE & ORDER (35%) -->
-        <div class="apple-calc__right">
-          <div class="apple-calc__price-block">
-            <span class="apple-calc__sublabel">Ориентировочная стоимость</span>
-            <div class="apple-calc__price" data-estimate-total>Введите площадь</div>
-            <div class="apple-calc__installment" data-estimate-installment>0% · от 1 925 ₽/мес на 6 мес.</div>
+        <!-- PROGRESSIVE DISCLOSURE: ADVANCED DETAILS -->
+        <details class="vp-details">
+          <summary class="vp-details__summary">
+            <span class="vp-details__summary-left">
+              <span>Уточнить детали: профиль, скрытый карниз, линии, ещё комнаты</span>
+              <span class="vp-details__badge" data-details-badge hidden>+1</span>
+            </span>
+            <svg class="vp-details__chevron" width="14" height="14" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.5 4.5L6 8L9.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </summary>
+          <div class="vp-details__body">
+            <div>
+              <span class="vp-sublabel">Примыкание к стене (профиль)</span>
+              <div class="vp-profiles-grid">
+                <label class="vp-profile-card">
+                  <input type="radio" name="cprofile" value="std" data-calc-profile checked>
+                  <span class="vp-profile-card__body">
+                    <span class="vp-profile-card__name">Стандартный</span>
+                    <span class="vp-profile-card__desc">Аккуратная белая вставка</span>
+                    <span class="vp-profile-card__price">Включено (0 ₽)</span>
+                  </span>
+                </label>
+                <label class="vp-profile-card">
+                  <input type="radio" name="cprofile" value="shadow" data-calc-profile>
+                  <span class="vp-profile-card__body">
+                    <span class="vp-profile-card__name">Теневой EuroKRAAB</span>
+                    <span class="vp-profile-card__desc">Чёткий зазор 6 мм без ленты</span>
+                    <span class="vp-profile-card__price">+850 ₽/м.п.</span>
+                  </span>
+                </label>
+                <label class="vp-profile-card">
+                  <input type="radio" name="cprofile" value="floating" data-calc-profile>
+                  <span class="vp-profile-card__body">
+                    <span class="vp-profile-card__name">Парящий с LED</span>
+                    <span class="vp-profile-card__desc">Мягкая подсветка по стене</span>
+                    <span class="vp-profile-card__price">+950 ₽/м.п.</span>
+                  </span>
+                </label>
+              </div>
+            </div>
+
+            <div>
+              <span class="vp-sublabel">Дополнительные элементы</span>
+              <div class="vp-extras-list">
+                <label class="vp-extra-item">
+                  <span class="vp-extra-item__info">
+                    <span class="vp-extra-item__name">Скрытый карниз для штор</span>
+                    <span class="vp-extra-item__price">+2 850 ₽ (3 м)</span>
+                  </span>
+                  <span class="apple-switch">
+                    <input type="checkbox" data-calc-extra value="curtain">
+                    <span class="apple-switch__slider"></span>
+                  </span>
+                </label>
+                <label class="vp-extra-item">
+                  <span class="vp-extra-item__info">
+                    <span class="vp-extra-item__name">Световая линия</span>
+                    <span class="vp-extra-item__price">+4 500 ₽ (2,5 м)</span>
+                  </span>
+                  <span class="apple-switch">
+                    <input type="checkbox" data-calc-extra value="line">
+                    <span class="apple-switch__slider"></span>
+                  </span>
+                </label>
+                <label class="vp-extra-item">
+                  <span class="vp-extra-item__info">
+                    <span class="vp-extra-item__name">Трубы батареи в потолок</span>
+                    <span class="vp-extra-item__price">+500 ₽</span>
+                  </span>
+                  <span class="apple-switch">
+                    <input type="checkbox" data-calc-extra value="pipes">
+                    <span class="apple-switch__slider"></span>
+                  </span>
+                </label>
+              </div>
+            </div>
+
+            <div>
+              <span class="vp-sublabel">Посчитать сразу несколько комнат (скидка −10% от 2 комнат)</span>
+              <div class="apple-calc__rooms-grid">
+                <div class="apple-room-card" data-counter="bedroom">
+                  <div class="apple-room-card__info">
+                    <span class="apple-room-card__name">Спальня</span>
+                    <span class="apple-room-card__area">12 м²</span>
+                  </div>
+                  <div class="apple-stepper">
+                    <button type="button" class="apple-stepper__btn" data-room-counter="bedroom" data-dir="-1" aria-label="Меньше">−</button>
+                    <span class="apple-stepper__val" data-room-val="bedroom">0</span>
+                    <button type="button" class="apple-stepper__btn" data-room-counter="bedroom" data-dir="1" aria-label="Больше">+</button>
+                  </div>
+                </div>
+                <div class="apple-room-card" data-counter="living">
+                  <div class="apple-room-card__info">
+                    <span class="apple-room-card__name">Гостиная</span>
+                    <span class="apple-room-card__area">18 м²</span>
+                  </div>
+                  <div class="apple-stepper">
+                    <button type="button" class="apple-stepper__btn" data-room-counter="living" data-dir="-1" aria-label="Меньше">−</button>
+                    <span class="apple-stepper__val" data-room-val="living">0</span>
+                    <button type="button" class="apple-stepper__btn" data-room-counter="living" data-dir="1" aria-label="Больше">+</button>
+                  </div>
+                </div>
+                <div class="apple-room-card" data-counter="kitchen">
+                  <div class="apple-room-card__info">
+                    <span class="apple-room-card__name">Кухня</span>
+                    <span class="apple-room-card__area">9 м²</span>
+                  </div>
+                  <div class="apple-stepper">
+                    <button type="button" class="apple-stepper__btn" data-room-counter="kitchen" data-dir="-1" aria-label="Меньше">−</button>
+                    <span class="apple-stepper__val" data-room-val="kitchen">0</span>
+                    <button type="button" class="apple-stepper__btn" data-room-counter="kitchen" data-dir="1" aria-label="Больше">+</button>
+                  </div>
+                </div>
+                <div class="apple-room-card" data-counter="corridor">
+                  <div class="apple-room-card__info">
+                    <span class="apple-room-card__name">Коридор</span>
+                    <span class="apple-room-card__area">6 м²</span>
+                  </div>
+                  <div class="apple-stepper">
+                    <button type="button" class="apple-stepper__btn" data-room-counter="corridor" data-dir="-1" aria-label="Меньше">−</button>
+                    <span class="apple-stepper__val" data-room-val="corridor">0</span>
+                    <button type="button" class="apple-stepper__btn" data-room-counter="corridor" data-dir="1" aria-label="Больше">+</button>
+                  </div>
+                </div>
+                <div class="apple-room-card" data-counter="bath">
+                  <div class="apple-room-card__info">
+                    <span class="apple-room-card__name">Ванная</span>
+                    <span class="apple-room-card__area">4 м²</span>
+                  </div>
+                  <div class="apple-stepper">
+                    <button type="button" class="apple-stepper__btn" data-room-counter="bath" data-dir="-1" aria-label="Меньше">−</button>
+                    <span class="apple-stepper__val" data-room-val="bath">0</span>
+                    <button type="button" class="apple-stepper__btn" data-room-counter="bath" data-dir="1" aria-label="Больше">+</button>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
-
-          <!-- Details breakdown -->
-          <details class="apple-calc__breakdown">
-            <summary class="apple-calc__breakdown-summary">
-              <span>Из чего складывается смета</span>
-              <svg class="apple-calc__chevron" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.5 4.5L6 8L9.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </summary>
-            <div class="apple-calc__breakdown-body" data-estimate-rows aria-live="polite"></div>
-          </details>
-
-          <!-- Lead Form -->
-          <form data-form="calc" novalidate class="apple-calc__form">
-            <div class="apple-calc__form-row">
-              <div class="apple-field">
-                <label for="cc-name" class="apple-field__label">Имя</label>
-                <input class="apple-input" id="cc-name" name="name" placeholder="Как к вам обращаться" required autocomplete="name">
-              </div>
-              <div class="apple-field">
-                <label for="cc-tel" class="apple-field__label">Телефон</label>
-                <input class="apple-input" id="cc-tel" name="phone" type="tel" placeholder="+7 (___) ___-__-__" required autocomplete="tel">
-                <span class="err">Введите телефон полностью</span>
-              </div>
-            </div>
-            <input type="hidden" name="calc" data-calc-summary value="">
-            <input type="hidden" name="fix_price" value="">
-            <input type="text" name="company_url" class="visually-hidden" tabindex="-1" autocomplete="off" aria-hidden="true">
-
-            <div data-contact-picker style="margin: 10px 0 12px;">
-              <input type="hidden" name="contact_via" value="Позвонить">
-              <div style="font-size:12px; color:#B5C4BC; margin-bottom:6px; font-weight:600;">Куда отправить смету и ответить:</div>
-              <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px;">
-                <button type="button" class="active" data-contact-via="Позвонить" style="display:inline-flex; align-items:center; justify-content:center; gap:5px; min-height:40px; padding:8px 6px; border-radius:9px; border:1px solid #FFD400; background:#FFD400; color:#062619; font-size:12px; font-weight:700; cursor:pointer; white-space:nowrap;"><svg width="13" height="13" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4.2 2.5h3l1.4 3.6-2 1.4a12 12 0 0 0 5.9 5.9l1.4-2 3.6 1.4v3c0 .8-.7 1.5-1.5 1.4C8.6 16.6 3.4 11.4 2.8 4c-.1-.8.6-1.5 1.4-1.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>Позвонить</span></button>
-                <button type="button" data-contact-via="Telegram" style="display:inline-flex; align-items:center; justify-content:center; gap:5px; min-height:40px; padding:8px 6px; border-radius:9px; border:1px solid rgba(255,255,255,0.14); background:rgba(255,255,255,0.06); color:#D2DCD6; font-size:12px; font-weight:600; cursor:pointer; white-space:nowrap;"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.75-.55 2.92-1.27 4.86-2.11 5.83-2.52 2.77-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z"/></svg><span>В Telegram</span></button>
-                <button type="button" data-contact-via="WhatsApp" style="display:inline-flex; align-items:center; justify-content:center; gap:5px; min-height:40px; padding:8px 6px; border-radius:9px; border:1px solid rgba(255,255,255,0.14); background:rgba(255,255,255,0.06); color:#D2DCD6; font-size:12px; font-weight:600; cursor:pointer; white-space:nowrap;"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 2a8 8 0 1 1-4.1 14.9l-.3-.2-2.9.8.8-2.8-.2-.3A8 8 0 0 1 12 4Zm-3 4c-.2 0-.5 0-.7.3-.3.3-.9.9-.9 2s.9 2.3 1 2.4c.1.2 1.8 2.9 4.5 3.9 2.2.9 2.7.7 3.2-.1.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.6-.3l-2-1c-.3-.1-.5-.1-.7.1l-.9 1.1c-.2.2-.3.2-.6.1a6.5 6.5 0 0 1-3.2-2.8c-.2-.4 0-.5.1-.7l.5-.6c.1-.2.2-.3.3-.5v-.5L10 8.4c-.2-.4-.4-.4-.6-.4H9Z"/></svg><span>В WhatsApp</span></button>
-              </div>
-            </div>
-
-            <label class="apple-checkbox">
-              <input type="checkbox" name="consent" required checked>
-              <span>Согласен на <a href="/privacy/" target="_blank">обработку персональных данных</a></span>
-            </label>
-
-            <div class="form-msg" data-form-msg></div>
-
-            <button class="apple-btn-cta" type="submit" data-calc-submit-btn>Записаться на бесплатный замер →</button>
-            <div class="form-trust-note" data-calc-trust-note style="margin-top: 10px;">★ 4,7 в 2ГИС · Перезвоним за 3 минуты без спама и навязывания</div>
-          </form>
-        </div>
+        </details>
       </div>
     </div>
 
+    <!-- RIGHT COLUMN: TRANSPARENT ESTIMATE & LOW-FRICTION FORM -->
+    <div class="apple-calc__right">
+      <div class="apple-calc__price-block">
+        <span class="apple-calc__sublabel">Цена под ключ (полотно + профиль + монтаж)</span>
+        <div class="apple-calc__price" data-estimate-total>≈ 8 600 ₽</div>
+        <div class="apple-calc__installment" data-estimate-installment>Рассрочка 0% · 1 433 ₽/мес на 6 мес.</div>
+        <div class="vp-min-note" data-min-order-note hidden>Минимальный выезд бригады под ключ — 6 900 ₽. Добавьте коридор или кухню — выйдет выгоднее.</div>
+      </div>
+
+      <details class="apple-calc__breakdown">
+        <summary class="apple-calc__breakdown-summary">
+          <span>Из чего складывается смета</span>
+          <svg class="apple-calc__chevron" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.5 4.5L6 8L9.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </summary>
+        <div class="apple-calc__breakdown-body" data-estimate-rows aria-live="polite"></div>
+      </details>
+
+      <div class="vp-included-strip">
+        <strong>✓ Уже включено:</strong> 4 угла, профиль по периметру (<span data-included-perimeter>~18 м.п.</span>), маскировочная лента, чистый монтаж с пылесосом и гарантия 15 лет.
+      </div>
+
+      <form data-form="calc" novalidate class="apple-calc__form">
+        
+        <div class="vp-contact-picker" data-contact-picker>
+          <input type="hidden" name="contact_via" value="Telegram">
+          <div class="vp-contact-picker__label">Куда прислать расчёт и закрепить цену на 14 дней:</div>
+          <div class="vp-contact-picker__grid">
+            <button type="button" class="vp-contact-btn active" data-contact-via="Telegram" aria-pressed="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.75-.55 2.92-1.27 4.86-2.11 5.83-2.52 2.77-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z"/></svg><span>Telegram</span></button>
+            <button type="button" class="vp-contact-btn" data-contact-via="WhatsApp" aria-pressed="false"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 2a8 8 0 1 1-4.1 14.9l-.3-.2-2.9.8.8-2.8-.2-.3A8 8 0 0 1 12 4Zm-3 4c-.2 0-.5 0-.7.3-.3.3-.9.9-.9 2s.9 2.3 1 2.4c.1.2 1.8 2.9 4.5 3.9 2.2.9 2.7.7 3.2-.1.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.6-.3l-2-1c-.3-.1-.5-.1-.7.1l-.9 1.1c-.2.2-.3.2-.6.1a6.5 6.5 0 0 1-3.2-2.8c-.2-.4 0-.5.1-.7l.5-.6c.1-.2.2-.3.3-.5v-.5L10 8.4c-.2-.4-.4-.4-.6-.4H9Z"/></svg><span>WhatsApp</span></button>
+            <button type="button" class="vp-contact-btn" data-contact-via="Позвонить" aria-pressed="false"><svg width="13" height="13" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4.2 2.5h3l1.4 3.6-2 1.4a12 12 0 0 0 5.9 5.9l1.4-2 3.6 1.4v3c0 .8-.7 1.5-1.5 1.4C8.6 16.6 3.4 11.4 2.8 4c-.1-.8.6-1.5 1.4-1.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>Позвонить</span></button>
+          </div>
+        </div>
+
+        <div class="apple-calc__form-row">
+          <div class="apple-field">
+            <label for="cc-tel" class="apple-field__label">Телефон</label>
+            <input class="apple-input" id="cc-tel" name="phone" type="tel" placeholder="+7 (___) ___-__-__" required autocomplete="tel" inputmode="tel">
+            <span class="err">Введите номер телефона полностью</span>
+          </div>
+          <div class="apple-field">
+            <label for="cc-name" class="apple-field__label">Имя (необязательно)</label>
+            <input class="apple-input" id="cc-name" name="name" placeholder="Как к вам обращаться" autocomplete="name">
+          </div>
+        </div>
+        <input type="hidden" name="calc" data-calc-summary value="">
+        <input type="hidden" name="fix_price" value="">
+        <input type="text" name="company_url" class="visually-hidden" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+        <label class="apple-checkbox">
+          <input type="checkbox" name="consent" required checked>
+          <span>Согласен на <a href="/privacy/" target="_blank">обработку персональных данных</a></span>
+        </label>
+
+        <div class="form-msg" data-form-msg></div>
+
+        <button class="apple-btn-cta" type="submit" data-calc-submit-btn>Прислать смету в Telegram →</button>
+        <div class="form-trust-note" data-calc-trust-note style="margin-top: 10px;">★ 4,7 в 2ГИС · Пришлём расчёт в Telegram за 5 минут, звонить не будем</div>
+      </form>
+    </div>
+  </div>
+</div>
     <div class="calc-features">
       <div class="calc-feature-box">
         <h4><svg width="18" height="18" viewBox="0 0 20 20" fill="none"><path d="M16.5 6 8.2 14.3 3.5 9.6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg> Что входит в цену под ключ:</h4>
@@ -1254,30 +1353,7 @@
   </div>
 </div>
 <script src="/assets/js/config.js"></script>
-<script src="/assets/js/main.min.js?v=40"></script>
+<script src="/assets/js/main.min.js?v=41"></script>
 <script src="/assets/js/reviews-widget.js" defer></script>
-<script src="/assets/js/calc.min.js?v=1795003711326"></script>
-<script data-calc-submit-btn-sync>
-(function(){
-  var picker = document.querySelector('#calc [data-contact-picker]');
-  var btn = document.querySelector('[data-calc-submit-btn]');
-  var note = document.querySelector('[data-calc-trust-note]');
-  if (!picker || !btn || !note) return;
-  picker.addEventListener('click', function(e){
-    var b = e.target.closest('[data-contact-via]');
-    if (!b) return;
-    var via = b.getAttribute('data-contact-via');
-    if (via === 'Telegram') {
-      btn.textContent = 'Отправить смету в Telegram →';
-      note.textContent = '★ 4,7 в 2ГИС · Пришлём расчёт в Telegram, звонить не будем';
-    } else if (via === 'WhatsApp') {
-      btn.textContent = 'Отправить смету в WhatsApp →';
-      note.textContent = '★ 4,7 в 2ГИС · Пришлём расчёт в WhatsApp, звонить не будем';
-    } else {
-      btn.textContent = 'Записаться на бесплатный замер →';
-      note.textContent = '★ 4,7 в 2ГИС · Перезвоним за 3 минуты без спама и навязывания';
-    }
-  });
-})();
-</script>
+<script src="/assets/js/calc.min.js?v=20261225"></script>
 </body></html>

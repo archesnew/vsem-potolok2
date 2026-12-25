@@ -27,8 +27,11 @@ function formatMskTime(date) {
 function humanizeCalc(raw) {
   if (!raw) return '';
   return raw
+    .replace(/\bmatte\b/gi, 'Матовый ПВХ')
+    .replace(/\bsatin\b/gi, 'Сатиновый ПВХ')
+    .replace(/\bgloss\b/gi, 'Глянцевый ПВХ')
     .replace(/\bpvx\b/gi, 'ПВХ')
-    .replace(/\btkan\b/gi, 'Ткань')
+    .replace(/\btkan\b/gi, 'Ткань Descor')
     .replace(/\blvl2\b/gi, 'Двухуровневый')
     .replace(/\brez\b/gi, 'Резной');
 }
@@ -43,16 +46,19 @@ function humanizeForm(form, hasCalc) {
   return form || 'Заявка с сайта';
 }
 
-function buildClientMessage({ name, cityLabel, calc, gift, slot }) {
+function buildClientMessage({ name, cityLabel, calc, gift, slot, contactVia }) {
   const hi = name ? `${name}, добрый день!` : 'Добрый день!';
   const intro = `${hi} Это «Всем-Потолок» (${cityLabel}).`;
   if (calc) {
+    const noCall = contactVia === 'Telegram' || contactVia === 'WhatsApp'
+      ? 'Звонить без вашего согласия не будем — просто напишите здесь, если нужно уточнить детали или выбрать день бесплатного замера с образцами.'
+      : 'Привезём образцы полотен и светильников на бесплатный замер и посчитаем точную смету с фиксацией цены в договоре. Подскажите, когда удобнее замер — сегодня или завтра?';
     return [
       intro,
-      `Получили ваш расчёт с сайта: ${calc}.`,
+      `Вы рассчитали потолок на сайте: ${calc}.`,
       '',
-      'Привезём образцы полотен и светильников на бесплатный замер и посчитаем точную смету с фиксацией цены в договоре.',
-      'Подскажите, когда удобнее замер — сегодня или завтра?'
+      'Расчёт закреплён за вашим номером на 14 дней.',
+      noCall
     ].join('\n');
   }
   const extra = gift ? ` и закрепили подарок (${gift})` : '';
@@ -170,10 +176,15 @@ exports.handler = async function (event) {
   const gift = clean(d.gift);
   const slot = clean(d.slot);
   const calc = humanizeCalc(clean(d.calc));
+  const fixPrice = clean(d.fix_price);
   const lightScheme = clean(d.light_scheme);
   const comment = clean(d.comment || d.message);
   const time = clean(d.time);
   const contactVia = clean(d.contact_via);
+  const utmObj = (d.utm && typeof d.utm === 'object') ? d.utm : null;
+  const utmStr = utmObj
+    ? Object.entries(utmObj).filter(([, v]) => clean(v)).map(([k, v]) => `${k}=${clean(v)}`).join(', ')
+    : '';
   const interest = clean(d.interest || d.product);
   const form = clean(d.form || d.form_type);
   const page = clean(d.page);
@@ -219,12 +230,14 @@ exports.handler = async function (event) {
   const details = [];
   if (interest && (!calc || !calc.includes(interest))) details.push(`<b>Вариант:</b> ${esc(interest)}`);
   if (calc) details.push(`<b>Смета:</b> ${esc(calc)}`);
+  if (fixPrice && (!calc || !calc.includes(fixPrice))) details.push(`<b>Фикс. цена:</b> ${esc(fixPrice)}`);
   if (gift) details.push(`<b>Подарок:</b> ${esc(gift)}`);
   if (slot) details.push(`<b>Удобно:</b> ${esc(slot)}`);
   if (time && time !== slot) details.push(`<b>Время:</b> ${esc(time)}`);
   if (lightScheme) details.push(`<b>Схема света:</b> ${esc(lightScheme)}`);
   if (contactVia) details.push(`<b>Ответить:</b> ${esc(contactVia)}`);
   if (comment) details.push(`<b>Комментарий:</b> ${esc(comment)}`);
+  if (utmStr) details.push(`<b>UTM:</b> ${esc(utmStr)}`);
 
   if (details.length) {
     lines.push('<blockquote>' + details.join('\n') + '</blockquote>');
@@ -234,8 +247,11 @@ exports.handler = async function (event) {
     lines.push(`<i>Страница: ${esc(page)}</i>`);
   }
 
-  const clientMsg = buildClientMessage({ name, cityLabel, calc, gift, slot });
-  const waRes = await sendGreenApiWhatsApp(phoneDigits, clientMsg);
+  const clientMsg = buildClientMessage({ name, cityLabel, calc, gift, slot, contactVia });
+  const shouldSendAutoWa = contactVia !== 'Telegram';
+  const waRes = shouldSendAutoWa
+    ? await sendGreenApiWhatsApp(phoneDigits, clientMsg)
+    : { configured: false, ok: false };
 
   if (waRes.configured) {
     lines.push(waRes.ok
