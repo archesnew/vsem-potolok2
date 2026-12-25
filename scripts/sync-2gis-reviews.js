@@ -71,12 +71,17 @@ async function main() {
       };
     });
 
+  const branchRating = data.meta && typeof data.meta.branch_rating === 'number' ? data.meta.branch_rating : 4.7;
+  const branchReviewsCount = data.meta && typeof data.meta.branch_reviews_count === 'number' ? data.meta.branch_reviews_count : rawReviews.length;
+  const ratingDot = branchRating.toFixed(1);
+  const ratingComma = ratingDot.replace('.', ',');
+
   const output = {
     branch_id: BRANCH_ID,
     firm_name: 'Всем-Потолок',
     city: 'Казань',
-    rating: '4.8',
-    total_reviews_count: rawReviews.length,
+    rating: ratingDot,
+    total_reviews_count: branchReviewsCount,
     updated_at: new Date().toISOString(),
     reviews: filtered
   };
@@ -95,12 +100,17 @@ async function main() {
   if (fs.existsSync(indexPath)) {
     let html = fs.readFileSync(indexPath, 'utf8');
 
-    // Обновляем блок score (рейтинг и число отзывов)
-    const branchRating = data.meta && typeof data.meta.branch_rating === 'number' ? data.meta.branch_rating : 4.8;
-    const branchReviewsCount = data.meta && typeof data.meta.branch_reviews_count === 'number' ? data.meta.branch_reviews_count : rawReviews.length;
-    const ratingStr = branchRating.toFixed(1).replace('.', ',');
+    // Обновляем блок score (рейтинг и число отзывов) + Hero-бейдж + JSON-LD AggregateRating
+    const ratingStr = ratingComma;
     const filledStars = Math.max(1, Math.min(5, Math.round(branchRating)));
     const starsStr = '★'.repeat(filledStars) + '☆'.repeat(5 - filledStars);
+
+    html = html.replace(
+      /<span><b>[0-9,.]+<\/b> в 2ГИС · \d+\+ проверенных отзывов<\/span>/,
+      `<span><b>${ratingStr}</b> в 2ГИС · ${branchReviewsCount}+ проверенных отзывов</span>`
+    );
+    html = html.replace(/"ratingValue"\s*:\s*"?[0-9.]+"?/g, `"ratingValue": "${ratingDot}"`);
+    html = html.replace(/"reviewCount"\s*:\s*"?\d+"?/g, `"reviewCount": "${branchReviewsCount}"`);
 
     const scoreHtmlRegex = /<div class="reviews__score-main">[\s\S]*?<\/div>\s*<\/div>/;
     const newScoreHtml = `<div class="reviews__score-main">
@@ -140,6 +150,22 @@ async function main() {
       fs.writeFileSync(indexPath, html, 'utf8');
       console.log(`[2GIS Sync] Главная страница (index.html) обновлена 6 свежими реальными отзывами!`);
     }
+  }
+
+  // 3. Синхронизируем рейтинг и число отзывов в YML-фидах Яндекса, чтобы не было расхождений при модерации
+  const nowYml = new Date().toISOString().replace('T', ' ').slice(0, 16);
+  const feedPaths = [
+    path.join(__dirname, '..', 'site', 'feeds', 'yandex-ispolniteli.xml'),
+    path.join(__dirname, '..', 'site', 'feeds', 'yandex-services.yml'),
+  ];
+  for (const fp of feedPaths) {
+    if (!fs.existsSync(fp)) continue;
+    let xml = fs.readFileSync(fp, 'utf8');
+    xml = xml.replace(/date="[^"]+"/g, `date="${nowYml}"`);
+    xml = xml.replace(/<param name="Рейтинг">[^<]+<\/param>/g, `<param name="Рейтинг">${ratingDot}</param>`);
+    xml = xml.replace(/<param name="Число отзывов">[^<]+<\/param>/g, `<param name="Число отзывов">${branchReviewsCount}</param>`);
+    fs.writeFileSync(fp, xml, 'utf8');
+    console.log(`[2GIS Sync] Синхронизирован фид ${path.basename(fp)}: ${ratingDot} / ${branchReviewsCount}`);
   }
 }
 
