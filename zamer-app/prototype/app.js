@@ -2004,7 +2004,7 @@ $view.addEventListener('click', e => {
     }
     case 'invite': {
       const u = (S.staff || []).find(x => x.id === el.dataset.uid);
-      const link = `${location.origin}/zamer-demo/ · Телефон: ${u ? u.phone : ''} · PIN: ${u ? (u.pin || '1111') : ''}`;
+      const link = `${location.origin}/admin/ · Телефон: ${u ? u.phone : ''} · PIN: ${u ? (u.pin || '1111') : ''}`;
       if (navigator.clipboard) navigator.clipboard.writeText(link).catch(() => {});
       toast(`Данные для входа (${u ? u.name : ''}) скопированы`);
       return;
@@ -2624,6 +2624,11 @@ if ($loginForm) {
     const fd = new FormData($loginForm);
     const phone = String(fd.get('phone') || '').trim();
     const pin = String(fd.get('pin') || '').trim();
+    if (!phone) {
+      if ($loginErr) { $loginErr.textContent = 'Введите номер телефона'; $loginErr.hidden = false; }
+      $loginForm.querySelector('[name="phone"]')?.focus();
+      return;
+    }
     try {
       const r = await fetch('/api/auth/login', {
         method: 'POST',

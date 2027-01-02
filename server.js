@@ -961,6 +961,20 @@ const server = http.createServer((req, res) => {
     handleWebhook(req, res, urlObj);
     return;
   }
+  if (p === '/admin') {
+    res.writeHead(301, { Location: '/admin/' });
+    res.end();
+    return;
+  }
+  if (p === '/zamer-demo' || p === '/zamer-demo/') {
+    res.writeHead(302, { Location: '/admin/' });
+    res.end();
+    return;
+  }
+  if (p.startsWith('/admin/')) {
+    serveStatic(req, res, '/zamer-demo/' + p.slice('/admin/'.length));
+    return;
+  }
   serveStatic(req, res, p);
 });
 
