@@ -1,0 +1,19 @@
+[Unit]
+Description=Vsem-Potolok Site, CRM & Letai VATS Server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/vsem-potolok
+Environment=NODE_OPTIONS=--max-old-space-size=384
+EnvironmentFile=/opt/vsem-potolok/.env
+ExecStart=/usr/bin/node /opt/vsem-potolok/server.js
+Restart=always
+RestartSec=3
+StandardOutput=journal
+StandardError=journal
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

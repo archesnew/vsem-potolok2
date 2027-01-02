@@ -77,7 +77,8 @@ const ROLES = {
   boss:      { av: 'ДР', name: 'Директор', sub: 'владелец · контроль и закуп', home: 'boss' },
   installer: { av: 'МК', name: 'Марат К.', sub: 'монтажник · бригада 1', home: 'installs' },
 };
-let activeRole = 'measurer';
+let activeRole = 'boss';
+let authUser = null; // { id, name, phone, role }
 let showNewModal = false;
 let pipeBrush = 27;
 let cornicePreset = 'full'; // 'full' | 1.5 | 2.0 | 2.5 | 3.0
@@ -105,6 +106,42 @@ const ROOM_TEMPLATES = [
   { id: 'bay', label: 'Эркер (5 углов)', name: 'Гостиная (эркер)', shape: 'free', pts: [[140,80],[460,80],[510,210],[390,320],[140,320]] },
 ];
 let sunMode = false;
+let vatsState = { configured: false, calls: [] };
+let bossCallFilter = 'all';
+const normPhone = p => {
+  let d = String(p || '').replace(/\D/g, '');
+  if (d.length === 10 && d.startsWith('9')) d = '7' + d;
+  if (d.length === 11 && d.startsWith('8')) d = '7' + d.slice(1);
+  return d;
+};
+const fmtDur = s => {
+  const n = Math.max(0, parseInt(s, 10) || 0);
+  return `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`;
+};
+const DEMO_CALLS = [
+  { id: 'dc1', time: '11:42', phone: '+7 900 000-00-03', phoneDigits: '79000000003', dir: 'out', status: 'answered', duration: 148, user: 'Алина Р.', link: '', demo: true },
+  { id: 'dc2', time: '10:55', phone: '+7 900 000-00-05', phoneDigits: '79000000005', dir: 'in', status: 'missed', duration: 0, user: 'АТС', link: '', demo: true },
+  { id: 'dc3', time: '09:30', phone: '+7 900 000-00-01', phoneDigits: '79000000001', dir: 'in', status: 'answered', duration: 214, user: 'Алина Р.', link: '', demo: true },
+];
+const allCalls = () => (vatsState.calls && vatsState.calls.length) ? vatsState.calls : DEMO_CALLS;
+const callsForPhone = p => {
+  const d = normPhone(p);
+  return d.length >= 10 ? allCalls().filter(c => c.phoneDigits === d) : [];
+};
+function renderCallRow(c, showPhone = false) {
+  const dirLbl = c.status === 'missed' ? 'Пропущенный' : c.dir === 'out' ? 'Исходящий' : 'Входящий';
+  const dirCls = c.status === 'missed' ? 'chip--r' : c.dir === 'out' ? 'chip--g' : 'chip--y';
+  return `<div class="call-row">
+    <div class="call-meta">
+      <span class="num muted">${esc(c.time)}</span>
+      <span class="chip ${dirCls}">${dirLbl}</span>
+      ${showPhone ? `<b class="num">${esc(c.phone)}</b>` : ''}
+      <span>${esc(c.user || 'АТС')}</span>
+      ${c.duration ? `<span class="num muted">${fmtDur(c.duration)}</span>` : ''}
+    </div>
+    <div>${(c.localLink || c.link) ? `<audio class="call-audio" controls preload="none" src="${esc(c.localLink || c.link)}"></audio>` : `<span class="muted" style="font-size:12px">${c.status === 'missed' ? 'нет разговора' : (c.demo ? 'демо · запись появится после подключения Летай' : 'без записи')}</span>`}</div>
+  </div>`;
+}
 function applyPriceOverrides() {
   const ov = S && S.priceOverrides;
   if (!ov) return;
@@ -168,11 +205,12 @@ function diagCheck(r, dg) {
 function seed() {
   return {
     staff: [
-      { id: 'u1', name: 'Айдар Г.', phone: '+7 917 000-11-01', role: 'measurer', active: true, device: 'iPad Air · активен 5 мин назад' },
-      { id: 'u2', name: 'Руслан М.', phone: '+7 917 000-11-02', role: 'measurer', active: true, device: 'Samsung Tab S9 · активен 18 мин назад' },
-      { id: 'u3', name: 'Ильнар С.', phone: '+7 917 000-11-03', role: 'measurer', active: true, device: 'Xiaomi Pad · активен 2 ч назад' },
-      { id: 'u4', name: 'Алина Р.', phone: '+7 917 000-22-01', role: 'manager', active: true, device: 'Chrome Windows · онлайн' },
-      { id: 'u5', name: 'Марат К.', phone: '+7 917 000-33-01', role: 'installer', active: true, device: 'iPhone 14 · активен 40 мин назад' },
+      { id: 'boss0', name: 'Директор', phone: '+7 987 402-35-45', role: 'boss', pin: '2026', active: true, device: 'Администратор' },
+      { id: 'u1', name: 'Айдар Г.', phone: '+7 917 000-11-01', role: 'measurer', pin: '1111', active: true, device: 'iPad Air · активен 5 мин назад' },
+      { id: 'u2', name: 'Руслан М.', phone: '+7 917 000-11-02', role: 'measurer', pin: '2222', active: true, device: 'Samsung Tab S9 · активен 18 мин назад' },
+      { id: 'u3', name: 'Ильнар С.', phone: '+7 917 000-11-03', role: 'measurer', pin: '3333', active: true, device: 'Xiaomi Pad · активен 2 ч назад' },
+      { id: 'u4', name: 'Алина Р.', phone: '+7 917 000-22-01', role: 'manager', pin: '4444', active: true, device: 'Chrome Windows · онлайн' },
+      { id: 'u5', name: 'Марат К.', phone: '+7 917 000-33-01', role: 'installer', pin: '5555', active: true, device: 'iPhone 14 · активен 40 мин назад' },
     ],
     visits: [
       { id: 'v1', time: '10:00', measurer: 'Айдар Г.', addr: 'ул. Адоратского, 46', flat: 'кв. 229', district: 'Ново-Савиновский', client: 'Татьяна Леонидовна', phone: '+7 900 000-00-01', source: 'Сайт · калькулятор', note: '3 комнаты, карнизы ПК-15 и ПК-14, трубы отопления',
@@ -210,7 +248,19 @@ function seed() {
 let S;
 try { S = JSON.parse(localStorage.getItem(KEY)) || seed(); } catch { S = seed(); }
 applyPriceOverrides();
-const save = () => { localStorage.setItem(KEY, JSON.stringify(S)); updateSyncUI(); };
+let syncTimer;
+const save = () => {
+  localStorage.setItem(KEY, JSON.stringify(S));
+  updateSyncUI();
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(() => {
+    fetch('/api/crm/state', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(S)
+    }).catch(() => {});
+  }, 400);
+};
 function updateSyncUI() {
   const dot = document.getElementById('syncDot');
   const txt = document.getElementById('syncText');
@@ -678,11 +728,7 @@ const DEMO_SHIFT = (() => { const d = new Date(); d.setHours(12, 52, 0, 0); retu
 const hhmm = t => new Date(t + DEMO_SHIFT).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
 
 /* ---------- Экраны ---------- */
-function roleMobBar() {
-  return `<div class="role-mob" role="group" aria-label="Роль">
-    ${[['measurer','Замер'],['manager','Менеджер'],['boss','Директор'],['installer','Монтаж']].map(([k,t]) => `<button data-act="role" data-k="${k}" aria-pressed="${activeRole === k}">${t}</button>`).join('')}
-  </div>`;
-}
+function roleMobBar() { return ''; }
 function newVisitModal() {
   if (!showNewModal) return '';
   return `<div class="modal-bg" data-act="closemodal">
@@ -708,7 +754,8 @@ function newVisitModal() {
 }
 function vToday() {
   const isStaff = activeRole === 'boss' || activeRole === 'manager';
-  const baseList = isStaff ? S.visits : S.visits.filter(v => (v.measurer || 'Айдар Г.') === 'Айдар Г.');
+  const myName = (authUser && authUser.name) || 'Айдар Г.';
+  const baseList = isStaff ? S.visits : S.visits.filter(v => (v.measurer || myName) === myName);
   const districts = [...new Set(baseList.map(v => v.district).filter(Boolean))];
   const list = (isStaff && activeDistrict !== 'all') ? baseList.filter(v => v.district === activeDistrict) : baseList;
   const done = list.filter(v => v.status === 'done'), contracts = done.filter(v => v.outcome === 'contract');
@@ -805,13 +852,14 @@ function vCrm() {
           <button class="tpl-btn" data-act="crmtpl" data-id="${v.id}" data-k="slot">WA: свободная бригада</button>
         </div>` : ''}
         <div class="row" style="flex-wrap:wrap;gap:8px">
-          <a class="btn btn--g" style="min-height:42px;padding:0 14px;font-size:14px" href="tel:${v.phone.replace(/[^+\d]/g, '')}">${I.phone}Позвонить</a>
+          <button class="btn btn--g" style="min-height:42px;padding:0 14px;font-size:14px" data-act="vatscall" data-phone="${esc(v.phone)}">${I.phone}Позвонить (АТС)</button>
           <a class="btn btn--o" style="min-height:42px;padding:0 14px;font-size:14px" href="https://wa.me/${v.phone.replace(/\D/g, '')}" target="_blank" rel="noopener">${I.msg}WhatsApp</a>
           ${v.status === 'planned' ? `<button class="btn ${v.confirmedT2 ? 'btn--g' : 'btn--o'}" style="min-height:42px;padding:0 14px;font-size:13px" data-act="t2confirm" data-id="${v.id}">${v.confirmedT2 ? '✓ Подтверждён T-2ч' : 'Подтвердить T-2ч'}</button>` : ''}
           ${v.rooms.length ? `<a class="btn btn--o" style="min-height:42px;padding:0 14px;font-size:14px" href="#sheet/${v.id}">${I.doc}КП / Лист</a>` : `<a class="btn btn--o" style="min-height:42px;padding:0 14px;font-size:14px" href="#visit/${v.id}">Карточка</a>`}
           ${v.outcome !== 'contract' ? `<button class="btn btn--y" style="min-height:42px;padding:0 16px;font-size:14px;margin-left:auto" data-act="crmwin" data-id="${v.id}">✓ Дожал в договор</button>` : ''}
           ${v.outcome === 'thinking' ? `<button class="btn btn--o" style="min-height:42px;padding:0 12px;font-size:13px;color:var(--danger)" data-act="crmlose" data-id="${v.id}">В отказ</button>` : ''}
         </div>
+        ${(() => { const cs = callsForPhone(v.phone); return cs.length ? `<div class="calls-box"><div class="label" style="margin:0">Звонки по клиенту (АТС Летай)</div>${cs.slice(0, 3).map(c => renderCallRow(c, false)).join('')}</div>` : ''; })()}
       </div>`).join('') : `<div class="card pad">В этой вкладке пока пусто.</div>`}
   </div>
   ${newVisitModal()}`;
@@ -943,10 +991,11 @@ function vVisit(id) {
         <div class="label">Техпометки для монтажников</div>
         <div class="reasons">${TECH_TAGS.map(t => `<button data-act="techtag" data-id="${v.id}" data-k="${t}" aria-pressed="${(v.techTags || []).includes(t)}">${t}</button>`).join('')}</div>
         <div class="client">
-          <a class="btn btn--g" href="tel:${v.phone.replace(/[^+\d]/g, '')}">${I.phone}Позвонить</a>
+          <button class="btn btn--g" data-act="vatscall" data-phone="${esc(v.phone)}">${I.phone}Позвонить (АТС)</button>
           <a class="btn btn--o" href="${maps}" target="_blank" rel="noopener">${I.route}Маршрут</a>
           <a class="btn btn--o" href="https://wa.me/${v.phone.replace(/\D/g, '')}" target="_blank" rel="noopener">${I.msg}WhatsApp</a>
-        </div></div>
+        </div>
+        ${(() => { const cs = callsForPhone(v.phone); return cs.length ? `<div class="calls-box" style="margin-top:12px"><div class="label" style="margin:0">История звонков (АТС Летай)</div>${cs.slice(0, 3).map(c => renderCallRow(c, false)).join('')}</div>` : ''; })()}</div>
       <div class="steps">${steps.map((s, i) => `
         <a class="card step ${s.ok ? 'is-ok' : ''}" href="${s.h}"><span class="step__n"><span>${i+1}</span></span>
           <span class="grow"><b style="display:block">${s.t}</b><span class="muted num" style="font-size:14px">${s.d}</span></span>${I.arrow}</a>`).join('')}
@@ -1453,6 +1502,28 @@ function vBoss() {
       <div class="bars">${reasons.map(([t, p]) => `<div class="bar"><span>${t}</span><span class="num muted">${p}%</span><i style="--w:${p}%"></i></div>`).join('')}</div></div>
     <div class="card pad"><h2 style="margin-bottom:6px">Лента сегодня</h2><p class="muted" style="font-size:13px;font-weight:600;margin:0 0 6px">То же самое дублируется в Telegram-чат.</p>
       <ul class="feed">${feed.map(f => `<li><time>${hhmm(f.t)}</time><div>${f.h}</div></li>`).join('')}</ul></div>
+  </div>
+  <div class="card pad stack" style="margin-top:16px">
+    <div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:10px">
+      <div>
+        <h2>Журнал звонков · ВАТС Летай</h2>
+        <div class="muted" style="font-size:13px;font-weight:600;margin-top:2px">Все входящие, исходящие и записи разговоров · вебхук <code>/api/vats/letai</code></div>
+      </div>
+      <div class="row" style="gap:8px;flex-wrap:wrap">
+        <span class="chip ${vatsState.configured ? 'chip--g' : 'chip--y'}">${vatsState.configured ? 'АТС Летай: подключена' : 'АТС Летай: ждёт ключи .env'}</span>
+        <div class="seg" role="group">
+          <button style="min-height:34px;padding:0 11px;font-size:12.5px" data-act="callflt" data-k="all" aria-pressed="${bossCallFilter === 'all'}">Все (${allCalls().length})</button>
+          <button style="min-height:34px;padding:0 11px;font-size:12.5px" data-act="callflt" data-k="missed" aria-pressed="${bossCallFilter === 'missed'}">Пропущенные (${allCalls().filter(c => c.status === 'missed').length})</button>
+          <button style="min-height:34px;padding:0 11px;font-size:12.5px" data-act="callflt" data-k="rec" aria-pressed="${bossCallFilter === 'rec'}">С записью (${allCalls().filter(c => c.link).length})</button>
+        </div>
+      </div>
+    </div>
+    <div class="calls-box">
+      ${(() => {
+        const list = allCalls().filter(c => bossCallFilter === 'missed' ? c.status === 'missed' : bossCallFilter === 'rec' ? !!c.link : true);
+        return list.length ? list.slice(0, 12).map(c => renderCallRow(c, true)).join('') : '<div class="muted" style="font-size:13px">Звонков по этому фильтру пока нет.</div>';
+      })()}
+    </div>
   </div>`;
 }
 
@@ -1592,6 +1663,7 @@ function vTeam() {
       <div class="row" style="justify-content:space-between"><h2>Добавить сотрудника</h2><button type="button" class="btn btn--o" style="min-height:44px;min-width:44px;padding:0" data-act="closestaff" aria-label="Закрыть">✕</button></div>
       <label><span class="label">Имя и фамилия *</span><input class="input" name="name" required autocomplete="name" placeholder="Тимур В.…"></label>
       <label><span class="label">Телефон *</span><input class="input" name="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="+7 917 000-00-00…"></label>
+      <label><span class="label">PIN-код для входа (4 цифры) *</span><input class="input num" name="pin" inputmode="numeric" maxlength="8" value="${Math.floor(1000 + Math.random() * 9000)}" required></label>
       <label><span class="label">Роль</span><select class="select" name="role">
         <option value="measurer">Замерщик (только свои замеры)</option>
         <option value="manager">Менеджер (заявки и дожим)</option>
@@ -1612,12 +1684,13 @@ function vTeam() {
           <span class="avatar" style="${u.active ? '' : 'background:#d5dcd8;color:#718078'}">${esc(u.name.split(' ').map(w => w[0]).join('').slice(0, 2))}</span>
           <div>
             <div style="font-weight:800;font-size:16px">${esc(u.name)} <span class="chip ${roleChip[u.role] || ''}" style="margin-left:6px">${roleLabel[u.role] || u.role}</span> ${u.active ? '' : '<span class="chip chip--r">Заблокирован</span>'}</div>
-            <div class="muted" style="font-size:13px;margin-top:2px">${esc(u.phone)} · ${esc(u.device || 'ещё не входил')}</div>
+            <div class="muted" style="font-size:13px;margin-top:2px">${esc(u.phone)} · PIN: <b class="num">${esc(u.pin || '1111')}</b> · ${esc(u.device || 'ещё не входил')}</div>
           </div>
         </div>
         <div class="row" style="gap:8px;flex-wrap:wrap">
+          ${u.active ? `<button class="btn btn--o" style="min-height:40px;padding:0 14px;font-size:13px" data-act="setpin" data-uid="${u.id}">Сменить PIN</button>` : ''}
           ${u.active ? `<button class="btn btn--o" style="min-height:40px;padding:0 14px;font-size:13px" data-act="invite" data-uid="${u.id}">${I.send}Ссылка-вход</button>` : ''}
-          <button class="btn ${u.active ? 'btn--o' : 'btn--g'}" style="min-height:40px;padding:0 14px;font-size:13px;${u.active ? 'color:var(--danger)' : ''}" data-act="togglestaff" data-uid="${u.id}">${u.active ? 'Заблокировать' : 'Вернуть доступ'}</button>
+          ${u.id !== 'boss0' ? `<button class="btn ${u.active ? 'btn--o' : 'btn--g'}" style="min-height:40px;padding:0 14px;font-size:13px;${u.active ? 'color:var(--danger)' : ''}" data-act="togglestaff" data-uid="${u.id}">${u.active ? 'Заблокировать' : 'Вернуть доступ'}</button>` : ''}
         </div>
       </div>`).join('')}
   </div>
@@ -1648,9 +1721,11 @@ function updateShell(navKey) {
     : [['today','Сегодня','today'], ['price','Прайс','price']];
   nav.style.gridTemplateColumns = `repeat(${items.length}, 1fr)`;
   nav.innerHTML = items.map(([k, t, ic]) => `<a href="#${k}" data-nav="${k}" class="${navKey === k ? 'is-active' : ''}">${NAV_ICONS[ic]}<span>${t}</span></a>`).join('');
-  document.querySelectorAll('#roleSw [data-role]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.role === activeRole)));
-  const u = ROLES[activeRole], su = document.getElementById('sideUser');
-  if (su && u) su.innerHTML = `<span class="avatar">${u.av}</span><span><b>${u.name}</b><small>${u.sub}</small></span>`;
+  const roleSub = { boss: 'директор · полный доступ', manager: 'менеджер · заявки и дожим', measurer: 'замерщик · Казань', installer: 'монтажник · бригада' }[activeRole] || '';
+  const uName = (authUser && authUser.name) || (ROLES[activeRole] && ROLES[activeRole].name) || 'Сотрудник';
+  const uAv = uName.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+  const su = document.getElementById('sideUser');
+  if (su) su.innerHTML = `<span class="avatar">${esc(uAv)}</span><span><b>${esc(uName)}</b><small>${esc(roleSub)}</small></span>`;
 
   // Нативная мобильная шапка (App Bar)
   const mbar = document.getElementById('mbar');
@@ -1671,18 +1746,19 @@ function updateShell(navKey) {
     const leftHtml = backHref
       ? `<a class="mbar__btn" href="${backHref}" aria-label="Назад"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m15 6-6 6 6 6"/></svg></a><span class="mbar__title">${esc(titleMap[current.name] || '')}</span>`
       : `<span class="mbar__brand">ВСЕМ <b>ПОТОЛОК</b></span><span class="grow"></span>`;
-    mbar.innerHTML = `${leftHtml}<button class="mbar__role" id="mbarRoleBtn" type="button" aria-expanded="${showRoleMenu}" aria-haspopup="menu"><i>${u.av}</i>${u.name.split(' ')[0]} ▾</button>`;
+    mbar.innerHTML = `${leftHtml}<button class="mbar__role" id="mbarRoleBtn" type="button" aria-expanded="${showRoleMenu}" aria-haspopup="menu"><i>${esc(uAv)}</i>${esc(uName.split(' ')[0])} ▾</button>`;
     document.getElementById('mbarRoleBtn').onclick = e => { e.stopPropagation(); showRoleMenu = !showRoleMenu; updateShell(navKey); };
   }
   let rm = document.getElementById('rmenu');
   if (showRoleMenu) {
     if (!rm) { rm = document.createElement('div'); rm.id = 'rmenu'; rm.className = 'rmenu'; rm.setAttribute('role', 'menu'); document.body.appendChild(rm); }
-    rm.innerHTML = `${[['measurer','Замерщик'],['manager','Менеджер'],['boss','Директор'],['installer','Монтажник']].map(([k,t]) => `<button type="button" data-mrole="${k}" aria-pressed="${activeRole === k}"><span>${t}</span>${activeRole === k ? '<span>✓</span>' : ''}</button>`).join('')}
-      ${activeRole === 'boss' ? `<div class="rmenu__sep"></div><a href="#team" data-mclose>Сотрудники</a><a href="#price" data-mclose>Прайс</a>` : ''}`;
+    rm.innerHTML = `<div style="padding:8px 12px;font-size:13px;color:#B5C4BC"><b style="display:block;color:#fff;font-size:14px">${esc(uName)}</b>${esc(roleSub)}</div>
+      ${activeRole === 'boss' ? `<div class="rmenu__sep"></div><a href="#team" data-mclose>Сотрудники</a><a href="#price" data-mclose>Прайс</a>` : ''}
+      <div class="rmenu__sep"></div>
+      <button type="button" data-mlogout style="color:#FFB4A9">Выйти из аккаунта</button>`;
     rm.onclick = e => {
       e.stopPropagation();
-      const rb = e.target.closest('[data-mrole]');
-      if (rb) { showRoleMenu = false; setRole(rb.dataset.mrole); return; }
+      if (e.target.closest('[data-mlogout]')) { showRoleMenu = false; rm.remove(); doLogout(); return; }
       if (e.target.closest('[data-mclose]')) { showRoleMenu = false; rm.remove(); }
     };
   } else if (rm) rm.remove();
@@ -1712,14 +1788,22 @@ document.getElementById('roleSw')?.addEventListener('click', e => {
   if (b) setRole(b.dataset.role);
 });
 
-/* ---------- Роутер ---------- */
+/* ---------- Роутер (строгая изоляция ролей) ---------- */
 function route() {
-  const [name, a, b] = (location.hash.slice(1) || ROLES[activeRole].home).split('/');
-  if ((name === 'boss' || name === 'buy' || name === 'team') && activeRole !== 'boss') activeRole = 'boss';
-  else if (name === 'crm' && activeRole !== 'boss' && activeRole !== 'manager') activeRole = 'manager';
-  else if ((name === 'installs' || name === 'install') && activeRole !== 'installer') activeRole = 'installer';
+  let [name, a, b] = (location.hash.slice(1) || ROLES[activeRole].home).split('/');
+  const allowed = {
+    boss: null,
+    manager: new Set(['crm', 'today', 'visit', 'rooms', 'room', 'photos', 'estimate', 'sheet', 'result', 'price']),
+    measurer: new Set(['today', 'visit', 'rooms', 'room', 'photos', 'estimate', 'sheet', 'result', 'price']),
+    installer: new Set(['installs', 'install', 'price']),
+  }[activeRole];
+  if (allowed && !allowed.has(name)) {
+    name = ROLES[activeRole].home;
+    a = b = undefined;
+    history.replaceState(null, '', '#' + name);
+  }
   const map = { today: vToday, crm: vCrm, team: vTeam, visit: vVisit, rooms: vRooms, room: vRoom, photos: vPhotos, estimate: vEstimate, sheet: vSheet, result: vResult, price: vPrice, boss: vBoss, buy: vBuy, installs: vInstalls, install: vInstall };
-  const view = map[name] || vToday;
+  const view = map[name] || map[ROLES[activeRole].home] || vToday;
   return { name, a, b, html: () => view(a, b) };
 }
 let current;
@@ -1742,12 +1826,13 @@ function render(animate = true) {
       const phone = String(fd.get('phone') || '').trim();
       if (!name) { toast('Укажите имя и фамилию'); sf.querySelector('[name="name"]')?.focus(); return; }
       if (!isValidPhone(phone)) { toast('Введите корректный телефон (10+ цифр)'); sf.querySelector('[name="phone"]')?.focus(); return; }
-      const nu = { id: uid(), name, phone, role: fd.get('role') || 'measurer', active: true, device: 'приглашение отправлено' };
+      const pin = String(fd.get('pin') || '1111').trim() || '1111';
+      const nu = { id: uid(), name, phone, pin, role: fd.get('role') || 'measurer', active: true, device: 'ещё не входил' };
       S.staff = S.staff || [];
       S.staff.unshift(nu);
       if (nu.role === 'measurer' && !MEASURERS.includes(nu.name)) MEASURERS.push(nu.name);
       showStaffModal = false; save(); render(false);
-      toast(`Доступ создан для ${nu.name} · ссылка скопирована`);
+      toast(`Доступ создан: ${nu.name} · PIN ${nu.pin}`);
     };
   }
   const f = document.getElementById('newVisitForm');
@@ -1788,6 +1873,27 @@ $view.addEventListener('click', e => {
   const act = el.dataset.act, v = V(el.dataset.id || current.a), r = curRoom();
   switch (act) {
     case 'role': setRole(el.dataset.k); return;
+    case 'callflt': bossCallFilter = el.dataset.k; render(false); return;
+    case 'vatscall': {
+      const phone = el.dataset.phone || '';
+      const digits = normPhone(phone);
+      const user = (ROLES[activeRole] && ROLES[activeRole].name) || '';
+      fetch('/api/vats/call', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ phone, user })
+      }).then(r => r.json()).then(res => {
+        if (res && res.ok) {
+          toast('Звонок запущен через АТС Летай · идёт запись');
+        } else {
+          toast('АТС Летай без ключей .env — звоним с телефона');
+          if (digits.length >= 10) location.href = 'tel:+' + digits;
+        }
+      }).catch(() => {
+        if (digits.length >= 10) location.href = 'tel:+' + digits;
+      });
+      return;
+    }
     case 'dist': activeDistrict = el.dataset.k; render(false); return;
     case 't2confirm': v.confirmedT2 = !v.confirmedT2; toast(v.confirmedT2 ? 'Выезд подтверждён за 2 часа (T-2ч)' : 'Отметка T-2ч снята'); break;
     case 'crmobj': v.objection = v.objection === el.dataset.k ? null : el.dataset.k; toast(v.objection ? `Возражение: ${v.objection}` : 'Возражение снято'); break;
@@ -1888,11 +1994,19 @@ $view.addEventListener('click', e => {
       }
       return;
     }
+    case 'setpin': {
+      const u = (S.staff || []).find(x => x.id === el.dataset.uid);
+      if (u) {
+        const np = prompt(`Новый PIN-код для ${u.name}:`, u.pin || '');
+        if (np && np.trim().length >= 4) { u.pin = np.trim(); save(); render(false); toast(`PIN обновлён для ${u.name}`); }
+      }
+      return;
+    }
     case 'invite': {
       const u = (S.staff || []).find(x => x.id === el.dataset.uid);
-      const link = `https://zamer.всем-потолок.рф/invite/${u ? u.id : 'demo'}`;
+      const link = `${location.origin}/zamer-demo/ · Телефон: ${u ? u.phone : ''} · PIN: ${u ? (u.pin || '1111') : ''}`;
       if (navigator.clipboard) navigator.clipboard.writeText(link).catch(() => {});
-      toast(`Ссылка-приглашение для ${u ? u.name : ''} скопирована`);
+      toast(`Данные для входа (${u ? u.name : ''}) скопированы`);
       return;
     }
     case 'openmodal': showNewModal = true; render(false); return;
@@ -2448,24 +2562,107 @@ window.addEventListener('online', updateSyncUI);
 window.addEventListener('offline', updateSyncUI);
 updateSyncUI();
 
-fetch('/api/crm/leads').then(r => r.ok ? r.json() : null).then(data => {
-  if (!data || !Array.isArray(data.leads) || !data.leads.length) return;
-  let added = 0;
-  data.leads.forEach(l => {
-    if (!S.visits.some(v => v.id === l.id)) {
-      S.visits.unshift({
-        id: l.id, createdAt: l.createdAt || Date.now(), time: l.time || '18:00', measurer: 'Айдар Г.',
-        addr: l.city ? `${l.city} · новая заявка` : 'Уточнить адрес', flat: '', district: l.city || 'Казань',
-        client: l.client || 'Клиент с сайта', phone: l.phone || '', source: l.source || 'Сайт',
-        note: l.note || '', status: 'planned', checkin: null, checkout: null, outcome: null, reason: null,
-        callbackAt: '', mgrNote: '', prepay: 0, tier: 'opt', discount: 0, installed: false,
-        techTags: [], lampModel: 'none', extras: [], rooms: []
+const $loginScreen = document.getElementById('loginScreen');
+const $loginForm = document.getElementById('loginForm');
+const $loginErr = document.getElementById('loginErr');
+function showLogin(show) {
+  if ($loginScreen) $loginScreen.hidden = !show;
+}
+function doLogout() {
+  fetch('/api/auth/logout', { method: 'POST' }).catch(() => {}).finally(() => {
+    authUser = null;
+    showLogin(true);
+    toast('Вы вышли из аккаунта');
+  });
+}
+document.getElementById('logoutBtn')?.addEventListener('click', doLogout);
+
+async function loadAuthedData() {
+  try {
+    const r = await fetch('/api/crm/state');
+    if (r.status === 401) { showLogin(true); return; }
+    const data = r.ok ? await r.json() : null;
+    if (data && data.ok && data.state && Array.isArray(data.state.visits)) {
+      S = data.state;
+      applyPriceOverrides();
+      localStorage.setItem(KEY, JSON.stringify(S));
+    }
+  } catch {}
+  try {
+    const r2 = await fetch('/api/crm/leads');
+    const data2 = r2.ok ? await r2.json() : null;
+    if (data2 && Array.isArray(data2.leads) && data2.leads.length) {
+      let added = 0;
+      data2.leads.forEach(l => {
+        if (!S.visits.some(v => v.id === l.id)) {
+          S.visits.unshift({
+            id: l.id, createdAt: l.createdAt || Date.now(), time: l.time || '18:00', measurer: 'Айдар Г.',
+            addr: l.city ? `${l.city} · новая заявка` : 'Уточнить адрес', flat: '', district: l.city || 'Казань',
+            client: l.client || 'Клиент с сайта', phone: l.phone || '', source: l.source || 'Сайт',
+            note: l.note || '', status: 'planned', checkin: null, checkout: null, outcome: null, reason: null,
+            callbackAt: '', mgrNote: '', prepay: 0, tier: 'opt', discount: 0, installed: false,
+            techTags: [], lampModel: 'none', extras: [], rooms: []
+          });
+          added++;
+        }
       });
-      added++;
+      if (added) { save(); toast(`Новых заявок с сайта: ${added}`); }
+    }
+  } catch {}
+  try {
+    const r3 = await fetch('/api/vats/calls');
+    const data3 = r3.ok ? await r3.json() : null;
+    if (data3 && data3.ok) vatsState = { configured: !!data3.configured, calls: Array.isArray(data3.calls) ? data3.calls : [] };
+  } catch {}
+  render();
+}
+
+if ($loginForm) {
+  $loginForm.addEventListener('submit', async e => {
+    e.preventDefault();
+    if ($loginErr) $loginErr.hidden = true;
+    const fd = new FormData($loginForm);
+    const phone = String(fd.get('phone') || '').trim();
+    const pin = String(fd.get('pin') || '').trim();
+    try {
+      const r = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ phone, pin })
+      });
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok || !data.ok) {
+        if ($loginErr) { $loginErr.textContent = data.message || 'Неверный телефон или PIN'; $loginErr.hidden = false; }
+        return;
+      }
+      authUser = data.user;
+      activeRole = authUser.role;
+      location.hash = '#' + ROLES[activeRole].home;
+      showLogin(false);
+      await loadAuthedData();
+      toast(`Добро пожаловать, ${authUser.name}`);
+    } catch {
+      if ($loginErr) { $loginErr.textContent = 'Нет связи с сервером'; $loginErr.hidden = false; }
     }
   });
-  if (added) { save(); render(false); toast(`Новых заявок с сайта: ${added}`); }
-}).catch(() => {});
+}
 
-render();
+(async () => {
+  try {
+    const r = await fetch('/api/auth/me');
+    if (r.ok) {
+      const data = await r.json();
+      if (data && data.ok && data.user) {
+        authUser = data.user;
+        activeRole = authUser.role;
+        showLogin(false);
+        await loadAuthedData();
+        return;
+      }
+    }
+    showLogin(true);
+  } catch {
+    showLogin(true);
+  }
+})();
 })();

@@ -558,6 +558,44 @@ h3{font-size:14.5px}
 .gift-row button:hover{border-color:var(--primary)}
 .gift-row button[aria-pressed="true"]{background:var(--primary);border-color:var(--primary);color:var(--yellow)}
 
+/* ---------- VATS Letai Call Log & Audio Player ---------- */
+.calls-box{display:grid;gap:8px;padding:10px 12px;border-radius:var(--r-md);background:#F5F7F4;border:1px solid var(--border)}
+.call-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--border);font-size:13px}
+.call-row:first-child{border-top:0;padding-top:0}
+.call-row:last-child{padding-bottom:0}
+.call-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:600}
+.call-audio{height:34px;max-width:260px;width:100%}
+
+/* ---------- Login Screen & Logout ---------- */
+.side__logout{display:none}
+@media (min-width:900px){
+  .side__logout{
+    display:block;width:100%;margin-top:8px;padding:8px 11px;border-radius:var(--r-md);
+    border:1px solid rgba(255,255,255,.12);background:transparent;color:#A8B9B0;
+    font-size:12.5px;font-weight:700;text-align:center;
+    transition:background-color .16s var(--ease),color .16s var(--ease),border-color .16s var(--ease);
+  }
+  .side__logout:hover{background:rgba(184,58,42,.22);border-color:rgba(184,58,42,.5);color:#fff}
+}
+.login-screen{
+  position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:20px;
+  background:
+    linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px) 0 0/28px 28px,
+    linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px) 0 0/28px 28px,
+    radial-gradient(circle at 25% 15%,rgba(255,214,0,.14),transparent 45%),
+    var(--deep);
+}
+.login-screen[hidden]{display:none!important}
+.login-card{
+  width:100%;max-width:400px;padding:28px 26px;border-radius:var(--r-lg);
+  background:var(--white);border:1px solid var(--border);box-shadow:0 24px 64px rgba(0,0,0,.38);
+  display:grid;gap:14px;
+}
+.login-brand{font:800 18px var(--head);letter-spacing:.02em;color:var(--primary)}
+.login-brand b{color:var(--deep);background:var(--yellow);padding:2px 7px;border-radius:6px;margin-left:5px}
+.login-card h1{font-size:21px}
+.login-err{padding:10px 12px;border-radius:var(--r-sm);background:var(--danger-bg);border:1px solid #EBC7BE;color:var(--danger);font-size:13.5px;font-weight:700}
+
 /* ---------- Field Sun Mode (high contrast for bright new-builds) ---------- */
 body.is-sun{--bg:#FFFFFF;--bg-soft:#F0F2F0;--white:#FFFFFF;--border:#93A59B;--border-strong:#526159;--muted:#273830;--text:#05130D}
 body.is-sun .card{box-shadow:none;border-width:1.5px}
